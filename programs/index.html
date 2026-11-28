@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07110f">
+<title>The Museum of Things That Didn't Exist Yet</title>
+<style>
+:root{--bg:#07110f;--glass:rgba(9,23,20,.78);--line:rgba(205,231,211,.22);--gold:#d9b879;--mint:#b8d9c4;--muted:#9aafa3}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#eef4ed;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+canvas{display:block;width:100%;height:100%;outline:none}
+#overlay{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:22px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.brand{max-width:460px;text-shadow:0 2px 18px #000}
+.eyebrow{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:9px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(23px,3vw,39px);line-height:1.05;margin:0;letter-spacing:-.025em}
+.sub{font-size:12px;color:#bdcfc3;margin-top:9px;letter-spacing:.06em}
+.controls{pointer-events:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;color:#eaf2eb;background:rgba(9,23,20,.78);border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-size:11px;letter-spacing:.06em;cursor:pointer;backdrop-filter:blur(14px);transition:.2s}
+button:hover,button:focus-visible{border-color:var(--gold);background:rgba(37,54,43,.9);outline:none}
+#help{position:absolute;left:26px;bottom:22px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:13px 16px;max-width:310px;backdrop-filter:blur(14px);font-size:11px;line-height:1.6;color:#c6d4ca}
+#help strong{color:var(--gold);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:9px}
+#roomCard{position:absolute;right:26px;bottom:22px;width:min(340px,calc(100vw - 52px));padding:18px 19px;background:var(--glass);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(18px);transform:translateY(16px);opacity:0;transition:.35s;pointer-events:auto}
+#roomCard.show{transform:translateY(0);opacity:1}
+#roomCard .num{font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase}
+#roomCard h2{font:400 25px Georgia,serif;margin:7px 0 8px}
+#roomCard p{font-size:12px;line-height:1.65;color:#c1d0c5;margin:0 0 12px}
+#roomCard .quote{font:italic 14px Georgia,serif;color:#e2d3ad;line-height:1.5}
+#roomCard .close{position:absolute;right:12px;top:10px;padding:5px 9px}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(40,76,57,.45),rgba(4,11,10,.96) 65%);z-index:5;transition:opacity .7s}
+#start.hidden{opacity:0;pointer-events:none}
+.intro{width:min(650px,calc(100% - 36px));text-align:center;padding:36px 26px}
+.intro .eyebrow{margin-bottom:16px}
+.intro h2{font:400 clamp(35px,7vw,67px)/.98 Georgia,serif;letter-spacing:-.04em;margin:0 0 18px}
+.intro p{max-width:470px;margin:0 auto 25px;color:#b9c9bd;font-size:13px;line-height:1.8}
+.intro button{padding:13px 23px;border-color:rgba(217,184,121,.6);color:#f2dfb7}
+#toast{position:absolute;top:105px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.12em;color:#dce8de;background:rgba(7,17,15,.68);border:1px solid var(--line);padding:8px 13px;border-radius:30px;opacity:0;transition:.3s;white-space:nowrap}
+#toast.show{opacity:1}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid rgba(235,244,235,.65);border-radius:50%;transform:translate(-50%,-50%);opacity:.65}
+@media(max-width:650px){.top{top:15px;left:15px;right:15px}.controls{max-width:130px}button{padding:8px 10px;font-size:10px}#help{left:15px;bottom:15px;max-width:210px;font-size:10px}#roomCard{right:15px;bottom:15px}#toast{top:110px}}
+</style>
+</head>
+<body>
+<div id="start"><div class="intro">
+  <div class="eyebrow">An interactive 3D thought experiment · India, 2047</div>
+  <h2>The Museum of<br>Things That Didn't<br>Exist Yet</h2>
+  <p>Walk through a future built from curiosity. Seven rooms. Seven possibilities. One unfinished story.</p>
+  <button id="enter">ENTER THE MUSEUM&nbsp; ↗</button>
+</div></div>
+<div id="overlay">
+  <div class="top">
+    <div class="brand"><div class="eyebrow">A living archive · Est. in imagination</div><h1>The Museum of Things<br>That Didn't Exist Yet</h1><div class="sub">INDIA · 2047 &nbsp; / &nbsp; THE FUTURE IS AN OPEN QUESTION</div></div>
+    <div class="controls"><button id="overview">OVERVIEW</button><button id="sound">AMBIENCE: OFF</button><button id="reset">RESET</button></div>
+  </div>
+  <div id="toast">WALK TOWARDS A GLOWING ARCHWAY TO EXPLORE</div><div id="crosshair"></div>
+  <div id="help"><strong>Navigation</strong><br>W A S D / Arrow keys — walk<br>Mouse — look around &nbsp; · &nbsp; Click — lock pointer<br>Click a glowing room marker to visit it</div>
+  <div id="roomCard"><button class="close" id="closeCard">×</button><div class="num" id="roomNum">ROOM 01</div><h2 id="roomTitle">The Universe</h2><p id="roomDesc"></p><div class="quote" id="roomQuote"></div></div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const rooms=[
+ {name:"The Universe",desc:"A quiet chamber beneath a field of stars. The scale is impossible to comprehend; the invitation to explore is not.",quote:"“Because curiosity was never supposed to fit inside a classroom.”",color:0x7ba6c8,shape:"stars"},
+ {name:"The Civilisation",desc:"A miniature living city: streets, gardens, public spaces and buildings arranged as a promise that cities can be designed around people.",quote:"“We stopped asking what cities were. We started asking what they could become.”",color:0x83c69b,shape:"city"},
+ {name:"The Human Hand",desc:"A gallery of handwritten marks becoming digital letters. Technology becomes a tool for preserving the texture of human expression.",quote:"“Technology did not erase the handwriting of humanity. It preserved it.”",color:0xd9b879,shape:"letters"},
+ {name:"The Impossible Experiments",desc:"A greenhouse-laboratory where biology and astronomy meet. Hypotheses become places you can walk through.",quote:"“An experiment is a question brave enough to become tangible.”",color:0x8bd0b7,shape:"garden"},
+ {name:"The Archive",desc:"Notebooks, poems, prototypes, jokes and failed attempts. A record of the work, not merely a display of its trophies.",quote:"“Some things matter because they existed.”",color:0xc9a78b,shape:"books"},
+ {name:"Beyond the Horizon",desc:"A launch gallery looking out towards Earth. A reminder that the horizon is a beginning, not a wall.",quote:"“The horizon was never a boundary. It was an invitation.”",color:0x9baee0,shape:"rocket"},
+ {name:"The Unfinished",desc:"An almost-empty room. Its open space is reserved for the questions no one has thought to ask yet.",quote:"“There are things you haven't imagined yet. Go make them.”",color:0xe8d6a6,shape:"empty"}
+];
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x07110f); scene.fog=new THREE.FogExp2(0x07110f,.018);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,220); camera.position.set(0,1.65,15);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15; document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc8e8d7,0x18251f,1.5));
+const key=new THREE.DirectionalLight(0xffe6bd,2.1);key.position.set(-8,14,8);scene.add(key);
+const floorMat=new THREE.MeshStandardMaterial({color:0x17251f,roughness:.72,metalness:.18});
+const wallMat=new THREE.MeshStandardMaterial({color:0x182720,roughness:.82});
+const goldMat=new THREE.MeshStandardMaterial({color:0xb99458,metalness:.72,roughness:.3});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0x8bbda5,transparent:true,opacity:.12,roughness:.12,metalness:.25,transmission:.25});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),floorMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
+const grid=new THREE.GridHelper(180,90,0x355447,0x1c342a);grid.position.y=-.065;grid.material.transparent=true;grid.material.opacity=.18;scene.add(grid);
+// Central circular atrium and seven radial galleries
+const hub=new THREE.Group();scene.add(hub);
+function cylinder(r1,r2,h,mat,x,y,z,segments=64){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),mat);m.position.set(x,y,z);scene.add(m);return m}
+cylinder(5.1,5.1,.18,goldMat,0,0,0);
+cylinder(4.8,4.8,.12,new THREE.MeshStandardMaterial({color:0x263b30,roughness:.35}),0,.12,0);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(5.35,.035,8,120),new THREE.MeshBasicMaterial({color:0xd5b777}));ring.rotation.x=Math.PI/2;ring.position.y=.12;scene.add(ring);
+const ceilingRing=new THREE.Mesh(new THREE.TorusGeometry(5.25,.025,8,120),new THREE.MeshBasicMaterial({color:0x6d9b7d}));ceilingRing.rotation.x=Math.PI/2;ceilingRing.position.y=5.7;scene.add(ceilingRing);
+const pillarMat=new THREE.MeshStandardMaterial({color:0x30483b,roughness:.4,metalness:.25});
+for(let i=0;i<14;i++){let a=i*Math.PI*2/14,x=Math.cos(a)*5.1,z=Math.sin(a)*5.1;let p=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,5.7,12),pillarMat);p.position.set(x,2.85,z);scene.add(p)}
+// central suspended sculpture
+const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(1.12,2),new THREE.MeshPhysicalMaterial({color:0x91bba3,metalness:.55,roughness:.18,transmission:.35,transparent:true,opacity:.88,emissive:0x173b2b,emissiveIntensity:.5}));orb.position.y=2.8;scene.add(orb);
+const orbRing=new THREE.Mesh(new THREE.TorusGeometry(1.65,.025,8,100),goldMat);orbRing.position.y=2.8;orbRing.rotation.x=.9;scene.add(orbRing);
+const pointLights=[];
+const roomGroups=[];
+const clickable=[];
+function addTextSprite(text,position,color="#ead9b5",size=64){
+ const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=1024;c.height=180;
+ ctx.font=`${size}px Georgia`;ctx.textAlign='center';ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=14;ctx.fillText(text,512,112);
+ const tex=new THREE.CanvasTexture(c);const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});const s=new THREE.Sprite(mat);s.position.copy(position);s.scale.set(5.3,.95,1);scene.add(s);return s;
+}
+function box(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
+function makeRoom(i){
+ const a=i*Math.PI*2/7-Math.PI/2,dist=12.2,cx=Math.cos(a)*dist,cz=Math.sin(a)*dist;
+ const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=-a-Math.PI/2;scene.add(g);roomGroups.push(g);
+ const c=new THREE.Color(rooms[i].color),glow=new THREE.PointLight(c,2.3,13);glow.position.set(0,3.1,0);scene.add(glow);pointLights.push(glow);
+ const archMat=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.65,metalness:.35,roughness:.3});
+ // portal arch: two uprights + lintel
+ box(g,.22,4.4,.32,archMat,-2.05,2.2,0);box(g,.22,4.4,.32,archMat,2.05,2.2,0);box(g,4.3,.22,.32,archMat,0,4.3,0);
+ const panel=new THREE.Mesh(new THREE.PlaneGeometry(3.75,3.95),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.07,side:THREE.DoubleSide}));panel.position.set(0,2.1,-.12);g.add(panel);
+ const label=addTextSprite(rooms[i].name.toUpperCase(),new THREE.Vector3(cx,5.15,cz),`#${c.getHexString()}`,45);
+ const marker=new THREE.Mesh(new THREE.SphereGeometry(.22,20,20),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.8}));marker.position.set(0,.35,.35);g.add(marker);clickable.push({mesh:marker,index:i,group:g});
+ // shallow gallery wings
+ const wingMat=new THREE.MeshStandardMaterial({color:0x1d3027,roughness:.7});
+ box(g,7,.18,3,wingMat,0,0,-3.8);box(g,.16,3.5,7,wallMat,-3.5,1.75,-4.5);box(g,.16,3.5,7,wallMat,3.5,1.75,-4.5);
+ // visual exhibit unique to each gallery
+ const exhibit=new THREE.Group();exhibit.position.set(0,1.5,-4.3);g.add(exhibit);
+ const mat=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.18,metalness:.35,roughness:.3});
+ if(i===0){for(let k=0;k<90;k++){let s=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.035,8,8),new THREE.MeshBasicMaterial({color:0xcbdcf2}));s.position.set((Math.random()-.5)*6,Math.random()*3,(Math.random()-.5)*2);exhibit.add(s)}let p=new THREE.Mesh(new THREE.IcosahedronGeometry(.85,2),mat);p.position.y=.8;exhibit.add(p)}
+ if(i===1){for(let x=-2;x<=2;x++)for(let z=-1;z<=1;z++){let h=.4+Math.random()*1.5;let b=box(exhibit,.55,h,.55,mat,x,h/2,z);b.rotation.y=Math.random()*.2}let road=box(exhibit,5,.04,.65,goldMat,0,.03,1.35)}
+ if(i===2){for(let k=0;k<5;k++){let t=new THREE.Mesh(new THREE.TorusGeometry(.45+k*.18,.055,10,60),mat);t.position.set(-1.5+k*.75,.8,0);t.rotation.x=Math.PI/2;exhibit.add(t)}}
+ if(i===3){for(let k=0;k<7;k++){let stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.04,1.2,8),new THREE.MeshStandardMaterial({color:0x7bb68b}));stem.position.set((k-3)*.45,.5,0);exhibit.add(stem);let leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat);leaf.scale.set(1,.35,.65);leaf.position.set((k-3)*.45,1.12,0);exhibit.add(leaf)}}
+ if(i===4){for(let k=0;k<4;k++){let book=box(exhibit,1.1,.18,.8,new THREE.MeshStandardMaterial({color:[0x876b50,0x486d58,0x9c8057,0x5c6d7d][k]}),-.9+k*.6,.18+k*.22,0);book.rotation.z=(k-1.5)*.08}}
+ if(i===5){let body=new THREE.Mesh(new THREE.CylinderGeometry(.25,.5,2.2,12),mat);body.position.y=.9;exhibit.add(body);let nose=new THREE.Mesh(new THREE.ConeGeometry(.25,.7,12),goldMat);nose.position.y=2.35;exhibit.add(nose);for(let s of [-1,1]){let fin=box(exhibit,.75,.08,.6,mat,s*.55,.2,0);fin.rotation.z=s*.3}}
+ if(i===6){let pl=new THREE.Mesh(new THREE.TorusGeometry(1.15,.035,8,90),mat);pl.position.y=.8;pl.rotation.x=Math.PI/2;exhibit.add(pl)}
+ return {a,cx,cz};
+}
+rooms.forEach((_,i)=>makeRoom(i));
+// Low perimeter walls, creating a legible museum silhouette
+const perimeterMat=new THREE.MeshStandardMaterial({color:0x1b2a23,roughness:.85});
+for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let x=Math.cos(a)*21,z=Math.sin(a)*21;let w=10.5;let wall=box(scene,w,3,.35,perimeterMat,x,1.5,z);wall.rotation.y=-a}
+// atmospheric floating motes
+const moteGeo=new THREE.BufferGeometry(),moteCount=500,positions=new Float32Array(moteCount*3);
+for(let i=0;i<moteCount;i++){positions[i*3]=(Math.random()-.5)*55;positions[i*3+1]=Math.random()*12;positions[i*3+2]=(Math.random()-.5)*55}
+moteGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xc1d9c7,size:.035,transparent:true,opacity:.55}));scene.add(motes);
+// Navigation
+const keys={};let yaw=0,pitch=0,locked=false,overview=false,activeRoom=-1;
+const velocity=new THREE.Vector3(),direction=new THREE.Vector3();
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+const start=document.getElementById('start'),card=document.getElementById('roomCard');
+function showRoom(i){activeRoom=i;document.getElementById('roomNum').textContent=`ROOM 0${i+1}`;document.getElementById('roomTitle').textContent=rooms[i].name;document.getElementById('roomDesc').textContent=rooms[i].desc;document.getElementById('roomQuote').textContent=rooms[i].quote;card.classList.add('show')}
+function hideRoom(){card.classList.remove('show');activeRoom=-1}
+function moveToRoom(i){const a=i*Math.PI*2/7-Math.PI/2;camera.position.set(Math.cos(a)*9,1.65,Math.sin(a)*9);yaw=Math.atan2(-Math.cos(a),Math.sin(a));pitch=0;camera.rotation.set(pitch,yaw,0,'YXZ');showRoom(i)}
+document.getElementById('enter').onclick=()=>{start.classList.add('hidden');camera.position.set(0,1.65,15);renderer.domElement.requestPointerLock?.();toast('WELCOME. TAKE YOUR TIME.')};
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),3200)}
+renderer.domElement.addEventListener('click',()=>{if(!start.classList.contains('hidden')||overview)return;if(!locked)renderer.domElement.requestPointerLock?.();else{raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(clickable.map(x=>x.mesh));if(hits.length){let hit=clickable.find(x=>x.mesh===hits[0].object);if(hit)moveToRoom(hit.index)}}});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement});
+document.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0018;pitch=Math.max(-1.25,Math.min(1.25,pitch));camera.rotation.set(pitch,yaw,0,'YXZ')});
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+document.getElementById('closeCard').onclick=hideRoom;
+document.getElementById('reset').onclick=()=>{camera.position.set(0,1.65,15);yaw=0;pitch=0;camera.rotation.set(0,0,0);hideRoom();overview=false;toast('RETURNED TO THE ATRIUM')};
+document.getElementById('overview').onclick=()=>{overview=!overview;if(overview){document.exitPointerLock?.();camera.position.set(0,35,42);camera.lookAt(0,0,0);toast('OVERVIEW MODE · CLICK OVERVIEW TO RETURN')}else{camera.position.set(0,1.65,15);yaw=0;pitch=0;camera.rotation.set(0,0,0);toast('WALK MODE')}};
+let soundOn=false,audioCtx=null,osc=null,gain=null;
+document.getElementById('sound').onclick=()=>{soundOn=!soundOn;document.getElementById('sound').textContent=`AMBIENCE: ${soundOn?'ON':'OFF'}`;if(soundOn){audioCtx=new (window.AudioContext||window.webkitAudioContext)();osc=audioCtx.createOscillator();gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=55;gain.gain.value=.018;osc.connect(gain);gain.connect(audioCtx.destination);osc.start()}else if(osc){osc.stop();audioCtx.close();osc=null}};
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);orb.rotation.y+=dt*.12;orb.rotation.x+=dt*.05;orbRing.rotation.z+=dt*.1;motes.rotation.y+=dt*.006;
+ if(!overview&&locked){direction.set(0,0,0);if(keys.KeyW||keys.ArrowUp)direction.z-=1;if(keys.KeyS||keys.ArrowDown)direction.z+=1;if(keys.KeyA||keys.ArrowLeft)direction.x-=1;if(keys.KeyD||keys.ArrowRight)direction.x+=1;direction.normalize();const speed=keys.ShiftLeft?9:5;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));camera.position.addScaledVector(forward,-direction.z*speed*dt);camera.position.addScaledVector(right,direction.x*speed*dt);camera.position.y=1.65;const r=Math.hypot(camera.position.x,camera.position.z);if(r>27){camera.position.x*=27/r;camera.position.z*=27/r}}
+ clickable.forEach((o,i)=>{o.mesh.scale.setScalar(1+.13*Math.sin(clock.elapsedTime*2.2+i));});
+ renderer.render(scene,camera)}
+animate();
+</script>
+</body>
+</html>
