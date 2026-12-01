@@ -4,7 +4,26 @@ if(!window.DS)return;
 const D=DS,S=()=>D.S,$=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const BASE=[[.92,-20,1.2],[1.1,5,.9],[.55,-40,1.8],[1.4,70,2.5],[.4,-90,3],[.3,-60,2.8],[1,10,.7],[1.7,45,2.2]];
 const PROJ={mir:["🪞 Orbital Mirror Array","Warms cold worlds / shades hot ones (±6 °C per level)"],mag:["🧲 Magnetosphere Generator","Superconducting ring: radiation −22% per level"],grv:["⚖ Graviton Tether Lattice","Pulls gravity toward 1 g (25% per level)"],proc:["🌬 Atmosphere Processor Spires","Pressure +0.07 bar and O₂ +1.2% per level"],comet:["☄ Comet Harvest Fleet","Delivers ice: oceans +8% per level"],comm:["📡 Quantum Comm Tower","+25% communications coverage per level"],nav:["🧭 Dishā Navigation Constellation","Navigation grid: rocket fuel −10% per level"]};
-const sci=i=>{const s=S();if(!s.sci)s.sci=[];while(s.sci.length<8)s.sci.push({mir:0,mag:0,grv:0,proc:0,comet:0,comm:0,nav:0,q:null});return s.sci[i]};
+const sci=i=>{
+ const s=S();
+ if(!s.sci)s.sci=[];
+ while(s.sci.length<8)
+  s.sci.push({mir:0,mag:0,grv:0,proc:0,comet:0,comm:0,nav:0,q:null});
+
+ const c=s.sci[i];
+
+ // Repair missing or invalid science-project levels in saved states.
+ Object.keys(PROJ).forEach(k=>{
+  if(typeof c[k]!=="number"||!Number.isFinite(c[k]))c[k]=0;
+ });
+
+ // Discard obsolete or invalid queued science projects.
+ if(c.q&&(!c.q.k||!Object.prototype.hasOwnProperty.call(PROJ,c.q.k))){
+  c.q=null;
+ }
+
+ return c;
+};
 function phys(i){const p=S().planets[i],c=sci(i),b=BASE[i],a=p.atmosphere/100,w=p.water/100,bio=p.biosphere/100,po=p.pollution/100;
  const P=.02+a*1.05+c.proc*.07,o2=clamp(bio*28+a*3-po*2+c.proc*1.2,0,32),co2=clamp(95-a*80-bio*12+po*8,.04,95),n2=Math.max(0,100-o2-co2),t0=b[1],T=lerp(t0,15,clamp(a*.8+w*.2,0,1))+c.mir*6*(t0<0?1:-1),g=lerp(b[0],1,clamp(c.grv*.25,0,1)),rad=b[2]*(1-clamp(c.mag*.22,0,.85))*(1-clamp(a*.6,0,.6)),cov=clamp(c.comm*25+Math.min(6,S().agency?S().agency.cnt:0)*5,0,100);
  const chk=[["Gravity 0.75–1.25 g",g>=.75&&g<=1.25],["Pressure 0.6–1.5 bar",P>=.6&&P<=1.5],["Oxygen 16–25%",o2>=16&&o2<=25],["Temperature −5…38 °C",T>=-5&&T<=38],["Radiation < 1 mSv/day",rad<1],["Oceans ≥ 15%",p.water>=15]];
