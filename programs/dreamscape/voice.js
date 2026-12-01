@@ -1,5 +1,5 @@
-/ voices — every character speaks */
-(()=>{"use strict";
+// voices — every character speaks
+;(()=>{"use strict";
 if(!window.DS)return;
 const D=DS,S=()=>D.S,ok="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
 let voices=[];const load=()=>{voices=ok?speechSynthesis.getVoices():[]};if(ok){load();speechSynthesis.onvoiceschanged=load}
