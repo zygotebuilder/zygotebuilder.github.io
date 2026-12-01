@@ -14,7 +14,23 @@ window.DS_nav=()=>Math.min(.5,(S().sci||[]).reduce((a,c)=>a+c.nav,0)*.1+(window.
 S().planets.forEach(p=>{if(p.hab===undefined)p.hab=p.population>0}); // keep existing settlers
 setInterval(()=>{const s=S();if(!s||!s.onboarded)return;const now=Date.now();
  s.planets.forEach((p,i)=>{if(!p.unlocked)return;const c=sci(i),ph=phys(i),nm=D.PLANETS[i].n;
-  if(c.q&&now>=c.q.end){c[c.q.k]++;if(c.q.k==="comet")p.water=Math.min(100,p.water+8);D.toast("🔬 "+PROJ[c.q.k][0]+" complete on "+nm);D.chron(`🔬 ${PROJ[c.q.k][0]} completed on ${nm}.`);c.q=null}
+  if(c.q){
+  const project=Object.prototype.hasOwnProperty.call(PROJ,c.q.k)?PROJ[c.q.k]:null;
+
+  if(!project||!Number.isFinite(c.q.end)){
+    c.q=null;
+  }else if(now>=c.q.end){
+    const key=c.q.k;
+    c[key]++;
+
+    if(key==="comet")p.water=Math.min(100,p.water+8);
+
+    D.toast("🔬 "+project[0]+" complete on "+nm);
+    D.chron(`🔬 ${project[0]} completed on ${nm}.`);
+
+    c.q=null;
+  }
+}
   if(!p.hab){if(ph.ok){p.habT=(p.habT||0)+1;if(p.habT>=(p.sustained?20:90)){p.hab=true;p.badT=0;D.toast("🌍 "+nm+" is now habitable — settlers are arriving");D.chron(`🌍 ${nm} became habitable. Settlers will be transported from other worlds.`)}}else p.habT=0}
   else{if(!ph.ok){p.badT=(p.badT||0)+1;if(p.badT>=120){p.hab=false;p.habT=0;D.chron(`⚠ ${nm} is no longer habitable; settlers evacuate.`)}}else p.badT=0}
   if(p.hab&&p.population<p.popCap&&now>=(p.nf||0)){const d=s.planets.filter((q,j)=>j!==i&&q.hab&&q.population>25).sort((a,b)=>b.population-a.population)[0];if(d){const cap=20+Math.floor(Math.random()*31),pax=Math.floor(Math.min(cap,d.population*.4,p.popCap-p.population));if(pax>=5){const fi=s.planets.indexOf(d);d.population-=pax;p.population+=pax;s.mig={to:i,from:fi,t:now};(s.flights=s.flights||[]).unshift({t:now,from:fi,to:i,pax});s.flights.length=Math.min(s.flights.length,15);D.toast(`🚀 Rocket flight: ${pax} settlers ${D.PLANETS[fi].n} → ${nm}`);window.DS_news&&DS_news(`A reusable rocket carried ${pax} settlers from ${D.PLANETS[fi].n} to ${nm}.`)}p.nf=now+45000}}})},1000);
