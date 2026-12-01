@@ -1,0 +1,4 @@
+window.ZYBOT_COMMUNITY_CONFIG = {
+  apiBase: "https://REPLACE-WITH-YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev",
+  turnstileSiteKey: "REPLACE_WITH_TURNSTILE_SITE_KEY"
+};
