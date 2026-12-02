@@ -26,7 +26,7 @@ function lotus(p){const g=new T.Group(),w=M3(0xfaf6ee,{roughness:.4}),pool=mesh(
  for(let i=0;i<9;i++){const a=i/9*6.283,pt=mesh(new T.SphereGeometry(1,12,10),w,Math.cos(a)*3.2,4,Math.sin(a)*3.2);pt.scale.set(.6,4.2,1.7);pt.rotation.y=-a;pt.rotation.z=-.22;g.add(pt)}g.add(spr(0,6,0,8,0xfff0c0));return g}
 function park(p){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(6,6,.3,20),M3(0x3f8f4e,{roughness:1}),0,.15,0));for(let i=0;i<6;i++){const a=i*1.05,t=new T.Group();t.add(mesh(new T.CylinderGeometry(.2,.3,2.4,6),M3(0x5a3a22),0,1.2,0));t.add(mesh(new T.SphereGeometry(1.4,8,6),M3(0x2f8f4e),0,3,0));t.position.set(Math.cos(a)*4.2,0,Math.sin(a)*4.2);g.add(t)}const c=chhatri(p,.9);c.position.y=.1;g.add(c);return g}
 const CARC=[0xe8e8e8,0xd23a3a,0x2a5ac2,0xf2b134,0x222222,0x3aa86a],RM=M3(0x2a2d33,{roughness:.9}),SM=M3(0xb8b0a0,{roughness:.9}),PM=M3(0xf2efe6);
-const hY=(x,z,wl)=>Math.max(X.Hh(x,z),wl+.9);
+const hY=(x,z,wl)=>Math.max(X.Hh(x,z),wl+.15);
       // Reject structures whose footprint overlaps water or excessively uneven terrain.
 function landFit(x,z,wl,r=10){
  const pts=[
@@ -61,7 +61,9 @@ function mkSeg(sc,wl,segs){
   );
 
   // Raise road decks above both terrain and water.
-  const deckY=Math.max(wl+.9,...samples)+.65;
+  // Follow the actual terrain on land; elevate only over water.
+const centreGround=X.Hh(mx,mz);
+const deckY=Math.max(centreGround,wl+.15)+.05;
 
   segs.set(key,{x0,z0,x1,z1,deckY});
 
