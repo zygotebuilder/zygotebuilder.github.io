@@ -27,22 +27,110 @@ function lotus(p){const g=new T.Group(),w=M3(0xfaf6ee,{roughness:.4}),pool=mesh(
 function park(p){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(6,6,.3,20),M3(0x3f8f4e,{roughness:1}),0,.15,0));for(let i=0;i<6;i++){const a=i*1.05,t=new T.Group();t.add(mesh(new T.CylinderGeometry(.2,.3,2.4,6),M3(0x5a3a22),0,1.2,0));t.add(mesh(new T.SphereGeometry(1.4,8,6),M3(0x2f8f4e),0,3,0));t.position.set(Math.cos(a)*4.2,0,Math.sin(a)*4.2);g.add(t)}const c=chhatri(p,.9);c.position.y=.1;g.add(c);return g}
 const CARC=[0xe8e8e8,0xd23a3a,0x2a5ac2,0xf2b134,0x222222,0x3aa86a],RM=M3(0x2a2d33,{roughness:.9}),SM=M3(0xb8b0a0,{roughness:.9}),PM=M3(0xf2efe6);
 const hY=(x,z,wl)=>Math.max(X.Hh(x,z),wl+.9);
+      // Reject structures whose footprint overlaps water or excessively uneven terrain.
+function landFit(x,z,wl,r=10){
+ const pts=[
+  [0,0],[r,0],[-r,0],[0,r],[0,-r],
+  [r*.7,r*.7],[r*.7,-r*.7],
+  [-r*.7,r*.7],[-r*.7,-r*.7]
+ ];
+ let lo=Infinity,hi=-Infinity;
+ for(const [dx,dz] of pts){
+  const h=X.Hh(x+dx,z+dz);
+  if(!Number.isFinite(h)||h<wl+.8)return false;
+  lo=Math.min(lo,h);
+  hi=Math.max(hi,h);
+ }
+ return hi-lo<8.5;
+}
 function label(t){const c=document.createElement("canvas");c.width=256;c.height=64;const x=c.getContext("2d");x.fillStyle="rgba(8,20,46,.78)";x.fillRect(0,8,256,48);x.strokeStyle="#ff9933";x.strokeRect(1,8,254,48);x.fillStyle="#ffd9a0";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText(t,128,42);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));s.scale.set(22,5.5,1);s.userData.noShadow=1;return s}
-function mkSeg(sc,wl,segs){return(x0,z0,x1,z1,w)=>{w=w||10;const key=[x0,z0,x1,z1].join();if(segs.has(key))return;segs.set(key,{x0,z0,x1,z1});
- const y0=hY(x0,z0,wl),y1=hY(x1,z1,wl),L=Math.hypot(x1-x0,z1-z0),g=new T.Group(),mx=(x0+x1)/2,mz=(z0+z1)/2,ang=Math.atan2(y1-y0,L),hd=Math.atan2(z1-z0,x1-x0);
- g.add(mesh(new T.BoxGeometry(L+.4,.35,w),RM));[-1,1].forEach(s=>g.add(mesh(new T.BoxGeometry(L+.4,.5,1.6),SM,0,.1,s*(w/2+.8))));
- for(let k=-Math.floor(L/10);k<=Math.floor(L/10);k++)g.add(mesh(new T.BoxGeometry(3,.05,.25),PM,k*5,.2,0));
- [-1,1].forEach(s=>{const lp=new T.Group();lp.add(mesh(new T.CylinderGeometry(.1,.12,5,6),M3(0x555555),0,2.5,0));lp.add(spr(0,5.2,0,3));lp.position.set(s*(L/2-1),0,s*(w/2+.9));g.add(lp)});
- g.position.set(mx,(y0+y1)/2+.05,mz);g.rotation.y=-hd;g.rotation.z=ang;
- if(X.Hh(mx,mz)<wl+.5)[-1,1].forEach(s=>sc.add(mesh(new T.CylinderGeometry(.5,.6,Math.max(1,(y0+y1)/2-(wl-3)),8),M3(0xcfc6b4),mx+Math.cos(hd)*s*L/4,(wl-3+(y0+y1)/2)/2,mz+Math.sin(hd)*s*L/4)));
- sc.add(g)}}
-function fleet(sc,sg,cnt,rnd,upd,wl){if(!sg.length)return;const cg=new T.BoxGeometry(2.3,.75,1.1),cb=new T.BoxGeometry(1.2,.55,1),bg=new T.BoxGeometry(5,1.4,1.5),cars=[];
+function mkSeg(sc,wl,segs){
+ return(x0,z0,x1,z1,w)=>{
+  w=w||10;
+  const key=[x0,z0,x1,z1].join();
+  if(segs.has(key))return;
+
+  const dx=x1-x0,dz=z1-z0;
+  const L=Math.hypot(dx,dz);
+  const mx=(x0+x1)/2,mz=(z0+z1)/2;
+  const hd=Math.atan2(dz,dx);
+
+  // Sample the complete road corridor, not just its endpoints.
+  const samples=[0,.25,.5,.75,1].map(t=>
+   X.Hh(x0+dx*t,z0+dz*t)
+  );
+
+  // Raise road decks above both terrain and water.
+  const deckY=Math.max(wl+.9,...samples)+.65;
+
+  segs.set(key,{x0,z0,x1,z1,deckY});
+
+  const g=new T.Group();
+
+  g.add(mesh(
+   new T.BoxGeometry(L+.4,.35,w),
+   RM
+  ));
+
+  [-1,1].forEach(s=>
+   g.add(mesh(
+    new T.BoxGeometry(L+.4,.5,1.6),
+    SM,0,.1,s*(w/2+.8)
+   ))
+  );
+
+  for(let k=-Math.floor(L/10);k<=Math.floor(L/10);k++){
+   g.add(mesh(
+    new T.BoxGeometry(3,.05,.25),
+    PM,k*5,.2,0
+   ));
+  }
+
+  [-1,1].forEach(s=>{
+   const lp=new T.Group();
+   lp.add(mesh(
+    new T.CylinderGeometry(.1,.12,5,6),
+    M3(0x555555),0,2.5,0
+   ));
+   lp.add(spr(0,5.2,0,3));
+   lp.position.set(
+    s*(L/2-1),0,s*(w/2+.9)
+   );
+   g.add(lp);
+  });
+
+  g.position.set(mx,deckY+.05,mz);
+  g.rotation.y=-hd;
+
+  // Support piers for road sections crossing water.
+  if(samples.some(h=>h<wl+.8)){
+   [.25,.75].forEach(t=>{
+    const x=x0+dx*t,z=z0+dz*t;
+    const bottom=wl-3;
+    const height=Math.max(1,deckY-bottom);
+
+    sc.add(mesh(
+     new T.CylinderGeometry(.5,.65,height,8),
+     M3(0xcfc6b4),
+     x,bottom+height/2,z
+    ));
+   });
+  }
+
+  sc.add(g);
+ };
+}
+      function fleet(sc,sg,cnt,rnd,upd,wl){if(!sg.length)return;const cg=new T.BoxGeometry(2.3,.75,1.1),cb=new T.BoxGeometry(1.2,.55,1),bg=new T.BoxGeometry(5,1.4,1.5),cars=[];
  for(let k=0;k<cnt;k++){const s=sg[k%sg.length],bus=k%7===0,gr=new T.Group();gr.add(mesh(bus?bg:cg,M3(bus?0xff9933:CARC[k%6],{metalness:.5,roughness:.35}),0,.6,0));if(!bus)gr.add(mesh(cb,M3(0x1a2433,{metalness:.6}),-.1,1.2,0));gr.add(spr(1.2,.6,0,1.4,0xffe9a8));sc.add(gr);const v=(.05+rnd()*.07)*(rnd()<.5?1:-1);cars.push({gr,s,u:rnd(),v,len:Math.hypot(s.x1-s.x0,s.z1-s.z0),lane:v>0?2.3:-2.3})}
- upd.push((t,dt)=>cars.forEach(c=>{c.u+=c.v*(dt||0)*2*(26/Math.max(8,c.len));if(c.u>1)c.u-=1;if(c.u<0)c.u+=1;const s=c.s,dx=s.x1-s.x0,dz=s.z1-s.z0,hd=Math.atan2(dz,dx),x=s.x0+dx*c.u-Math.sin(hd)*c.lane,z=s.z0+dz*c.u+Math.cos(hd)*c.lane;c.gr.position.set(x,hY(x,z,wl)+.25,z);c.gr.rotation.y=-(c.v>0?hd:hd+Math.PI)}))}
+ upd.push((t,dt)=>cars.forEach(c=>{c.u+=c.v*(dt||0)*2*(26/Math.max(8,c.len));if(c.u>1)c.u-=1;if(c.u<0)c.u+=1;const s=c.s,dx=s.x1-s.x0,dz=s.z1-s.z0,hd=Math.atan2(dz,dx),x=s.x0+dx*c.u-Math.sin(hd)*c.lane,z=s.z0+dz*c.u+Math.cos(hd)*c.lane;const roadY=Number.isFinite(s.deckY)
+ ?Math.max(s.deckY,hY(x,z,wl))
+ :hY(x,z,wl);
+
+c.gr.position.set(x,roadY+.25,z);c.gr.rotation.y=-(c.v>0?hd:hd+Math.PI)}))}
 function stambh(p){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(7.4,7.8,.5,28),M3(0xcfc6b4,{roughness:.9}),0,.25,0));g.add(mesh(new T.CylinderGeometry(5.2,5.4,.6,24),M3(0x3f8f4e,{roughness:1}),0,.5,0));g.add(mesh(new T.CylinderGeometry(.6,.8,7,12),M3(0xe8dcc0,{roughness:.5}),0,4,0));for(let i=0;i<4;i++){const a=i*1.5708;g.add(mesh(new T.BoxGeometry(1.1,1.1,1.1),gold(p[2]),Math.cos(a)*.9,8,Math.sin(a)*.9))}g.add(mesh(new T.TorusGeometry(1.4,.12,8,24),M3(0x1a2a8a),0,6.2,0));g.add(spr(0,9,0,8,0xfff0c0));return g}
 /* planned city: zoned grid of 26-unit cells on wide avenues; capital has a central roundabout with the Ashoka pillar, a grand avenue to the Mahal, side streets */
 function layout(sc,pal,n,seed0,wl,opt){opt=opt||{};const cx=opt.cx||0,cz=opt.cz||0,dmin=opt.dmin||50,dmax=opt.dmax||100,win=[],upd=[],sol=sc.userData.solid||[];let seed=seed0;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- const G=26,cells=[];for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){const x=cx+gx*G,z=cz+gz*G,d=Math.hypot(gx*G,gz*G);if(d<dmin||d>dmax||X.Hh(x,z)<wl+.8)continue;if(opt.core==="small"&&(gx===0||gz===0))continue;if((opt.avoid||[]).some(a=>Math.hypot(x-a.x,z-a.z)<a.r))continue;cells.push({x,z,d})}
+ const G=26,cells=[];for(let gx=-5;gx<=5;gx++)for(let gz=-5;gz<=5;gz++){const x=cx+gx*G,z=cz+gz*G,d=Math.hypot(gx*G,gz*G);if(d<dmin||d>dmax||!landFit(x,z,wl,10))continue;if(opt.core==="small"&&(gx===0||gz===0))continue;if((opt.avoid||[]).some(a=>Math.hypot(x-a.x,z-a.z)<a.r))continue;cells.push({x,z,d})}
  cells.sort((a,b)=>a.d-b.d);const use=cells.slice(0,n),segs=new Map(),seg=mkSeg(sc,wl,segs),ring=(x,z,r)=>{const y=hY(x,z,wl);sc.add(mesh(new T.CylinderGeometry(r,r,.35,32),RM,x,y+.05,z));sc.add(mesh(new T.CylinderGeometry(r*.62,r*.62,.5,28),M3(0x3f8f4e,{roughness:1}),x,y+.15,z))};
  if(opt.core==="capital"){[[-30,-16],[-16,-8],[8,16],[16,30],[30,40]].forEach(a=>seg(0,a[0],0,a[1],10));[-20,20].forEach(x=>{for(let z=-30;z<40;z+=14)seg(x,z,x,z+14,8)});for(let x=-34;x<36;x+=14)seg(x,16,x+14,16,8);
   ring(0,0,9);const st=stambh(pal);st.position.set(0,X.Hh(0,0),0);sc.add(st);sol.push({x:0,z:0,r:5.5})}
@@ -80,10 +168,24 @@ function mahal(pal,sol,pos){const g=new T.Group(),w=M3(0xf2efe6,{roughness:.5}),
  for(let i=-5;i<=5;i++)g.add(mesh(new T.CylinderGeometry(.45,.5,7,10),w,i*2,6.5,5.5));g.add(mesh(new T.BoxGeometry(24,.8,3),w,0,10.2,5.5));g.add(mesh(new T.BoxGeometry(4,6,.4),M3(0x3a1a0a,{emissive:0x331100}),0,6,5.05));
  [-12,12].forEach(x=>{g.add(mesh(new T.CylinderGeometry(.1,.1,12,6),M3(0x888888),x,6,12));g.add(mesh(new T.BoxGeometry(2.4,1.4,.1),M3(0xff9933,{emissive:0x331800}),x+1.3,11,12))});
  g.add(mesh(new T.BoxGeometry(34,.15,16),M3(0x3f8f4e,{roughness:1}),0,.1,19));g.add(mesh(new T.BoxGeometry(6,.4,16),M3(0x2a8ad0,{metalness:.5,roughness:.1}),0,.3,17));[-6,-2,2,6].forEach(z=>g.add(mesh(new T.CylinderGeometry(.15,.15,3,6),M3(0xbfe8ff,{transparent:true,opacity:.6}),0,1.8,17+z)));
- g.add(spr(0,24,-1,14));g.position.set(pos[0],X.Hh(pos[0],pos[1]),pos[1]);g.rotation.y=Math.atan2(-pos[0],-pos[1]);sol.push({x:pos[0],z:pos[1],r:15});
+ g.add(spr(0,24,-1,14));g.position.set(pos[0],X.Hh(pos[0],pos[1]),pos[1]);g.rotation.y=Math.atan2(-pos[0],-pos[1]);sol.push({x:pos[0],z:pos[1],r:5.5,kind:"mahal-core"});
  return{g,update:(t,p)=>{if(Math.hypot(p.x-pos[0],p.z-pos[1])<26)NEAR=performance.now()}}}
 function cityF(sc,pi,wl,pos){const p=S().planets[pi],pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,n=p.unlocked?Math.min(36,Math.round(1+p.population/5+Object.values(p.buildings).reduce((a,b)=>a+b,0)*.7+(p.sustained?6:0))):0;return layout(sc,pal,n,pi*977+13,wl,{core:"capital",avoid:[{x:pos[0],z:pos[1],r:30}],dmin:50,dmax:100})}
 const old=window.DS_legacy;window.DS_legacy=(sc,pi,st)=>{const f=old?old(sc,pi,st):null,p=S().planets[pi],wl=-2+p.water*.017,hab=!window.DS_hab||DS_hab(pi),pos=mahalPos(wl),pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,m=mahal(pal,sc.userData.solid||[],pos);sc.add(m.g);
+                                                         // Dedicated clear approach to the Mahal entrance.
+const md=Math.hypot(pos[0],pos[1])||1;
+const ux=pos[0]/md;
+const uz=pos[1]/md;
+
+const accessRoad=mkSeg(sc,wl,new Map());
+
+accessRoad(
+ pos[0]-ux*36,
+ pos[1]-uz*36,
+ pos[0]-ux*5.8,
+ pos[1]-uz*5.8,
+ 12
+);
  const c=hab?(window.DS_capital?DS_capital(sc,pi,wl,pos,pal):cityF(sc,pi,wl,pos)):outpost(sc,pi,wl),more=[];
  if(hab)(p.cities||[]).forEach((ct,ci)=>{const L=layout(sc,pal,Math.min(30,4+ct.lvl*4),pi*977+ci*131+97,wl,{cx:ct.x,cz:ct.z,dmin:20,dmax:50,core:"small",name:ct.n});c.win.push(...L.win);more.push(L);highway(sc,wl,{x:0,z:40},{x:ct.x,z:ct.z},c.rnd||L.rnd,more)});
  sc.userData.win=c.win;return(t,dt,pp)=>{f&&f(t,dt,pp);c.update(t,dt);more.forEach(u=>u.update?u.update(t,dt):u(t,dt));m.update(t,pp)}};
