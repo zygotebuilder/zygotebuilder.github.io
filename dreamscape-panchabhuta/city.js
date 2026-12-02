@@ -63,8 +63,8 @@ function mkSeg(sc,wl,segs){
   // Raise road decks above both terrain and water.
   // Follow the actual terrain on land; elevate only over water.
 const centreGround=X.Hh(mx,mz);
-const deckY=Math.max(centreGround,wl+.15)+.05;
-
+// Road surface must meet the terrain, not float above it.
+const deckY=Math.max(centreGround,wl+.15);
   segs.set(key,{x0,z0,x1,z1,deckY});
 
   const g=new T.Group();
@@ -101,7 +101,8 @@ const deckY=Math.max(centreGround,wl+.15)+.05;
    g.add(lp);
   });
 
-  g.position.set(mx,deckY+.05,mz);
+  // BoxGeometry is 0.35 high: place its upper face at deckY.
+g.position.set(mx,deckY-.175,mz);
   g.rotation.y=-hd;
 
   // Support piers for road sections crossing water.
@@ -128,7 +129,8 @@ const deckY=Math.max(centreGround,wl+.15)+.05;
  ?Math.max(s.deckY,hY(x,z,wl))
  :hY(x,z,wl);
 
-c.gr.position.set(x,roadY+.25,z);c.gr.rotation.y=-(c.v>0?hd:hd+Math.PI)}))}
+// Vehicle body bottom sits on the road surface.
+c.gr.position.set(x,roadY-.225,z);c.gr.rotation.y=-(c.v>0?hd:hd+Math.PI)}))}
 function stambh(p){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(7.4,7.8,.5,28),M3(0xcfc6b4,{roughness:.9}),0,.25,0));g.add(mesh(new T.CylinderGeometry(5.2,5.4,.6,24),M3(0x3f8f4e,{roughness:1}),0,.5,0));g.add(mesh(new T.CylinderGeometry(.6,.8,7,12),M3(0xe8dcc0,{roughness:.5}),0,4,0));for(let i=0;i<4;i++){const a=i*1.5708;g.add(mesh(new T.BoxGeometry(1.1,1.1,1.1),gold(p[2]),Math.cos(a)*.9,8,Math.sin(a)*.9))}g.add(mesh(new T.TorusGeometry(1.4,.12,8,24),M3(0x1a2a8a),0,6.2,0));g.add(spr(0,9,0,8,0xfff0c0));return g}
 /* planned city: zoned grid of 26-unit cells on wide avenues; capital has a central roundabout with the Ashoka pillar, a grand avenue to the Mahal, side streets */
 function layout(sc,pal,n,seed0,wl,opt){opt=opt||{};const cx=opt.cx||0,cz=opt.cz||0,dmin=opt.dmin||50,dmax=opt.dmax||100,win=[],upd=[],sol=sc.userData.solid||[];let seed=seed0;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
