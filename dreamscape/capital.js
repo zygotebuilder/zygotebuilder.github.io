@@ -39,7 +39,7 @@ window.DS_capital=(sc,pi,wl,pos,pal)=>{const p=S().planets[pi],sol=sc.userData.s
   [[0,-1,v.a<z-.5,h.w],[0,1,v.b>z+.5,h.w],[-1,0,h.a<x-.5,v.w],[1,0,h.b>x+.5,v.w]].forEach(([dx,dz,ok,rw])=>{if(!ok)return;const n=Math.floor(rw/1.4),d=w/2+3.6;for(let j=0;j<n;j++){const o=(j-(n-1)/2)*1.4;zs.push([x+dx*d-dz*o,y+.2,z+dz*d+dx*o,dx!==0?0:Math.PI/2])}})}));
  if(zs.length){const zm=new T.InstancedMesh(new T.BoxGeometry(2.6,.05,.7),M3(0xf2efe6),zs.length);zs.forEach((a,i)=>{dummy.position.set(a[0],a[1],a[2]);dummy.rotation.set(0,a[3],0);dummy.updateMatrix();zm.setMatrixAt(i,dummy.matrix)});zm.userData.noShadow=1;sc.add(zm)}
  upd.push(t=>{const ph=Math.floor(t/6)%2;lt[0].color.setHex(ph?0xff2a2a:0x22ff55);lt[0].emissive.setHex(ph?0xff2a2a:0x22ff55);lt[1].color.setHex(ph?0x22ff55:0xff2a2a);lt[1].emissive.setHex(ph?0x22ff55:0xff2a2a)});
- fleet(sc,[...segs.values()],Math.min(34,segs.size),rnd,upd,wl);
+ fleet(sc,[...segs.values()],Math.min(16,segs.size),rnd,upd,wl);
  const wk=[];for(let k=0;k<10;k++){const r=roads[Math.floor(rnd()*roads.length)],pr=X.person([0xff9933,0x3a8fd6,0xe85a8a,0x74a84a,0xb0b8e8][k%5],k%2===1,false,{lite:1});pr.scale.setScalar(.9);sc.add(pr);wk.push({pr,r,u:rnd(),d:rnd()<.5?1:-1,side:(rnd()<.5?1:-1)*(r.w/2+1.6),L:Math.max(8,Math.hypot(r.x1-r.x0,r.z1-r.z0))})}
  upd.push((t,dt)=>wk.forEach((w,j)=>{w.u+=w.d*1.3*(dt||0)/w.L;if(w.u>1){w.u=1;w.d=-1}if(w.u<0){w.u=0;w.d=1}const r=w.r,dx=r.x1-r.x0,dz=r.z1-r.z0,L=Math.hypot(dx,dz)||1,x=r.x0+dx*w.u-dz/L*w.side,z=r.z0+dz*w.u+dx/L*w.side;w.pr.position.set(x,gy(x,z),z);w.pr.rotation.y=Math.atan2(dx*w.d,dz*w.d);X.anim(w.pr,t+j,1,false)}));
  /* districts south of the expressway */
