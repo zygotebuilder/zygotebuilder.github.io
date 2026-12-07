@@ -147,8 +147,10 @@ function buildWalk(st){
  return{scene:sc,cam:camr,st,sg:sig(),ck:0,update(t,dt){
   skyM.position.copy(camr.position);sun.position.set(st.x+30,50,st.z+20);sun.target.position.set(st.x,0,st.z);
   if(window.DS_env)DS_env(t,{sun,hemi,skyM,sc,st});
-  const mv=(keys.ArrowUp||keys.w||held)?1:(keys.ArrowDown||keys.s)?-.6:0;st.a+=((keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0))*dt*2.2+turn;turn=0;
-  const nx=st.x+Math.sin(st.a)*mv*dt*9,nz=st.z+Math.cos(st.a)*mv*dt*9;if(Hh(nx,nz)>=wl+.05&&!solids.some(o=>{const d=Math.hypot(nx-o.x,nz-o.z);return d<o.r&&d<Math.hypot(st.x-o.x,st.z-o.z)})){st.x=nx;st.z=nz}const r=Math.hypot(st.x,st.z);if(r>440){st.x*=440/r;st.z*=440/r}
+  const mv=(keys.ArrowUp||keys.w||held)?1:(keys.ArrowDown||keys.s)?-.65:0;st.a+=((keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0))*dt*2.2+turn;turn=0;
+  const dx=Math.sin(st.a)*mv*dt*9,dz=Math.cos(st.a)*mv*dt*9,clear=(x,z)=>Hh(x,z)>=wl+.8&&!solids.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+1.1);
+  const nx=st.x+dx,nz=st.z+dz;if(clear(nx,nz)){st.x=nx;st.z=nz}else{if(Math.abs(dx)>.001&&clear(st.x+dx,st.z))st.x+=dx;if(Math.abs(dz)>.001&&clear(st.x,st.z+dz))st.z+=dz}
+  const r=Math.hypot(st.x,st.z);if(r>440){st.x*=440/r;st.z*=440/r}
   const y=Math.max(Hh(st.x,st.z),wl);pl.position.set(st.x,y+Math.abs(Math.sin(t*9))*.07*Math.abs(mv),st.z);pl.rotation.y=st.a;anim(pl,t,Math.abs(mv));
   const f=[Math.sin(st.a),Math.cos(st.a)],L=[Math.cos(st.a),-Math.sin(st.a)];
   fo.forEach((q,k)=>{const s=k?-1:1;let tx=st.x-f[0]*2.8+L[0]*2.2*s,tz=st.z-f[1]*2.8+L[1]*2.2*s;if(Hh(tx,tz)<wl+.05){tx=st.x;tz=st.z}const dd=Math.hypot(tx-q.position.x,tz-q.position.z);q.position.x+=(tx-q.position.x)*dt*3;q.position.z+=(tz-q.position.z)*dt*3;q.position.y=Math.max(Hh(q.position.x,q.position.z),wl);q.rotation.y=st.a;anim(q,t+k,Math.min(1,dd*1.2))});

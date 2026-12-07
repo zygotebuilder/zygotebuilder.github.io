@@ -95,3 +95,16 @@ details summary{outline:none}
 /* ===== v10 ===== */
 #ticker{position:absolute;z-index:18;left:50%;bottom:64px;transform:translateX(-50%);max-width:min(720px,92vw);padding:6px 14px;border-radius:12px;background:rgba(8,20,46,.8);border:1px solid var(--line);font-size:12px;color:#ffd9a0;pointer-events:none;transition:opacity .6s;text-align:center}
 .cinema #ticker{display:none}
+
+/* UX pass: persistent, compact next-step guidance */
+#objectiveHint{position:absolute;z-index:24;left:50%;bottom:54px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:min(720px,92vw);padding:9px 14px;border:1px solid rgba(255,213,107,.32);border-radius:13px;background:rgba(5,16,38,.9);box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:12px;line-height:1.35;backdrop-filter:blur(12px)}
+#objectiveHint b{white-space:nowrap;color:#ffd56b;font-size:10px;letter-spacing:1px}
+#objectiveHint span{color:#eef7ff}
+@media(max-width:560px){#objectiveHint{bottom:110px;font-size:11px;gap:7px;padding:8px 10px;max-width:94vw}}
+#architectMap{width:100%;height:auto;display:block;border-radius:14px;border:1px solid rgba(160,205,255,.2);touch-action:manipulation;cursor:crosshair}
+.arch-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.arch-row select,.arch-row button{flex:1;min-width:110px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--text)}
+.arch-note{font-size:11px;line-height:1.5;color:var(--muted)}
+
+#walkHint{bottom:104px}
+@media(max-width:560px){#walkHint{display:none!important}}

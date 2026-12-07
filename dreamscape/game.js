@@ -173,7 +173,7 @@ function onboard(){
  <b style="font-size:13px">Who rules?</b><div class="pick"><button class="opt sel" data-g="king">🤴<br><small>Maharaja</small></button><button class="opt" data-g="queen">👸<br><small>Maharani</small></button></div>
  <input id="rname" maxlength="16" placeholder="Your royal name (e.g. Chandragupta)"><button class="go" id="begin">Begin your reign</button>`,true);
  document.querySelectorAll(".pick .opt").forEach(b=>b.onclick=()=>{g=b.dataset.g;document.querySelectorAll(".pick .opt").forEach(x=>x.classList.toggle("sel",x===b))});
- $("begin").onclick=()=>{S.ruler={g,name:($("rname").value.trim()||(g==="queen"?"Ahilya":"Vikram")).replace(/[<>&]/g,"")};S.onboarded=true;chron(`✦ ${rulerTitle()}'s reign over Bhūmi Minor begins.`);closeModal();renderAll();save()};
+ $("begin").onclick=()=>{S.ruler={g,name:($("rname").value.trim()||(g==="queen"?"Ahilya":"Vikram")).replace(/[<>&]/g,"")};S.onboarded=true;chron(`✦ ${rulerTitle()}'s reign over Bhūmi Minor begins.`);closeModal();renderAll();save();showFirstRunGuide()};
 }
 
 /* ---------- CANVAS ---------- */
@@ -277,7 +277,22 @@ function renderBuild(){
   if(b.req&&p.atmosphere<b.req)return toast("Atmosphere must reach "+b.req+"% first.");if(!afford(p,c))return toast("Not enough resources.");
   pay(p,c);p.buildings[k]++;toast(`${b.i} ${b.n} → Lv.${p.buildings[k]}`);renderAll();save()});
 }
+function nextObjective(p){
+ const b=p.buildings,sc=sust(p);
+ if(!b.solar)return "Build a Solar Array to begin generating Energy.";
+ if(!b.bioreactor)return "Build a Bioreactor to produce Biomass.";
+ if(!b.terraform)return "Build a Terraform Station to make the world habitable.";
+ if(p.atmosphere<40)return "Raise Atmosphere to at least 40%.";
+ if(p.water<15)return "Raise Oceans to at least 15%.";
+ if(!b.habitat)return "Build a Habitat Dome so your first citizens can settle.";
+ if(p.biosphere<40)return "Grow the Biosphere to support a living world.";
+ if(sc<60)return "Improve sustainability to 60% to unlock the next world.";
+ const next=S.planets.findIndex(q=>!q.unlocked);
+ return next>0?`Ready to expand: claim ${PLANETS[next].n}.`:"Your worlds are thriving. Explore the Council, cities and the wider star system.";
+}
 function renderAll(){
+ const objective=$("objectiveHint");
+ if(objective){const p=S.planets[S.selectedPlanet];objective.innerHTML=`<b>✦ NEXT STEP</b><span>${nextObjective(p)}</span>`;}
  $("resourceBar").innerHTML=`<div class="res">📡 <b>${fmt(S.data)}</b></div><div class="res">☸ <b>${fmt(S.influence)}</b></div><div class="res">🕉 Dharma <b>${S.dharmaIndex.toFixed(0)}</b></div>`;
  $("rulerTag").textContent=S.ruler?rulerTitle()+" · Five worlds. One dharma.":"Five worlds. One dharma.";
  renderStats();renderBuild();window.DS_hud&&DS_hud();
@@ -292,6 +307,12 @@ function claim(i){
 $("councilBtn").onclick=()=>{if(S.playSeconds<15)return toast("Give your ministers a moment to convene.");openCouncil()};
 ["left","right"].forEach(s=>{const b=document.createElement("button");b.className="mtog";b.style[s]="12px";b.textContent=s==="left"?"📊":"⚒";b.onclick=()=>{$(s+"Dock").classList.toggle("open");$(s==="left"?"rightDock":"leftDock").classList.remove("open")};$("app").appendChild(b)});
 
+/* ---------- FIRST-RUN GUIDANCE ---------- */
+function showFirstRunGuide(){
+ if(S.guided){show("Your reign begins","A quick orientation",`<p>Your first task is to build the foundations of a living world. Start with a Solar Array and a Bioreactor, then open the Terraform Station.</p><button class="go" id="firstGo">Let's begin</button>`);$("firstGo").onclick=closeModal;return;}
+ if(window.DS_quickGuide||window.DS_guide){(window.DS_quickGuide||DS_guide)(()=>{S.guided=1;save();show("Your first task","Start small, build steadily",`<p>Begin on Bhūmi Minor. Open <b>Build & Govern</b> and construct a Solar Array and a Bioreactor. Your objective will stay visible while you play.</p><button class="go" id="firstGo">Enter the world ✦</button>`);$("firstGo").onclick=()=>{closeModal();save()};});}
+ else{S.guided=1;save();show("Your first task","Start small, build steadily",`<p>Open <b>Build & Govern</b> and construct a Solar Array and a Bioreactor. Your objective will stay visible while you play.</p><button class="go" id="firstGo">Enter the world ✦</button>`);$("firstGo").onclick=()=>{closeModal();save()};}
+}
 /* ---------- BOOT ---------- */
 const dur=s=>{s=Math.floor(s);return s>=3600?`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`:s>=60?`${Math.floor(s/60)}m ${s%60}s`:s+"s"};
 const dayKey=d=>{const t=new Date(d);return t.getFullYear()+"/"+(t.getMonth()+1)+"/"+t.getDate()};
@@ -306,7 +327,9 @@ function boot(){
   if(cap>60){const d0=S.data,i0=S.influence;fastForward(cap);S.councilTimer=0; // bug fix: no council ambush after offline
    back=`<p>Your empire ran for ${dur(cap)}${el>OFFLINE_CAP?" (capped at 8h)":""}.</p><p>📡 +${fmt(S.data-d0)} · ☸ +${fmt(S.influence-i0)} · 🔥 Day streak ${S.streak}</p>`}}
  setView(S.view||"system");renderAll();save();
- if(!S.onboarded)setTimeout(()=>{if(window.DS_guide&&!S.guided)DS_guide(()=>{S.guided=1;onboard()});else onboard()},0);else if(back)show("Welcome back, "+rulerTitle(),"",back);
+ if(!S.onboarded)setTimeout(onboard,0);
+ else if(!S.guided)setTimeout(showFirstRunGuide,0);
+ else if(back)show("Welcome back, "+rulerTitle(),"",back);
  setInterval(()=>{tick(1);if(S.councilTimer>=COUNCIL_EVERY&&!modal&&S.onboarded){S.councilTimer=0;openCouncil()}renderAll();if(modal==="Tech")openPanel("tech")},1000);
  setInterval(save,15000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});addEventListener("beforeunload",save);
  requestAnimationFrame(render);
