@@ -141,14 +141,23 @@ function buildWalk(st){
   if(k==="purifier"){o.add(mesh(new T.CylinderGeometry(.7,.9,3.5,10),M3(0xffffff),0,1.75,0));o.add(mesh(new T.ConeGeometry(.9,1.4,10),M3(0x9ad0ff),0,4.2,0))}
   if(k==="mandap"){o.add(mesh(new T.BoxGeometry(5,.6,5),M3(0xe8dcc0),0,.3,0));o.add(mesh(new T.BoxGeometry(3,3,3),M3(0xf2e4c8),0,2.1,0));for(let s=0;s<4;s++)o.add(mesh(new T.ConeGeometry(2.2-s*.4,1.6,4),M3(0xff9933,{emissive:0x331a00}),0,4.4+s*1.2,0)).rotation.y=.78;o.add(mesh(new T.SphereGeometry(.35,8,8),M3(0xffd56b,{emissive:0x6a4a00}),0,9.6,0))}
   if(k==="shield")o.add(mesh(new T.SphereGeometry(3,18,12),M3(0x59e7ff,{transparent:true,opacity:.22,emissive:0x59e7ff,emissiveIntensity:.5}),0,0,0));
-  const side=(k==="solar"||k==="bioreactor"||k==="terraform"||k==="purifier")?-1:1,ix=SL[side<0?0:1]++;if(ix<9){const zz=-26+ix*7.5,xx=side*11;o.add(mesh(new T.BoxGeometry(7.5,2.4,7.5),M3(0xcfc6b4,{roughness:.9}),0,-1.1,0));o.position.set(xx,Hh(xx,zz),zz);o.rotation.y=side<0?1.5708:-1.5708;sc.add(o);solids.push({x:xx,z:zz,r:3.4})}n++}});
+  const side=(k==="solar"||k==="bioreactor"||k==="terraform"||k==="purifier")?-1:1,ix=SL[side<0?0:1]++;if(ix<9){let zz=-26+ix*7.5,xx=side*11;const site=p.facilitySites&&p.facilitySites[k+"_"+j];if(site&&Number.isFinite(site.x)&&Number.isFinite(site.z)&&Hh(site.x,site.z)>wl+1.2){xx=site.x;zz=site.z}o.add(mesh(new T.BoxGeometry(7.5,2.4,7.5),M3(0xcfc6b4,{roughness:.9}),0,-1.1,0));o.position.set(xx,Hh(xx,zz),zz);o.rotation.y=side<0?1.5708:-1.5708;sc.add(o);solids.push({x:xx,z:zz,r:3.4})}n++}});
  for(let k=0;k<(window.DS_hab&&!DS_hab(i)?0:0);k++){const cz=mesh(new T.ConeGeometry(.3,1.3,6),M3([0xff9933,0x3a8fd6,0xe85a8a,0x74e7a5][k%4]));place(cz,6,30);cz.position.y=.65;cit.push(cz)}
  const ex=V?(window.DS_tamCity?DS_tamCity(sc,V,st):null):(window.DS_legacy?DS_legacy(sc,i,st):null);const sp=window.DS_hab&&!DS_hab(i)?{suit:1}:null,pl=ruler(sp?{suit:1,royal:1}:null),fo=aides(sp);sc.add(pl);fo.forEach(f=>sc.add(f));const camr=cam();sc.traverse(o=>{if(o.isMesh&&!o.userData.noShadow&&!(o.material&&o.material.isShaderMaterial)){o.castShadow=true;o.receiveShadow=true}});sc.add(skyM);const clouds=[];if(p.atmosphere>40&&id!=="agni")for(let k=0;k<12;k++){const cg=new T.Group();for(let j=0;j<4;j++)cg.add(mesh(new T.SphereGeometry(5+rnd()*5,10,8),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75,roughness:1,emissive:0x333a44}),j*6,rnd()*2,rnd()*5));cg.position.set(-200+rnd()*400,65+rnd()*35,-200+rnd()*400);cg.userData.noShadow=1;sc.add(cg);clouds.push(cg)}
  return{scene:sc,cam:camr,st,sg:sig(),ck:0,update(t,dt){
   skyM.position.copy(camr.position);sun.position.set(st.x+30,50,st.z+20);sun.target.position.set(st.x,0,st.z);
   if(window.DS_env)DS_env(t,{sun,hemi,skyM,sc,st});
-  const mv=(keys.ArrowUp||keys.w||held)?1:(keys.ArrowDown||keys.s)?-.6:0;st.a+=((keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0))*dt*2.2+turn;turn=0;
-  const nx=st.x+Math.sin(st.a)*mv*dt*9,nz=st.z+Math.cos(st.a)*mv*dt*9;if(Hh(nx,nz)>=wl+.05&&!solids.some(o=>{const d=Math.hypot(nx-o.x,nz-o.z);return d<o.r&&d<Math.hypot(st.x-o.x,st.z-o.z)})){st.x=nx;st.z=nz}const r=Math.hypot(st.x,st.z);if(r>440){st.x*=440/r;st.z*=440/r}
+  const forward=(keys.ArrowUp||keys.w||held?1:0)-(keys.ArrowDown||keys.s?1:0);
+  const strafe=(keys.d?1:0)-(keys.a?1:0);
+  const mv=Math.max(-1,Math.min(1,forward));
+  st.a+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*dt*2.2+turn;turn=0;
+  const speed=dt*9,fx=Math.sin(st.a),fz=Math.cos(st.a),lx=Math.cos(st.a),lz=-Math.sin(st.a);
+  const nx=st.x+(fx*forward+lx*strafe)*speed,nz=st.z+(fz*forward+lz*strafe)*speed;
+  const blocked=(x,z)=>Hh(x,z)<wl+.05||solids.some(o=>{const d=Math.hypot(x-o.x,z-o.z);return d<o.r&&d<Math.hypot(st.x-o.x,st.z-o.z)});
+  // Resolve each axis independently so a wall or building does not trap the player.
+  if(!blocked(nx,st.z))st.x=nx;
+  if(!blocked(st.x,nz))st.z=nz;
+  const r=Math.hypot(st.x,st.z);if(r>440){st.x*=440/r;st.z*=440/r}
   const y=Math.max(Hh(st.x,st.z),wl);pl.position.set(st.x,y+Math.abs(Math.sin(t*9))*.07*Math.abs(mv),st.z);pl.rotation.y=st.a;anim(pl,t,Math.abs(mv));
   const f=[Math.sin(st.a),Math.cos(st.a)],L=[Math.cos(st.a),-Math.sin(st.a)];
   fo.forEach((q,k)=>{const s=k?-1:1;let tx=st.x-f[0]*2.8+L[0]*2.2*s,tz=st.z-f[1]*2.8+L[1]*2.2*s;if(Hh(tx,tz)<wl+.05){tx=st.x;tz=st.z}const dd=Math.hypot(tx-q.position.x,tz-q.position.z);q.position.x+=(tx-q.position.x)*dt*3;q.position.z+=(tz-q.position.z)*dt*3;q.position.y=Math.max(Hh(q.position.x,q.position.z),wl);q.rotation.y=st.a;anim(q,t+k,Math.min(1,dd*1.2))});

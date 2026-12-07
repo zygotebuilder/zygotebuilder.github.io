@@ -29,7 +29,8 @@ const PROJ={
  proc:["🌬 Atmosphere Processor Spires","Pressure +0.07 bar and O₂ +1.2% per level"],
  comet:["☄ Comet Harvest Fleet","Delivers ice: oceans +8% per level"],
  comm:["📡 Quantum Comm Tower","+25% communications coverage per level"],
- nav:["🧭 Dishā Navigation Constellation","Navigation grid: rocket fuel −10% per level"]
+ nav:["🧭 Dishā Navigation Constellation","Navigation grid: rocket fuel −10% per level"],
+ hydro:["🌊 Hydrographic Survey","Map future coastlines and protected water buffers before city construction"]
 };
 
 const PROJECT_KEYS=Object.keys(PROJ);
@@ -75,7 +76,7 @@ const sci=i=>{
  if(!s.sci[i]||typeof s.sci[i]!=="object"){
   s.sci[i]={
    mir:0,mag:0,grv:0,proc:0,
-   comet:0,comm:0,nav:0,q:null
+   comet:0,comm:0,nav:0,hydro:0,q:null
   };
  }
 
@@ -196,6 +197,7 @@ setInterval(()=>{
     if(key==="comet"){
      p.water=Math.min(100,p.water+8);
     }
+    if(key==="hydro")p.hydroSurvey=true;
 
     D.toast("🔬 "+project[0]+" complete on "+nm);
     D.chron(`🔬 ${project[0]} completed on ${nm}.`);
@@ -332,6 +334,9 @@ function open(){
   ${gr("Temperature",ph.T.toFixed(0)," °C",-5,38,100)}
   ${gr("Radiation",ph.rad.toFixed(2)," mSv/d",0,.99,3)}
 
+  <div class="elem" style="border-color:${p.hydroSurvey?"#74e7a5":"#ffb347"}">
+   ${p.hydroSurvey?"✔ Hydrographic survey complete. City Architect now uses the surveyed coastline forecast.":"🌊 Hydrographic survey pending. Scientists currently have a preliminary coastline estimate."}
+  </div>
   <div class="lbl">
    <span>CO₂ ${ph.co2.toFixed(1)}% · N₂ ${ph.n2.toFixed(1)}% · oceans ${p.water.toFixed(0)}%</span>
    <span>Comms ${ph.cov.toFixed(0)}% · Nav ${c.nav}</span>

@@ -26,7 +26,7 @@ function atc(){const g=new T.Group();g.add(C(1.6,2,16,M3(0xe8e8ee),0,8,0,14));g.
 function agencyHQ(){const g=new T.Group(),w=M3(0xf2efe6,{roughness:.5});g.add(B(18,2,18,M3(0xcfc6b4),0,1,0));g.add(B(14,8,14,w,0,6,0));g.add(mesh(new T.SphereGeometry(5,24,12,0,6.283,0,1.57),M3(0xe8eef4,{metalness:.3}),0,10,0));[[-7,-7],[7,7]].forEach(a=>{g.add(C(.3,.4,6,M3(0xdddddd),a[0],5,a[1]));const b=mesh(new T.SphereGeometry(2.4,14,8,0,6.283,0,1.2),M3(0xf4f4f4,{side:T.DoubleSide}),a[0],9,a[1]);b.rotation.x=-.8;g.add(b)});g.add(B(5,.5,1,M3(0xff9933),0,3.5,7.1));g.add(spr(0,12,0,12,0x9ad8ff));return g}
 window.DS_capital=(sc,pi,wl,pos,pal)=>{const p=S().planets[pi],sol=sc.userData.solid||(sc.userData.solid=[]),win=[],upd=[],marks=sc.userData.marks=[],roads=sc.userData.roads=[];let seed=pi*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const lev=Object.values(p.buildings).reduce((a,b)=>a+b,0),tier=Math.max(1,Math.min(4,Math.floor(1+p.population/30+lev*.08+(p.sustained?1:0)))),gy=(x,z)=>X.Hh(x,z);
- const put=(g,x,z,r,rot)=>{g.position.set(x,gy(x,z),z);g.rotation.y=rot||0;sc.add(g);if(r)sol.push({x,z,r})},sign=(t,x,z,h)=>{const lb=label(t);lb.position.set(x,gy(x,z)+(h||22),z);sc.add(lb)},mark=(k,name,x,z,icon,r,h)=>{marks.push({k,name,x,z,icon,r:r||8});sign(icon+" "+name,x,z,h||26)};
+ const put=(g,x,z,r,rot)=>{g.position.set(x,gy(x,z),z);g.rotation.y=rot||0;sc.add(g);if(r)sol.push({x,z,r})},putAt=(key,g,x,z,r,rot)=>{const q=p.cityPlan&&p.cityPlan[key];if(q&&Number.isFinite(q.x)&&Number.isFinite(q.z)&&dry(q.x,q.z)){x=q.x;z=q.z}put(g,x,z,r,rot);return{x,z}},sign=(t,x,z,h)=>{const lb=label(t);lb.position.set(x,gy(x,z)+(h||22),z);sc.add(lb)},mark=(k,name,x,z,icon,r,h)=>{marks.push({k,name,x,z,icon,r:r||8});sign(icon+" "+name,x,z,h||26)};
  /* road network with junctions */
  const segs=new Map(),seg0=mkSeg(sc,wl,segs),VR=[],HR=[];
  const road=(x0,z0,x1,z1,w)=>{roads.push({x0,z0,x1,z1,w});const L=Math.hypot(x1-x0,z1-z0),k=Math.max(1,Math.round(L/24));for(let i=0;i<k;i++)seg0(x0+(x1-x0)*i/k,z0+(z1-z0)*i/k,x0+(x1-x0)*(i+1)/k,z0+(z1-z0)*(i+1)/k,w)};
@@ -44,13 +44,13 @@ window.DS_capital=(sc,pi,wl,pos,pal)=>{const p=S().planets[pi],sol=sc.userData.s
  upd.push((t,dt)=>wk.forEach((w,j)=>{w.u+=w.d*1.3*(dt||0)/w.L;if(w.u>1){w.u=1;w.d=-1}if(w.u<0){w.u=0;w.d=1}const r=w.r,dx=r.x1-r.x0,dz=r.z1-r.z0,L=Math.hypot(dx,dz)||1,x=r.x0+dx*w.u-dz/L*w.side,z=r.z0+dz*w.u+dx/L*w.side;w.pr.position.set(x,gy(x,z),z);w.pr.rotation.y=Math.atan2(dx*w.d,dz*w.d);X.anim(w.pr,t+j,1,false)}));
  /* districts south of the expressway */
  const rows=[[15,"shop","🛍 Bazaar Marg"],[45,"office","🏢 Office Complexes"],[75,"res","🏘 Residences & Officers' Mansions"],[105,"house","🏡 Garden Homes"]],cols=[-75,-45,-15,15,45,75];
- rows.forEach(([z,kind,nm],r)=>{if(tier<=r)return;sign(nm,0,z-7,24+r*4);cols.forEach((x,c)=>{if(gy(x,z)<wl+.6)return;let g,rr=7.5;if(kind==="shop")g=shop(pal);else if(kind==="office"){g=tower(pal,22+rnd()*16,8.5,win,c%2);g.add(B(12,3,12,M3(0xcfc6b4),0,1.5,0));rr=6.5}else if(kind==="res")g=(c===0||c===5)?mansion(pal):apt(pal,win);else g=house();put(g,x,z,rr,0)})});
+ rows.forEach(([z,kind,nm],r)=>{if(tier<=r)return;sign(nm,0,z-7,24+r*4);cols.forEach((x,c)=>{if(!dry(x,z))return;let g,rr=7.5;if(kind==="shop")g=shop(pal);else if(kind==="office"){g=tower(pal,22+rnd()*16,8.5,win,c%2);g.add(B(12,3,12,M3(0xcfc6b4),0,1.5,0));rr=6.5}else if(kind==="res")g=(c===0||c===5)?mansion(pal):apt(pal,win);else g=house();put(g,x,z,rr,0)})});
  /* government quarter */
  mark("mahal","Rajdhani Mahal",pos[0],pos[1],"🏛",16,40);
- put(treasury(pal),-48,-66,10,Math.PI/2);mark("treasury","Royal Treasury",-48,-66,"💰",12,22);
- put(ministers(pal),48,-66,15,-Math.PI/2);mark("ministers","Ministers' Residence",48,-66,"🏛",16,22);
+ const treasuryAt=putAt("treasury",treasury(pal),-48,-66,10,Math.PI/2);mark("treasury","Royal Treasury",treasuryAt.x,treasuryAt.z,"💰",12,22);
+ const ministersAt=putAt("ministers",ministers(pal),48,-66,15,-Math.PI/2);mark("ministers","Ministers' Residence",ministersAt.x,ministersAt.z,"🏛",16,22);
  [[-26,-36],[26,-36]].forEach(a=>put(park(pal),a[0],a[1],0,0));sign("🌳 Rajpath Gardens",0,-34,18);
- if(tier>=2){put(workers(),-48,-130,11,0);mark("workers","Workers' Quarters",-48,-130,"🏘",12,18);put(defence(),48,-130,17,0);mark("defence","Defence Quarters",48,-130,"🛡",19,26);put(park(pal),0,-128,0,0)}
+ if(tier>=2){const workersAt=putAt("workers",workers(),-48,-130,11,0);mark("workers","Workers' Quarters",workersAt.x,workersAt.z,"🏘",12,18);const defenceAt=putAt("defence",defence(),48,-130,17,0);mark("defence","Defence Quarters",defenceAt.x,defenceAt.z,"🛡",19,26);put(park(pal),0,-128,0,0)}
  sign("⚡ Utility Zone",-105,-30,20);sign("🏠 Civic Zone",105,-30,20);
  /* Nalanda-inspired Mahagurukula campus: library, seminar court, laboratories and observatory */
  {const gx=-124,gz=104,gy0=gy(gx,gz),camp=new T.Group(),stone=M3(0xd9cfb9,{roughness:.82}),ivory=M3(0xf0e7d4,{roughness:.7}),roof=M3(0x9b4e32,{roughness:.8}),glass=M3(0x77b8ce,{metalness:.25,roughness:.2,transparent:true,opacity:.72});
@@ -60,11 +60,11 @@ window.DS_capital=(sc,pi,wl,pos,pal)=>{const p=S().planets[pi],sol=sc.userData.s
   camp.add(B(18,5,10,glass,0,3,-14));camp.add(B(20,.8,12,roof,0,5.8,-14));
   const obs=new T.Group();obs.add(mesh(new T.CylinderGeometry(4,4,4,20),ivory,0,2,0));obs.add(mesh(new T.SphereGeometry(4.2,20,12,0,6.283,0,1.57),glass,0,4,0));obs.add(mesh(new T.TorusGeometry(2.4,.18,8,24),gold(pal[2]),0,4.5,0));obs.position.set(-17,0,16);camp.add(obs);
   camp.add(B(8,.25,26,M3(0x3f8f4e),17,.65,0));[-8,0,8].forEach(z=>{camp.add(C(.22,.25,2.8,M3(0x5a3a22),17,1.5,z));camp.add(mesh(new T.SphereGeometry(1.1,8,6),M3(0x3f9a5a),17,3,z))});
-  put(camp,gx,gz,34,0);mark("gurukul","Mahagurukula — University Campus",gx,gz,"📚",24,30);sign("📚 Library · Research · Observatory",gx,gz+24,22);
+  const campusAt=putAt("gurukul",camp,gx,gz,34,0);mark("gurukul","Mahagurukula — University Campus",campusAt.x,campusAt.z,"📚",24,30);sign("📚 Library · Research · Observatory",campusAt.x,campusAt.z+24,22);
  }
  /* space port */
  const px=140,pads=[[px+22,0],[px+22,-24],[px+22,24]].slice(0,tier>=3?3:tier>=2?2:1);
- put(terminal(pal),px-12,0,0,0);[-12,0,12].forEach(z=>sol.push({x:px-12,z,r:8}));put(atc(),px-12,-26,3,0);put(agencyHQ(),px-12,36,12,0);mark("spaceport","Space Port — Mission Control",px-12,0,"🚀",20,26);mark("agency","Space Agency HQ",px-12,36,"🛰",18,22);
+ const spaceAt=putAt("spaceport",terminal(pal),px-12,0,0,0);[-12,0,12].forEach(z=>sol.push({x:spaceAt.x,z:spaceAt.z+z,r:8}));put(atc(),spaceAt.x,spaceAt.z-26,3,0);const agencyAt=putAt("agency",agencyHQ(),px-12,36,12,0);mark("spaceport","Space Port — Mission Control",spaceAt.x,spaceAt.z,"🚀",20,26);mark("agency","Space Agency HQ",agencyAt.x,agencyAt.z,"🛰",18,22);
  const rk=pads.map(a=>{const pd=new T.Group();pd.add(C(7,7,.3,M3(0x444a52),0,.15,0,28));pd.add(mesh(new T.TorusGeometry(5.5,.2,6,28),M3(0xf2efe6),0,.35,0)).rotation&&0;put(pd,a[0],a[1],0,0);const g=rocketM();put(g,a[0],a[1],0,0);return{g,y:0,st:"idle",t:8+rnd()*40,v:0,base:gy(a[0],a[1])+.3}});
  upd.push((t,dt)=>rk.forEach(r=>{r.t-=dt;const f=r.g.userData.fl;if(r.st==="idle"&&r.t<=0){r.st="count";r.t=4;f.visible=true}else if(r.st==="count"&&r.t<=0){r.st="up";r.v=0}else if(r.st==="up"){r.v+=dt*14;r.y+=r.v*dt;if(r.y>500){r.st="away";r.t=20+rnd()*30;r.g.visible=false}}else if(r.st==="away"&&r.t<=0){r.st="down";r.y=380;r.g.visible=true;f.visible=true}else if(r.st==="down"){r.y=Math.max(0,r.y-Math.max(6,r.y*.4)*dt);if(r.y<=0){r.st="idle";r.t=30+rnd()*50;f.visible=false}}
   if(f.visible)f.scale.set(1+Math.random()*.2,1+Math.random()*.4,1+Math.random()*.2);r.g.position.y=r.base+r.y}));

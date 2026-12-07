@@ -37,7 +37,7 @@ function landFit(x,z,wl,r=10){
  let lo=Infinity,hi=-Infinity;
  for(const [dx,dz] of pts){
   const h=X.Hh(x+dx,z+dz);
-  if(!Number.isFinite(h)||h<wl+.8)return false;
+  if(!Number.isFinite(h)||h<wl+1.3)return false;
   lo=Math.min(lo,h);
   hi=Math.max(hi,h);
  }

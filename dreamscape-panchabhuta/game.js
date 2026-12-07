@@ -173,7 +173,17 @@ function onboard(){
  <b style="font-size:13px">Who rules?</b><div class="pick"><button class="opt sel" data-g="king">🤴<br><small>Maharaja</small></button><button class="opt" data-g="queen">👸<br><small>Maharani</small></button></div>
  <input id="rname" maxlength="16" placeholder="Your royal name (e.g. Chandragupta)"><button class="go" id="begin">Begin your reign</button>`,true);
  document.querySelectorAll(".pick .opt").forEach(b=>b.onclick=()=>{g=b.dataset.g;document.querySelectorAll(".pick .opt").forEach(x=>x.classList.toggle("sel",x===b))});
- $("begin").onclick=()=>{S.ruler={g,name:($("rname").value.trim()||(g==="queen"?"Ahilya":"Vikram")).replace(/[<>&]/g,"")};S.onboarded=true;chron(`✦ ${rulerTitle()}'s reign over Bhūmi Minor begins.`);closeModal();renderAll();save()};
+ $("begin").onclick=()=>{S.ruler={g,name:($("rname").value.trim()||(g==="queen"?"Ahilya":"Vikram")).replace(/[<>&]/g,"")};S.onboarded=true;chron(`✦ ${rulerTitle()}'s reign over Bhūmi Minor begins.`);closeModal();renderAll();save();
+   // The first-time guide starts only after the player has named their Ruler.
+   if(window.DS_guide&&!S.guided){
+    setTimeout(()=>DS_guide(()=>{
+     S.guided=1;
+     save();
+     show("Your first steps","A clear starting point",`<ol style="line-height:1.8;padding-left:20px"><li>Open <b>Build &amp; Govern</b> and start generating Energy and Biomass.</li><li>Build a Terraform Station, then improve Atmosphere, Oceans and Biosphere.</li><li>Open <b>Planetary Science</b> to inspect habitability and water forecasts.</li><li>Use <b>Planet Map</b> and <b>City Architect</b> to plan settlements.</li><li>Walk the world whenever you want. Press Esc to return to the star map.</li></ol><button class="go" id="firstSteps">Begin building</button>`);
+     $("firstSteps").onclick=closeModal;
+    }),120);
+   }
+  };
 }
 
 /* ---------- CANVAS ---------- */
@@ -306,7 +316,13 @@ function boot(){
   if(cap>60){const d0=S.data,i0=S.influence;fastForward(cap);S.councilTimer=0; // bug fix: no council ambush after offline
    back=`<p>Your empire ran for ${dur(cap)}${el>OFFLINE_CAP?" (capped at 8h)":""}.</p><p>📡 +${fmt(S.data-d0)} · ☸ +${fmt(S.influence-i0)} · 🔥 Day streak ${S.streak}</p>`}}
  setView(S.view||"system");renderAll();save();
- if(!S.onboarded)setTimeout(()=>{if(window.DS_guide&&!S.guided)DS_guide(()=>{S.guided=1;onboard()});else onboard()},0);else if(back)show("Welcome back, "+rulerTitle(),"",back);
+ if(!S.onboarded)setTimeout(onboard,0);
+  else if(!S.guided)setTimeout(()=>{if(window.DS_guide)DS_guide(()=>{
+   S.guided=1;save();
+   show("Your first steps","A clear starting point",`<ol style="line-height:1.8;padding-left:20px"><li>Open <b>Build &amp; Govern</b> and start generating Energy and Biomass.</li><li>Build a Terraform Station, then improve Atmosphere, Oceans and Biosphere.</li><li>Open <b>Planetary Science</b> to inspect habitability and water forecasts.</li><li>Use <b>Planet Map</b> and <b>City Architect</b> to plan settlements.</li><li>Walk the world whenever you want. Press Esc to return to the star map.</li></ol><button class="go" id="firstSteps">Begin building</button>`);
+   $("firstSteps").onclick=closeModal;
+  });},400);
+  else if(back)show("Welcome back, "+rulerTitle(),"",back);
  setInterval(()=>{tick(1);if(S.councilTimer>=COUNCIL_EVERY&&!modal&&S.onboarded){S.councilTimer=0;openCouncil()}renderAll();if(modal==="Tech")openPanel("tech")},1000);
  setInterval(save,15000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});addEventListener("beforeunload",save);
  requestAnimationFrame(render);
