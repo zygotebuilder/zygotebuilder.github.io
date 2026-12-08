@@ -64,7 +64,7 @@ const EVENTS=[
  ["Succession","Advisors ask you to train successors.",["Begin mentorship","+Influence, +Dharma",{i:20,h:8}],["Focus on the present","+Data",{d:30,h:-2}]],
  ["Sāma-Dāna-Bheda-Daṇḍa","A rival outpost hoards terraforming data. Chanakya's four means are open to you.",["Sāma & Dāna: negotiate and pay","+Data, −Influence",{d:50,i:-30,h:3}],["Daṇḍa: embargo them","+Influence, −Dharma",{i:40,h:-8}]],
  ["Beej (Seeds)","A travelling merchant asks to use the royal seed-store to green the frontier fields.",["Allow the merchant","Orchards bloom, +Biomass here",{i:15,bio:90,h:4}],["Keep the seeds sealed","Seeds stay in the vault",{h:-1}]],
- ["Gurukula","Scholars ask for a school in every dome.",["Fund the Gurukula","+Data, +Dharma",{d:30,h:6}],["Fund the army instead","+Influence",{i:30,h:-4}]],
+ ["Gurukula","Scholars ask for a school in every dome.",["Fund the Gurukula","+Data, +Dharma, +Education Index",{d:30,h:6,g:1}],["Fund the army instead","+Influence",{i:30,h:-4}]],
  ["Annadāna","A harvest shortfall looms. Open the royal granary?",["Open the granary","−Biomass, +Dharma",{bio:-60,h:9}],["Sell the surplus","+Influence",{i:35,h:-6}]]
 ];
 
@@ -138,7 +138,7 @@ function openCouncil(){
   e.slice(2).map((o,i)=>`<button class="opt" data-i="${i}"><b>${o[0]}</b><span>${o[1]}</span></button>`).join(""),true);
  document.querySelectorAll("#mBody .opt").forEach(btn=>btn.onclick=()=>{
   const o=e[2+ +btn.dataset.i],x=o[2],k=1+.15*S.techTier.arthashastra;
-  S.influence=Math.max(0,S.influence+(x.i||0)*(x.i>0?k:1));S.data=Math.max(0,S.data+(x.d||0)*(x.d>0?k:1));S.dharmaIndex=clamp(S.dharmaIndex+(x.h||0),-100,100);
+  S.influence=Math.max(0,S.influence+(x.i||0)*(x.i>0?k:1));S.data=Math.max(0,S.data+(x.d||0)*(x.d>0?k:1));S.dharmaIndex=clamp(S.dharmaIndex+(x.h||0),-100,100);if(x.g&&window.DS_gurukulFund)DS_gurukulFund(x.g);
   const p=S.planets[S.location??S.selectedPlanet];
   if(x.pol)p.pollution=clamp(p.pollution+x.pol,0,100);if(x.en)p.energy=Math.max(0,p.energy+x.en);if(x.bio)p.biomass=Math.max(0,p.biomass+x.bio);
   chron(`☸ Council — "${e[0]}": ${o[0]}.`);S.councilTimer=0;closeModal();toast("The council's decision is recorded.");renderAll();save()});

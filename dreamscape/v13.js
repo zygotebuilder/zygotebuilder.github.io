@@ -38,6 +38,7 @@ function goal(){const s=S(),has=id=>s.planets.some(p=>p.buildings&&p.buildings[i
  if(!has("terraform"))return["Build a Terraform Station to heal the air, water and life.",()=>tile("Build")];
  if(!s.walked)return["Tap “Walk the World” and look around your capital.",()=>tile("Walk")];
  if(ln===0)return["Hold the Sabha: tap Convene Council, or walk into the Mahal.",()=>tile("Council")];
+ if(window.DS_gurukulGoal){const gg=DS_gurukulGoal();if(gg)return gg}
  if(!placed)return["Try the Architect: place your first shop, office or home anywhere you like.",()=>archMenu()];
  if(!has("habitat"))return["Build Habitat Domes to grow your population.",()=>tile("Build")];
  if(un<2)return["Reach 60% sustainability to claim the next world — watch the bars on your world card.",()=>tile("Build")];
