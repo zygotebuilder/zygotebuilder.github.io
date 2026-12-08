@@ -28,6 +28,9 @@ const FAC=[
  {n:"Rajya Peeth",icon:"⚖",col:0x4a6a9a,sub:"Governance, Economics & Law",subj:"Arthashastra · Dharmashastra · Modern economics · Public administration · Space law · Fair taxation",ins:"Chanakya's school of statecraft, taught with budgets, audits and the rights of every subject.",eff:"+Kosha every second",max:5,
   L:[["Teacher","Chanakya wrote: in the happiness of his subjects lies the king's happiness."],["Student","And if the treasury is empty?"],["Teacher","Then a good tax is light, and a good audit is honest."]]}];
 
+/* ---------- every planet has its own Gurukul; its Bhugol (Geography) Peeth teaches that world's own composition ---------- */
+const GEO={bhumi:["Soils, mountains, rivers and the monsoon","Terracing, flood plains and the tectonic story of the Earth-shard: how a world of rock learns to grow food."],jala:["Oceans, currents, tides and ice","Reading the sea: salinity, upwelling, coral reefs and how a water-world shares its weather."],vayu:["Atmosphere, jet streams and weather","Why air moves, how pollution travels and how a thin sky can be made breathable."],agni:["Volcanism, geothermal heat and mineral veins","Living beside fire: lava tubes, geothermal power and the metals the belt gives us."],akasha:["Orbits, radiation and starlight","Navigating the ether: magnetic fields, cosmic rays and the long dark between lamps."],soma:["Regolith, low gravity and polar ice","Farming by moonlight: mapping ice, dust and the quiet geology of a small world."],prana:["Forests, biomes and living systems","How a green world regulates itself: canopies, rivers of life and the rhythm of seasons."],vajra:["Lightning belts, gravity and crystal geology","Building under thunder: storm science, dense gravity and the crystal seams below."]};
+const PL=pi=>D.PLANETS[pi],hab=pi=>!window.DS_hab||DS_hab(pi),PI=()=>S().selectedPlanet||0,geoF=pi=>({n:PL(pi).n+" Bhugol Peeth",icon:"🌍",col:parseInt(PL(pi).col.slice(1),16)}),lvG=pi=>(G().geo&&G().geo[pi])||1;
 /* ---------- museum exhibits ---------- */
 const mv=()=>Object.keys(S().moonVisit||{}).length,up=()=>S().planets.filter(p=>p.unlocked).length;
 const EXH=[
@@ -45,14 +48,15 @@ const EXH=[
  {n:"Hall of Empathy",c:0xe0613a,sh:"h",ok:()=>!!G().mw,hint:"Order the Minister to open the museum wing.",t:"Children stand in another person's story: a farmer's drought, a refugee's night, a healer's long shift. Visitors leave quieter and kinder."}];
 
 /* ---------- state ---------- */
-function G(){const s=S();if(!s.guru)s.guru={lv:[1,1,1,1,1,1,1,1],sch:0,mw:0,endow:0,emp:0,sc:0,proj:[],visits:0,pos:{},lastGrad:Date.now(),batches:0,nextPet:Date.now()+150000,fund:0,empEnd:0};const g=s.guru;if(!g.lv)g.lv=[1,1,1,1,1,1,1,1];if(!g.pos)g.pos={};return g}
-const EI=()=>{const g=G(),L=g.lv,sum=L.reduce((a,b)=>a+b,0);return Math.min(100,Math.round(sum/41*70+L[0]/6*10+L[5]/5*10+g.sch*2+g.endow+(g.mw?2:0)))};
+function G(){const s=S();if(!s.guru)s.guru={lv:[1,1,1,1,1,1,1,1],sch:0,mw:0,endow:0,emp:0,sc:0,proj:[],visits:0,pos:{},geo:{},pct:6,fund:0,funded:0,lastK:null,lastGrad:Date.now(),batches:0,nextPet:Date.now()+150000,empEnd:0};const g=s.guru;if(!g.lv)g.lv=[1,1,1,1,1,1,1,1];if(!g.pos)g.pos={};if(!g.geo)g.geo={};if(!(g.pct>=6))g.pct=6;if(!(g.fund>=0))g.fund=0;return g}
+const EI=()=>{const g=G(),L=g.lv,sum=L.reduce((a,b)=>a+b,0);return Math.min(100,Math.round(sum/41*70+L[0]/6*10+L[5]/5*10+g.sch*2+g.endow+(g.mw?2:0)+lvG(PI())))};
 const students=()=>Math.floor(40+S().planets.reduce((a,p)=>a+(p.population||0),0)*1.5+EI()*4+G().sch*30);
 const cost=(k,f)=>{const g=G(),now=Date.now();
  if(k==="fac"){const L=g.lv[f];if(L>=FAC[f].max)return null;return{d:Math.round((f===0||f===5?.8:1)*45*Math.pow(L+1,1.45)),i:12*(L+1),t:30+L*15,name:"Expand "+FAC[f].n+" to level "+(L+1)}}
  if(k==="sch"){if(g.sch>=5)return null;return{d:60*(g.sch+1),i:30*(g.sch+1),t:40,name:"Scholarship drive (level "+(g.sch+1)+")"}}
  if(k==="mw"){if(g.mw)return null;return{d:150,i:80,t:75,name:"Open the museum's Hall of Empathy"}}
  if(k==="emp"){if(g.empEnd>now)return null;return{d:30,i:60,t:40,name:"Empathy Week across the empire"}}
+ if(k==="geo"){const L=lvG(f);if(L>=5)return null;return{d:Math.round(40*Math.pow(L+1,1.4)),i:10*(L+1),t:30+L*12,name:"Expand the Bhugol Peeth of "+PL(f).n+" to level "+(L+1)}}
  if(k==="end"){if(g.endow>=5)return null;return{d:100*(g.endow+1),i:50*(g.endow+1),t:35,name:"Endow the Mahagranthalaya (level "+(g.endow+1)+")"}}return null};
 
 /* ---------- Education Minister: attends to every directive ---------- */
@@ -61,12 +65,13 @@ const OKL=["At once, "+"RULER"+". I shall attend to it personally.","It will be 
 function attend(text){const who=MIN_NAME,line=text||OKL[Math.floor(Math.random()*4)].replace("RULER",A());speak(who,line);
  if(campusOn&&campusOn.minister){campusOn.minister.go=Date.now()+9000;X.say(who,line);setTimeout(X.hideSay,6000)}else D.toast("🎓 "+who+": "+line)}
 function issue(k,f){const g=G(),c=cost(k,f),s=S();if(!c)return D.toast("Nothing more to do here right now.");
- if(s.data<c.d||s.influence<c.i)return D.toast("Need "+c.d+" Data and ☸"+c.i+".");
+ const ff=Math.min(g.fund,c.i);if(s.data<c.d||s.influence<c.i-ff)return D.toast("Need "+c.d+" Data and ☸"+(c.i-ff)+(ff?" (the Education Budget covers ☸"+Math.floor(ff)+")":"")+".");
  if(g.proj.some(p=>p.k===k&&p.f===f))return D.toast("The Minister is already working on that.");
- s.data-=c.d;s.influence-=c.i;g.proj.push({k,f:f||0,end:Date.now()+c.t*1000,name:c.name});if(k==="emp")g.empEnd=Date.now()+300000;
+ s.data-=c.d;s.influence-=c.i-ff;g.fund-=ff;g.proj.push({k,f:f||0,end:Date.now()+c.t*1000,name:c.name});if(k==="emp")g.empEnd=Date.now()+300000;
  news("🎓 By royal order: "+c.name+". The Education Minister has taken charge.");attend();D.save();if(campusOn&&campusOn.rebuild)campusOn.rebuild(true)}
 function complete(p){const g=G(),s=S();let msg="";
  if(p.k==="fac"){g.lv[p.f]++;msg=FAC[p.f].n+" now stands at level "+g.lv[p.f]+". New classrooms are open."}
+ else if(p.k==="geo"){g.geo[p.f]=lvG(p.f)+1;msg="The Bhugol Peeth of "+PL(p.f).n+" now stands at level "+g.geo[p.f]+"."}
  else if(p.k==="sch"){g.sch++;msg="The scholarship drive brought hundreds more children to the campus."}
  else if(p.k==="mw"){g.mw=1;msg="The Hall of Empathy is open in the museum."}
  else if(p.k==="end"){g.endow++;msg="The Mahagranthalaya has received new manuscripts and a reading hall."}
@@ -83,35 +88,42 @@ function petition(){const g=G();let f=0;g.lv.forEach((l,i)=>{if(l<g.lv[f]||(l===
  D.show("🎓 Petition from the Education Minister",MIN_NAME,`<div class="codex">${line}</div><button class="go" id="gp1">Approve: ${c.name} — ${c.d} Data, ☸${c.i}</button><button class="go" id="gp2" style="background:#2a3a5a">Show me the campus</button><button class="go" id="gp3" style="background:#5a2a2a">Not now</button>`);
  $("gp1").onclick=()=>{D.closeModal();issue("fac",f)};$("gp2").onclick=()=>{D.closeModal();openCampus({sav:Object.assign({},X.curSt()||{})})};$("gp3").onclick=()=>{D.closeModal();speak(MIN_NAME,"As you command, "+A()+". I will bring it again when the budget allows.")};
  g.nextPet=Date.now()+300000+Math.random()*120000}
-window.DS_gurukulFund=n=>{const g=G();g.fund=(g.fund||0)+n;g.sc+=3;D.toast("🎓 The Gurukul thanks you — Education Index rises.")};
+window.DS_gurukulFund=n=>{const g=G();g.funded=(g.funded||0)+n;g.sc+=3;D.toast("🎓 The Gurukul thanks you — Education Index rises.")};
 window.DS_gurukulGoal=()=>{const s=S();if(s.walked&&!G().visits)return["Visit the 🎓 Gurukul — your Education Minister is waiting. Use 🧭 Go to or the Royal Garage.",()=>gurukulPanel()];return null};
 setInterval(()=>{const s=S();if(!s||!s.onboarded)return;const g=G(),L=g.lv,now=Date.now();
  s.data+=(L[0]*.05+L[1]*.03+g.endow*.03);s.influence+=(L[2]*.015+L[6]*.01);s.dharmaIndex=Math.min(100,(s.dharmaIndex||0)+L[3]*.002+L[4]*.002+L[5]*.004);if(s.fin)s.fin.k+=L[7]*.03;if(s.realm&&s.realm.unrest>0)s.realm.unrest=Math.max(0,s.realm.unrest-L[5]*.01);
+ s.planets.forEach((p,i)=>{if(p.unlocked&&hab(i))s.data+=lvG(i)*.02});
+ {const cur=s.fin?s.fin.k:s.influence;if(g.lastK!=null&&cur>g.lastK){const cut=(cur-g.lastK)*Math.max(6,g.pct)/100;if(s.fin)s.fin.k-=cut;else s.influence-=cut;g.fund+=cut}g.lastK=s.fin?s.fin.k:s.influence}
  g.proj=g.proj.filter(p=>{if(now>=p.end){complete(p);return false}return true});
  if(now-g.lastGrad>90000){g.lastGrad=now;g.batches++;g.sc+=Math.max(1,Math.floor(EI()/8));if(g.batches%3===0)news("🎓 A new batch of scholars graduated from the Gurukul. Total scholars: "+g.sc+".")}
  if(now>=g.nextPet&&!D.modal&&!X.busy()&&s.walked)petition()},1000);
 
 /* ---------- exterior in the capital + Royal Garage destination ---------- */
-function ext(sc,x,z){const y=X.Hh(x,z),g=new T.Group(),BR=0xb5533a,ST=0xe8dcc0;g.position.set(x,y,z);const a=(o)=>{g.add(o);return o};
- a(B(46,1.6,36,0xcfc3a6,0,.8,0));a(B(40,.8,30,ST,0,2,2));
+const FP=[[0,0],[-23,-18],[23,-18],[-23,18],[23,18],[0,-18],[0,18],[-23,0],[23,0]];
+function ext(sc,x,z){const H=X.Hh,y=Math.max(...FP.map(p=>H(x+p[0],z+p[1]))),g=new T.Group(),BR=0xb5533a,ST=0xe8dcc0;g.position.set(x,y,z);const a=(o)=>{g.add(o);return o};
+ a(B(46,9,36,0x8a7a5a,0,-4.4,0));a(B(46,1.6,36,0xcfc3a6,0,.8,0));a(B(40,.8,30,ST,0,2,2));
  a(B(32,10,14,BR,0,7,-4));a(B(34,1.2,16,0x8a3a28,0,12.6,-4));
  for(let i=0;i<12;i++)a(C(.7,9,0xf4efe2,-15+i*2.7,6.5,5.2,{},12));
  a(B(7,9,.6,0x2a1a10,0,6.5,3.4));a(B(8.4,1.2,1.2,0xe8dcc0,0,11.4,3.6));
  a(mesh(new T.SphereGeometry(8,24,14,0,6.283,0,1.57),M3(0xf2f0e6,{roughness:.6}),0,13,-4));a(C(.5,6,0xffd56b,0,22.5,-4,{metalness:.8}));a(mesh(new T.ConeGeometry(.9,2.4,10),M3(0xffd56b,{metalness:.8}),0,26.5,-4));
- [-19,19].forEach(sx=>{for(let i=0;i<5;i++)a(B(8-i*1.1,3,8-i*1.1,BR,sx,4+i*3,-6));a(mesh(new T.ConeGeometry(2.2,3,8),M3(0xffd56b,{metalness:.7}),sx,20,-6));a(SP(2.4,0xf2f0e6,sx*.62,12.8,2))})
+ [-19,19].forEach(sx=>{for(let i=0;i<5;i++)a(B(8-i*1.1,3,8-i*1.1,BR,sx,4+i*3,-6));a(mesh(new T.ConeGeometry(2.2,3,8),M3(0xffd56b,{metalness:.7}),sx,20,-6));a(SP(2.4,0xf2f0e6,sx*.62,12.8,2))});
  for(let i=0;i<6;i++)a(SP(.5,0xff9933,-12+i*4.8,3.2,16,glow(0xffa030,.9)));
- const f=C(.12,12,0xdddddd,-22,8,10);a(f);[0xff9933,0xffffff,0x138808].forEach((c,i)=>a(B(.08,.9,3.4,c,-22,13.2-i*.9,11.7)));
+ a(C(.12,12,0xdddddd,-22,8,10));[0xff9933,0xffffff,0x138808].forEach((c,i)=>a(B(.08,.9,3.4,c,-22,13.2-i*.9,11.7)));
  for(let i=0;i<8;i++){const ax=-34+i*9.6;if(Math.abs(ax)<8)continue;a(C(.4,3,0x6a4a2a,ax,1.5,22));a(SP(2,0x2f8f4e,ax,4.2,22))}
  sc.add(g);return g}
-const hasRoom=(sc,x,z,wl)=>{const H=X.Hh;if(H(x,z)<wl+1.2)return false;for(let k=0;k<12;k++){const a=k*.5236;if(H(x+Math.cos(a)*30,z+Math.sin(a)*30)<wl+.4)return false}
- if(X.WV&&X.WV.r&&Math.abs(x-X.riverX(z))<55)return false;if(X.WV&&X.WV.s&&x<X.seaX()+55)return false;
+/* land check: the whole footprint must be dry and flat, with water, shores, rivers and the sea kept well away */
+const hasRoom=(sc,x,z,wl,ring,rs)=>{const H=X.Hh,hs=FP.map(p=>H(x+p[0],z+p[1]));if(Math.min(...hs)<wl+1.2||Math.max(...hs)-Math.min(...hs)>3)return false;
+ for(let k=0;k<16;k++){const a=k*.3927;if(H(x+Math.cos(a)*ring,z+Math.sin(a)*ring)<wl+.4)return false}
+ if(X.WV&&X.WV.r&&Math.abs(x-X.riverX(z))<rs)return false;if(X.WV&&X.WV.s&&x<X.seaX()+rs)return false;
  if((sc.userData.solid||[]).some(o=>Math.hypot(x-o.x,z-o.z)<o.r+34))return false;
  if((sc.userData.roads||[]).some(r=>r.x0!=null&&dseg(x,z,r)<24))return false;return true};
 function dseg(x,z,r){const dx=r.x1-r.x0,dz=r.z1-r.z0,l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-r.x0)*dx+(z-r.z0)*dz)/l));return Math.hypot(x-r.x0-dx*u,z-r.z0-dz*u)}
 setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userData.marks||!sc.userData.solid||sc.userData.guru||s.view!=="world"||s.visit)return;
- sc.userData.guru=1;const pi=s.selectedPlanet,g=G(),wl=-2+s.planets[pi].water*.017;let p=g.pos[pi];
- if(!p){for(let r=120;r<=260&&!p;r+=14)for(let k=0;k<18&&!p;k++){const a=k*.349+r*.01,x=Math.cos(a)*r,z=Math.sin(a)*r;if(hasRoom(sc,x,z,wl))p={x,z}}if(!p)p={x:140,z:140};g.pos[pi]=p;D.save()}
- ext(sc,p.x,p.z);const lb=window.DS_H&&DS_H.label&&DS_H.label("🎓 Gurukul — Vidya Mahavihara");if(lb){lb.position.set(p.x,X.Hh(p.x,p.z)+34,p.z);sc.add(lb)}
+ const pi=s.selectedPlanet;if(!hab(pi))return;sc.userData.guru=1;const g=G(),wl=-2+s.planets[pi].water*.017;let p=g.pos[pi];
+ if(p&&!hasRoom({userData:{solid:[]}},p.x,p.z,wl,14,30))p=null; /* an older saved spot that is wet or on a shore is re-chosen */
+ if(!p){for(const[ring,rs]of[[36,60],[28,50],[20,40]]){for(let r=70;r<=300&&!p;r+=10)for(let k=0;k<24&&!p;k++){const a=k*.2618+r*.013,x=Math.cos(a)*r,z=Math.sin(a)*r;if(hasRoom(sc,x,z,wl,ring,rs))p={x,z}}if(p)break}
+  if(p){g.pos[pi]=p;D.save()}else{D.toast("🎓 No safe dry land for the Gurukul has been found on this world yet.");return}}
+ const gr=ext(sc,p.x,p.z),gy=gr.position.y;const lb=window.DS_H&&DS_H.label&&DS_H.label("🎓 Gurukul — Vidya Mahavihara · "+PL(pi).n);if(lb){lb.position.set(p.x,gy+34,p.z);sc.add(lb)}
  sc.userData.solid.push({x:p.x,z:p.z,r:24});sc.userData.marks.push({k:"gurukul",name:"Gurukul — Vidya Mahavihara",x:p.x,z:p.z,icon:"🎓",r:32})},700);
 if(window.DS_ENT)DS_ENT.gurukul=m=>openCampus({sav:Object.assign({},X.curSt()||{})});
 
@@ -132,27 +144,27 @@ function loopScene(sc,bounds,solids,st,people,onNear,extra){const cam=new T.Pers
   pl.position.set(st.x,0,st.z);pl.rotation.y=st.a;X.anim(pl,t,Math.abs(mv));const f=[Math.sin(st.a),Math.cos(st.a)];cam.position.lerp(new T.Vector3(st.x-f[0]*8,5.2,st.z-f[1]*8),.12);cam.lookAt(st.x,2,st.z);
   people.forEach((p,i)=>{if(p.go&&Date.now()<p.go){const dx=st.x-p.q.position.x,dz=st.z-p.q.position.z,d=Math.hypot(dx,dz);if(d>3){p.q.position.x+=dx/d*dt*5;p.q.position.z+=dz/d*dt*5}p.q.rotation.y=Math.atan2(dx,dz);X.anim(p.q,t,d>3?.8:0,d<=3)}else{if(p.go){p.go=0}if(p.home){const dx=p.home.x-p.q.position.x,dz=p.home.z-p.q.position.z,d=Math.hypot(dx,dz);if(d>.6){p.q.position.x+=dx/d*dt*3;p.q.position.z+=dz/d*dt*3;p.q.rotation.y=Math.atan2(dx,dz)}}X.anim(p.q,t+i,0)}});
   nearIP=null;let bd=1e9;IP.forEach(o=>{const d=Math.hypot(st.x-o.x,st.z-o.z);if(d<o.r&&d<bd){bd=d;nearIP=o}});bAct.style.display=nearIP?"":"none";if(nearIP)bAct.textContent="✋ "+nearIP.label;if(extra)extra(t,dt)}}}
-function hall(sc,solids,f,x,z,dir){const L=G().lv[f],F=FAC[f],w=16,d=14,h=7+L*1.1,g=new T.Group(),a=o=>{g.add(o);return o};g.position.set(x,0,z);
+function hall(sc,solids,F,L,x,z,dir,fn,pending){const w=16,d=14,h=7+L*1.1,g=new T.Group(),a=o=>{g.add(o);return o};g.position.set(x,0,z);
  a(B(w,h,d,0xb5533a,0,h/2,0));a(B(w+1.2,1,d+1.2,0x8a3a28,0,h+.5,0));a(B(w+2,.6,d+2,0xcfc3a6,0,.3,0));
  for(let i=0;i<4;i++)a(B(.1,2.6,1.6,0x20160e,dir*(w/2+.02),h*.55,-5+i*3.4,glow(0xffd98a,.5)));
  a(B(.2,4.2,3.4,0x2a1a10,dir*(w/2+.05),2.1,0));a(B(1.4,.5,5,F.col,dir*(w/2+.4),4.6,0,glow(F.col,.5)));
  a(mesh(new T.SphereGeometry(3.4,18,10,0,6.283,0,1.57),M3(F.col,{metalness:.5,roughness:.4}),0,h+1,0));
  for(let i=0;i<L;i++)a(SP(.32,0xffe9a8,-5.5+i*2,h+.3,d/2+.4,glow(0xffd070,1)));
  sc.add(g);solids.push({x,z,r:9});const lb=window.DS_H&&DS_H.label&&DS_H.label(F.icon+" "+F.n);if(lb){lb.position.set(x,h+8,z);sc.add(lb)}
- if(G().proj.some(p=>p.k==="fac"&&p.f===f)){const sc2=new T.Group();for(let i=0;i<4;i++){sc2.add(B(.3,h+5,.3,0xe0b030,-w/2+i*w/3,(h+5)/2,d/2+1.2));}sc2.add(B(w,.3,.3,0xe0b030,0,h+4,d/2+1.2));sc2.position.set(x,0,z);sc.add(sc2)}
- IP.push({x:x+dir*(w/2+3.5),z,r:5.5,label:F.icon+" "+F.n,fn:()=>facultyPanel(f)})}
+ if(pending){const sc2=new T.Group();for(let i=0;i<4;i++){sc2.add(B(.3,h+5,.3,0xe0b030,-w/2+i*w/3,(h+5)/2,d/2+1.2));}sc2.add(B(w,.3,.3,0xe0b030,0,h+4,d/2+1.2));sc2.position.set(x,0,z);sc.add(sc2)}
+ IP.push({x:x+dir*(w/2+3.5),z,r:5.5,label:F.icon+" "+F.n,fn})}
 function person_(sc,col,q,s){const p=X.person(col,q,false,{lite:1});if(s)p.scale.setScalar(s);sc.add(p);return p}
-function openCampus(o){o=o||{};if(!o.re&&(campusOn||X.busy()))return;D.closeModal();G().visits=(G().visits||0)+(o.re?0:1);
- const sav=o.sav||campusOn&&campusOn.sav||null,sc=new T.Scene(),solids=[];IP=[];sc.background=new T.Color(0xa6d6ff);sc.fog=new T.Fog(0xa6d6ff,70,230);
+function openCampus(o){o=o||{};if(!o.re&&(campusOn||X.busy()))return;const pi=PI();if(!hab(pi))return D.toast("🎓 Terraform "+PL(pi).n+" first: its Gurukul rises once the world is habitable.");D.closeModal();G().visits=(G().visits||0)+(o.re?0:1);
+ const sav=o.sav||campusOn&&campusOn.sav||null,sc=new T.Scene(),solids=[];IP=[];const skyc=new T.Color(PL(pi).sky[1]).lerp(new T.Color(0xffffff),.35);sc.background=skyc;sc.fog=new T.Fog(skyc,70,230);
  sc.add(new T.AmbientLight(0xffffff,.75));sc.add(new T.HemisphereLight(0xfff6e0,0x44683a,.55));const sun=new T.DirectionalLight(0xfff0d0,1.2);sun.position.set(60,90,40);sc.add(sun);
- sc.add(B(220,.4,190,0x6fa85a,0,-.25,-10));sc.add(B(74,.3,110,0xe3d6b6,0,.02,-10));sc.add(B(18,.32,110,0xc9b88e,0,.04,-10));
+ sc.add(B(220,.4,190,new T.Color(PL(pi).col).lerp(new T.Color(0x4a9a52),.5).getHex(),0,-.25,-10));sc.add(B(74,.3,110,0xe3d6b6,0,.02,-10));sc.add(B(18,.32,110,0xc9b88e,0,.04,-10));
  [[-1,1],[1,1]].forEach(()=>{});sc.add(B(150,5,1.2,0xcfc3a6,0,2.5,-70));sc.add(B(1.2,5,126,0xcfc3a6,-78,2.5,-7));sc.add(B(1.2,5,126,0xcfc3a6,78,2.5,-7));sc.add(B(70,5,1.2,0xcfc3a6,-43,2.5,56));sc.add(B(70,5,1.2,0xcfc3a6,43,2.5,56));[-8,8].forEach(x=>sc.add(C(1.2,9,0xe8dcc0,x,4.5,56)));sc.add(B(18,1.6,2,0xb5533a,0,9.4,56));sc.add(C(2.2,.4,0xffd56b,0,11,56,{metalness:.8},20)).rotation.x=Math.PI/2;
  /* stupa + pond + trees */
  sc.add(C(5,2,0xe8dcc0,0,1,-8));sc.add(mesh(new T.SphereGeometry(4,20,12,0,6.283,0,1.57),M3(0xf6f3ea),0,2,-8));sc.add(C(.3,4,0xffd56b,0,7,-8));solids.push({x:0,z:-8,r:6});
  sc.add(C(6,.5,0x2a9ad6,0,.25,26,{roughness:.2,metalness:.2},24));for(let i=0;i<7;i++){const a=i*.9;sc.add(SP(.7,0xf08aa8,Math.cos(a)*3.5,.7,26+Math.sin(a)*3.5))}solids.push({x:0,z:26,r:7});
  for(let z=-44;z<=44;z+=16)[-27,27].forEach(x=>{sc.add(C(.4,3.4,0x6a4a2a,x,1.7,z));sc.add(SP(2.4,0x2f8f4e,x,4.6,z));solids.push({x,z,r:1.6})});
  /* eight Peeths (west: 0-3, east: 4-7), library, museum, observatory */
- [0,1,2,3].forEach((f,i)=>hall(sc,solids,f,-52,-30+i*20,1));[4,5,6,7].forEach((f,i)=>hall(sc,solids,f,52,-30+i*20,-1));
+ const hf=(f,x,z,d)=>hall(sc,solids,FAC[f],G().lv[f],x,z,d,()=>facultyPanel(f),G().proj.some(p=>p.k==="fac"&&p.f===f));[0,1,2,3].forEach((f,i)=>hf(f,-52,-30+i*20,1));[4,5,6,7].forEach((f,i)=>hf(f,52,-30+i*20,-1));hall(sc,solids,geoF(pi),lvG(pi),52,50,-1,()=>geoPanel(pi),G().proj.some(p=>p.k==="geo"&&p.f===pi));
  const le=G().endow,lib=new T.Group();lib.position.set(0,0,-56);for(let i=0;i<5+Math.min(le,2);i++)lib.add(B(30-i*3.4,3.2,16-i*2.2,i%2?0xb5533a:0xa04a30,0,1.6+i*3.2,0));lib.add(B(32,1,18,0xcfc3a6,0,.5,0));lib.add(mesh(new T.ConeGeometry(2.4,4,8),M3(0xffd56b,{metalness:.7}),0,8+(5+Math.min(le,2))*3.2-3,0));sc.add(lib);solids.push({x:0,z:-56,r:16});
  const ll=window.DS_H&&DS_H.label&&DS_H.label("📚 Mahagranthalaya (Dharmaganja)");if(ll){ll.position.set(0,30,-56);sc.add(ll)}
  const mus=new T.Group();mus.position.set(-50,0,-58);mus.add(B(26,9,16,0xe8dcc0,0,4.5,0));mus.add(B(28,1,18,0x8a6a40,0,9.5,0));mus.add(B(5,6,.4,0x2a1a10,0,3,8.1));mus.add(mesh(new T.SphereGeometry(6,20,10,0,6.283,0,1.57),M3(0x6ab4ff,{transparent:true,opacity:.55,metalness:.4}),0,10,0));sc.add(mus);solids.push({x:-50,z:-58,r:14});
@@ -166,11 +178,11 @@ function openCampus(o){o=o||{};if(!o.re&&(campusOn||X.busy()))return;D.closeModa
  [[-16,-18],[16,-18],[-16,10],[16,10]].forEach((p,i)=>{mkp(null,0xf0f0e0,i%2===1,p[0],p[1],i,1);for(let k=0;k<4;k++){const a=k*1.57+.4;const st=mkp(null,[0xd23a3a,0x3a7ad2,0xf2b134,0x4aa84a][k],k%2===0,p[0]+Math.cos(a)*3.2,p[1]+Math.sin(a)*3.2,a+3.1,.72)}});
  const curs={sit:1};
  IP.push({x:8,z:21,r:6,label:"🎓 Education Minister",fn:()=>ministerPanel()},{x:-6,z:37,r:6,label:"📜 Kulapati (Vice-Chancellor)",fn:()=>kulapati()},{x:0,z:-45,r:7,label:"📚 Mahagranthalaya",fn:()=>library()},{x:-50,z:-47,r:6,label:"🏺 Enter the Museum",fn:()=>museum(true)},{x:50,z:-47,r:6,label:"🔭 Yantra Mandir (Observatory)",fn:()=>observe()},{x:0,z:-2,r:7,label:"🧘 Stupa — a moment of calm",fn:()=>calm()},{x:0,z:51,r:5,label:"🚪 Leave through the gate",fn:()=>LEAVE()});
- PLACES=[{label:"🎓 Education Minister",x:8,z:21},{label:"📚 Mahagranthalaya (Library)",x:0,z:-45,dz:0},{label:"🏺 Museum",x:-50,z:-47,dz:0},{label:"🔭 Observatory",x:50,z:-47,dz:0}].concat(FAC.map((F,i)=>({label:F.icon+" "+F.n,x:i<4?-40:40,z:-30+(i%4)*20,dz:0}))).concat([{label:"🚪 Gate",x:0,z:48}]);
+ PLACES=[{label:"🎓 Education Minister",x:8,z:21},{label:"📚 Mahagranthalaya (Library)",x:0,z:-45,dz:0},{label:"🏺 Museum",x:-50,z:-47,dz:0},{label:"🔭 Observatory",x:50,z:-47,dz:0},{label:"🌍 "+geoF(pi).n,x:40,z:50,dz:0}].concat(FAC.map((F,i)=>({label:F.icon+" "+F.n,x:i<4?-40:40,z:-30+(i%4)*20,dz:0}))).concat([{label:"🚪 Gate",x:0,z:48}]);
  const st=o.at||{x:0,z:48,a:Math.PI};
- campusOn={mode:"campus",sav,st,minister,rebuild:(re)=>{if(!campusOn)return;const at={x:campusOn.st.x,z:campusOn.st.z,a:campusOn.st.a};campusOn=null;ui.style.display="none";openCampus({sav,at,re:true})}};
+ campusOn={mode:"campus",pi,sav,st,minister,rebuild:(re)=>{if(!campusOn)return;const at={x:campusOn.st.x,z:campusOn.st.z,a:campusOn.st.a};campusOn=null;ui.style.display="none";openCampus({sav,at,re:true})}};
  LEAVE=()=>{leave(sav)};
- const obj=loopScene(sc,[-76,76,-68,54],solids,st,people.map(p=>p===minister?campusOn.minister:p),null);campusOn.minister=minister;
+ if(G().visits<2)news("🎓 The Gurukul of "+PL(pi).n+" teaches its own geography: "+GEO[PL(pi).id][0]+".");const obj=loopScene(sc,[-76,76,-68,54],solids,st,people.map(p=>p===minister?campusOn.minister:p),null);campusOn.minister=minister;
  X.start(obj,true);X.setMusic("court");ui.style.display="flex";bPl.style.display="";
  if(!o.re)setTimeout(()=>{if(campusOn){const line="Welcome to the Vidya Mahavihara, "+A()+". Eight Peeths, one museum, and every child in the empire is our concern.";X.say(MIN_NAME,line);speak(MIN_NAME,line);setTimeout(X.hideSay,6500)}},700)}
 function leave(sav){seqTok++;X.hideSay();ui.style.display="none";campusOn=null;if(sav&&sav.i!=null){const w=X.buildWalk(sav);w.walk=1;X.start(w,false)}else{X.stop();window.DS_view&&DS_view(S().view)}X.setMusic(null)}
@@ -182,11 +194,15 @@ function facultyPanel(f){const g=G(),F=FAC[f],L=g.lv[f],c=cost("fac",f),pend=g.p
  D.show(F.icon+" "+F.n,F.sub,`<div class="codex"><b>Level ${L} / ${F.max}</b>${bar(L,F.max,"#"+F.col.toString(16).padStart(6,"0"))}<br><b>Subjects:</b> ${F.subj}<br><b>Tradition:</b> ${F.ins}<br><b>Effect:</b> ${F.eff}</div>
  <button class="go" id="fa1">▶ Attend a class</button>${pend?`<p style="font-size:12.5px">🔨 Under way: ${pend.name} — done in ${Math.max(0,Math.ceil((pend.end-Date.now())/1000))}s</p>`:c?`<button class="go" id="fa2" style="background:#2a5a3a">📜 Order the Minister: ${c.name} — ${c.d} Data, ☸${c.i}</button>`:`<p style="font-size:12.5px">This Peeth has reached its highest level.</p>`}`);
  $("fa1").onclick=()=>{D.closeModal();seq(F.L.map(l=>[l[0]==="Teacher"?"Acharya of "+F.n:"Student",l[1]]))};const b=$("fa2");if(b)b.onclick=()=>{D.closeModal();issue("fac",f)}}
+function geoPanel(pi){const g=G(),F=geoF(pi),L=lvG(pi),c=cost("geo",pi),pend=g.proj.find(p=>p.k==="geo"&&p.f===pi),ge=GEO[PL(pi).id];
+ D.show("🌍 "+F.n,"Local geography — every world's Gurukul studies its own composition",`<div class="codex"><b>Level ${L} / 5</b>${bar(L,5,"#"+F.col.toString(16).padStart(6,"0"))}<b>This world:</b> ${PL(pi).el}<br><b>Studies:</b> ${ge[0]}<br><b>Why it matters:</b> ${ge[1]}<br><b>Effect:</b> +Data every second from ${PL(pi).n}'s students</div><button class="go" id="ge1">▶ Attend a class</button>${pend?`<p style="font-size:12.5px">🔨 Under way: ${pend.name}</p>`:c?`<button class="go" id="ge2" style="background:#2a5a3a">📜 Order the Minister: ${c.name} — ${c.d} Data, ☸${c.i}</button>`:""}`);
+ $("ge1").onclick=()=>{D.closeModal();seq([["Acharya of "+F.n,"On "+PL(pi).n+" we study "+ge[0].toLowerCase()+"."],["Student","Why is our world different from Earth, Acharya?"],["Acharya of "+F.n,ge[1]]])};const b=$("ge2");if(b)b.onclick=()=>{D.closeModal();issue("geo",pi)}}
 function ministerPanel(){const g=G(),ei=EI();const line=`${A()}, the Gurukul serves ${students()} students and ${g.sc} scholars have graduated. Education Index: ${ei}. Command me and I will attend.`;X.say(MIN_NAME,line);speak(MIN_NAME,line);setTimeout(X.hideSay,6000);
  const row=(id,k,f)=>{const c=cost(k,f);return c?`<button class="go" id="${id}" style="background:#2a3a5a">${c.name} — ${c.d} Data, ☸${c.i}</button>`:""};
  D.show("🎓 Education Minister",MIN_NAME,`<div class="codex">Education Index <b>${ei}</b>${bar(ei,100)}Students <b>${students()}</b> · Scholars <b>${g.sc}</b> · Scholarship level <b>${g.sch}</b> · Library level <b>${g.endow}</b></div>
  ${g.proj.length?`<div class="codex"><b>Under way:</b><br>${g.proj.map(p=>"🔨 "+p.name+" — "+Math.max(0,Math.ceil((p.end-Date.now())/1000))+"s").join("<br>")}</div>`:""}
- <p style="font-size:12.5px">Give your directive. The Minister attends in person and reports when it is done.</p>${row("md1","sch",0)}${row("md2","mw",0)}${row("md3","emp",0)}${row("md4","end",0)}`);
+ <div class="codex">📘 <b>Education Budget:</b> ☸${Math.floor(g.fund)} saved · ${Math.max(6,g.pct)}% of every Kosha income is ring-fenced for the Gurukul (6% minimum). It pays the ☸ part of directives.<br><button class="go" id="bg1" style="width:auto;padding:5px 10px;margin:6px 6px 0 0">+2%</button><button class="go" id="bg2" style="width:auto;padding:5px 10px;margin:6px 0 0">−2%</button></div><p style="font-size:12.5px">Give your directive. The Minister attends in person and reports when it is done.</p>${row("md1","sch",0)}${row("md2","mw",0)}${row("md3","emp",0)}${row("md4","end",0)}`);
+ {const u=d=>()=>{g.pct=Math.max(6,Math.min(20,Math.max(6,g.pct)+d));D.closeModal();ministerPanel()};$("bg1").onclick=u(2);$("bg2").onclick=u(-2)}
  [["md1","sch"],["md2","mw"],["md3","emp"],["md4","end"]].forEach(([id,k])=>{const b=$(id);if(b)b.onclick=()=>{D.closeModal();issue(k,0)}})}
 function kulapati(){const g=G(),L=g.lv;const t=[[KUL_NAME,"Nalanda taught ten thousand students; Takshashila drew princes and physicians from every land. We aim to teach more, and to teach them to care."],[KUL_NAME,"Our order of priority: modern science first, so the children can build the future; civic education beside it, so the future is a kind one."],[KUL_NAME,L[5]>=L[0]?"Our empathy circles are strong. The city feels the difference.":"Our science is ahead of our empathy. Fund Nagrik Peeth, "+A()+", and the balance will return."]];seq(t,5200)}
 function observe(){const g=G();seq([["Astronomer","The orbits of your five worlds, "+A()+", drawn from the telescope on this roof."],["Astronomer",g.lv[1]>=3?"With Khagola Peeth at level "+g.lv[1]+", we can now map the Tamasi star's dimming.":"Fund Khagola Peeth and we will see far deeper."]],5200)}
@@ -197,7 +213,7 @@ function library(){const g=G(),L=g.lv,c=cost("end",0),books=Math.round(120000+EI
 function gurukulPanel(){const g=G(),ei=EI(),inCap=!!(X.curScene()&&X.curScene().userData.marks&&S().view==="world");
  D.show("🎓 Gurukul — Vidya Mahavihara","The empire's university: Nalanda's spirit, the world's science",`<div class="codex">Education Index <b>${ei}</b>${bar(ei,100)}Students <b>${students()}</b> · Scholars <b>${g.sc}</b><br>${FAC.map((F,i)=>F.icon+" L"+g.lv[i]).join(" · ")}</div>
  ${g.proj.length?`<div class="codex"><b>Minister's projects:</b><br>${g.proj.map(p=>"🔨 "+p.name).join("<br>")}</div>`:""}
- <p style="font-size:12.5px;line-height:1.5">Modern science and civic education come first. The Gurukul sits in your capital: use 🧭 Go to or the 🚗 Royal Garage to reach it, or enter right now.</p><button class="go" id="gp0">🎓 Enter the campus</button><button class="go" id="gp9" style="background:#2a3a5a">Talk to the Education Minister</button>`);
+ <div class="codex"><b>Gurukul on every world</b> (built once a world is terraformed)<br>${S().planets.map((p,i)=>p.unlocked?(hab(i)?"✔ ":"🔒 ")+PL(i).n+(hab(i)?" — Bhugol L"+lvG(i):" — terraform first"):"").filter(Boolean).join("<br>")}<br>📘 Education Budget: ☸${Math.floor(g.fund)} (${Math.max(6,g.pct)}% of Kosha income)</div><p style="font-size:12.5px;line-height:1.5">Modern science and civic education come first. On the selected world the Gurukul stands on dry land near your capital: use 🧭 Go to or the 🚗 Royal Garage, or enter right now.</p><button class="go" id="gp0">🎓 Enter the campus</button><button class="go" id="gp9" style="background:#2a3a5a">Talk to the Education Minister</button>`);
  $("gp0").onclick=()=>{D.closeModal();openCampus({sav:Object.assign({},X.curSt()||{})})};$("gp9").onclick=()=>{D.closeModal();openCampus({sav:Object.assign({},X.curSt()||{})})}}
 {const b=document.createElement("button");b.textContent="🎓 Gurukul";b.onclick=gurukulPanel;document.querySelector(".navbtns").appendChild(b)}
 
@@ -208,12 +224,13 @@ function museum(fromCampus){const sav=campusOn&&campusOn.sav,at={x:campusOn.st.x
  sc.add(B(76,.3,40,0xd8cdb8,0,-.15,0,{roughness:.25}));sc.add(B(76,.3,40,0xe8dcc0,0,12,0));sc.add(B(76,12,.5,0x8a6a40,0,6,-20));sc.add(B(76,12,.5,0x8a6a40,0,6,20));sc.add(B(.5,12,40,0x8a6a40,-38,6,0));sc.add(B(.5,12,40,0x8a6a40,38,6,0));
  for(let i=0;i<6;i++)sc.add(C(.7,12,0xf4efe2,-30+i*12,6,0,{},12));sc.add(B(10,1,.5,0xffd56b,0,9.5,-19.6,glow(0xffd56b,.4)));
  const hl=window.DS_H&&DS_H.label;
- EXH.forEach((e,i)=>{const x=-27.5+(i%6)*11,z=i<6?-12:9,ok=e.ok();sc.add(C(2,1.6,0xcfc3a6,x,.8,z));solids.push({x,z,r:2.6});
+ const pi=campusOn&&campusOn.pi!=null?campusOn.pi:PI(),LOC={n:"Specimen of "+PL(pi).n,c:parseInt(PL(pi).col.slice(1),16),sh:"s",ok:()=>true,hint:"",t:"A core sample from "+PL(pi).n+" ("+PL(pi).el+"). "+GEO[PL(pi).id][1]};
+ EXH.concat([LOC]).forEach((e,i)=>{const x=-33+(i%7)*11,z=i<7?-12:9,ok=e.ok();sc.add(C(2,1.6,0xcfc3a6,x,.8,z));solids.push({x,z,r:2.6});
   const col=ok?e.c:0x444444,sh={s:()=>SP(1.1,col,x,2.8,z,glow(ok?col:0x111111,ok?.3:0)),t:()=>mesh(new T.ConeGeometry(1,2.6,8),M3(col,{metalness:.5}),x,3,z),b:()=>B(1.8,1.2,1.2,col,x,2.4,z,{metalness:.4}),c:()=>C(.5,3,col,x,3,z),o:()=>mesh(new T.TorusGeometry(1.1,.18,10,24),M3(col,glow(ok?col:0x111111,ok?.5:0)),x,3,z),h:()=>SP(1.2,col,x,2.9,z,glow(ok?col:0x111111,ok?.6:0))}[e.sh]();sc.add(sh);if(!ok)sc.add(B(2.2,2.4,2.2,0x222233,x,2.4,z,{transparent:true,opacity:.45}));
   if(hl){const lb=hl((ok?"":"🔒 ")+e.n);lb.position.set(x,6,z);sc.add(lb)}
-  IP.push({x,z:z+(i<6?4:-4),r:4.5,label:(ok?"":"🔒 ")+e.n,fn:()=>{if(ok){seq([[CUR_NAME,e.n+". "+e.t]],7000);D.show("🏺 "+e.n,"Sangrahalaya — Gurukul museum",`<div class="codex">${e.t}</div>`)}else{D.show("🔒 "+e.n,"Not yet in the collection",`<div class="codex">${e.hint}</div>`)}}})});
+  IP.push({x,z:z+(i<7?4:-4),r:4.5,label:(ok?"":"🔒 ")+e.n,fn:()=>{if(ok){seq([[CUR_NAME,e.n+". "+e.t]],7000);D.show("🏺 "+e.n,"Sangrahalaya — Gurukul museum",`<div class="codex">${e.t}</div>`)}else{D.show("🔒 "+e.n,"Not yet in the collection",`<div class="codex">${e.hint}</div>`)}}})});
  const cur=person_(sc,0xa83a8a,true);cur.position.set(-6,0,14);cur.rotation.y=3.5;sc.add(cur);const cl=hl&&hl("🏺 "+CUR_NAME+" (Curator)");if(cl){cl.position.set(-6,5.2,14);sc.add(cl)}
- IP.push({x:-6,z:12,r:5,label:"🏺 Curator Vasundhara",fn:()=>{const n=EXH.filter(e=>e.ok()).length;seq([[CUR_NAME,`Welcome, ${A()}. ${n} of ${EXH.length} exhibits are open. The museum grows as your empire does.`],[CUR_NAME,G().mw?"Do visit the Hall of Empathy: children say it changes how they see their neighbours.":"The Minister can open a Hall of Empathy if you wish. Ask him on the campus."]],5200)}},{x:0,z:17,r:4,label:"🚪 Back to the campus",fn:()=>back()});
+ IP.push({x:-6,z:12,r:5,label:"🏺 Curator Vasundhara",fn:()=>{const n=EXH.filter(e=>e.ok()).length+1;seq([[CUR_NAME,`Welcome, ${A()}. ${n} of ${EXH.length+1} exhibits are open. The museum grows as your empire does.`],[CUR_NAME,G().mw?"Do visit the Hall of Empathy: children say it changes how they see their neighbours.":"The Minister can open a Hall of Empathy if you wish. Ask him on the campus."]],5200)}},{x:0,z:17,r:4,label:"🚪 Back to the campus",fn:()=>back()});
  PLACES=[{label:"🏺 Curator",x:-6,z:12,dz:0},{label:"🚪 Exit",x:0,z:15,dz:0}];
  const st={x:0,z:13,a:Math.PI},people=[{q:cur,home:{x:-6,z:14}}];
  const back=()=>{seqTok++;X.hideSay();ui.style.display="none";campusOn=null;openCampus({sav,at:{x:-50,z:-45,a:Math.PI},re:true})};
