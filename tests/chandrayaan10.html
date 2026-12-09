@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111f">
+<title>CHANDRAYAAN 10 — The Moon is Calling</title>
+<style>
+:root{--bg:#07111f;--panel:rgba(9,20,35,.84);--line:rgba(174,211,255,.18);--cyan:#8cecff;--gold:#ffd58a;--white:#edf6ff;--muted:#9eb2c8;--green:#9af0bd;--red:#ff9e9e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+#scene{position:fixed;inset:0}canvas{display:block}
+#grain{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.36) 100%);z-index:1}
+header{position:fixed;z-index:4;top:0;left:0;right:0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.brand{font-size:12px;letter-spacing:.22em;font-weight:800;color:#dff8ff}.brand span{color:var(--cyan)}
+.pill{border:1px solid var(--line);background:rgba(6,16,29,.62);backdrop-filter:blur(12px);border-radius:30px;padding:8px 12px;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+#hud{position:fixed;z-index:3;left:18px;top:74px;width:min(270px,42vw);display:none;gap:9px;flex-direction:column}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;backdrop-filter:blur(14px);box-shadow:0 10px 40px #0003}
+.kicker{font-size:9px;letter-spacing:.19em;color:var(--cyan);font-weight:800;text-transform:uppercase}
+.statline{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:12px}.statline b{font-variant-numeric:tabular-nums}
+.track{height:4px;background:#ffffff16;border-radius:10px;margin-top:7px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#6acde8,#b6f4ff);border-radius:10px;transition:width .3s}
+#mission{position:fixed;z-index:3;right:18px;top:74px;width:min(280px,42vw);display:none}
+#mission p{font-size:12px;line-height:1.55;color:#c1d0df;margin:7px 0 0}
+#bottom{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:14px 18px 18px;display:none;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
+#bottom>*{pointer-events:auto}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:var(--white);border:1px solid var(--line);background:rgba(10,25,42,.84);padding:10px 14px;border-radius:10px;cursor:pointer;backdrop-filter:blur(10px);font-size:12px;transition:.2s}
+button:hover{border-color:#8cecff88;background:#16334b}button.primary{background:#c8f5ff;color:#061522;border-color:#c8f5ff;font-weight:800}button:disabled{opacity:.35;cursor:not-allowed}
+#toast{position:fixed;z-index:6;left:50%;bottom:95px;transform:translate(-50%,20px);opacity:0;transition:.35s;background:#071727ed;border:1px solid #8cecff55;border-radius:12px;padding:12px 17px;font-size:12px;max-width:min(90vw,500px);text-align:center;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#intro,#modal{position:fixed;z-index:8;inset:0;display:grid;place-items:center;padding:22px;background:linear-gradient(110deg,rgba(3,10,20,.9),rgba(3,10,20,.42))}
+.intro-card{width:min(650px,100%);padding:clamp(22px,5vw,48px);border:1px solid #b7eaff35;border-radius:24px;background:linear-gradient(145deg,rgba(11,27,45,.95),rgba(5,13,25,.91));box-shadow:0 30px 100px #0008}
+.eyebrow{font-size:10px;letter-spacing:.24em;color:var(--cyan);font-weight:800}
+h1{font-size:clamp(34px,7vw,68px);line-height:.94;letter-spacing:-.055em;margin:17px 0 12px}h1 span{color:var(--gold)}
+.lead{font-size:clamp(14px,2vw,17px);line-height:1.6;color:#b9cadd;max-width:510px}
+.intro-meta{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0}.intro-meta span{font-size:10px;letter-spacing:.08em;color:#c1d8e9;border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+.disclaimer{font-size:10px;line-height:1.5;color:#8197ad;margin-top:20px;max-width:550px}
+#modal{display:none;background:rgba(2,8,16,.76);backdrop-filter:blur(9px)}
+.modal-card{width:min(560px,100%);max-height:85vh;overflow:auto;background:#0b1b2d;border:1px solid #a9ddff3d;border-radius:20px;padding:24px;box-shadow:0 20px 80px #0009}
+.modal-card h2{font-size:25px;margin:7px 0 9px}.modal-card p{color:#b9cadd;font-size:13px;line-height:1.65}
+.choice{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;margin-top:9px;padding:13px}.choice small{display:block;color:#91a9bf;font-size:10px;margin-top:4px}
+#caption{position:fixed;z-index:3;left:50%;top:19%;transform:translateX(-50%);text-align:center;width:min(600px,85vw);pointer-events:none;text-shadow:0 2px 18px #000}
+#caption .big{font-size:clamp(18px,3vw,28px);font-weight:700;letter-spacing:-.02em}#caption .small{font-size:11px;color:#b7c8d8;margin-top:7px;letter-spacing:.12em;text-transform:uppercase}
+#learn{font-size:11px;color:#a9c0d4;margin-top:10px}
+#mobile{display:none;position:fixed;z-index:5;right:18px;bottom:84px;gap:7px;flex-direction:column}
+#mobile button{width:48px;height:44px;padding:0;font-size:17px;background:#091a2cbb}
+@media(max-width:700px){header{padding:12px}.brand{font-size:10px}#hud{left:10px;top:58px;width:150px}#mission{right:10px;top:58px;width:155px}.panel{padding:9px}.statline{font-size:10px}#bottom{padding:10px}.controls button{padding:9px 10px;font-size:10px}#mobile{display:flex}#caption{top:22%}}
+</style>
+</head>
+<body>
+<div id="scene"></div><div id="grain"></div>
+<header><div class="brand">ZYGOTE BUILDER <span> / </span> SPACE PROGRAMME</div><div class="pill" id="phaseTag">MISSION SIMULATION · 01</div></header>
+<div id="hud">
+ <div class="panel"><div class="kicker" id="hudTitle">MISSION TELEMETRY</div>
+  <div class="statline"><span id="metricA">Mission progress</span><b id="valueA">0%</b></div><div class="track"><div class="fill" id="barA"></div></div>
+  <div class="statline"><span id="metricB">Vehicle status</span><b id="valueB">READY</b></div>
+  <div class="statline"><span id="metricC">Crew</span><b id="valueC">3 / 3</b></div>
+ </div>
+ <div class="panel"><div class="kicker">MISSION LOG</div><div id="log" style="font-size:11px;line-height:1.6;color:#b8c9d9;margin-top:7px">Awaiting launch authorisation.</div></div>
+</div>
+<div id="mission"><div class="panel"><div class="kicker">YOUR NEXT MOVE</div><p id="objective">Prepare for launch.</p><div id="learn"></div></div></div>
+<div id="caption"><div class="big" id="captionBig"></div><div class="small" id="captionSmall"></div></div>
+<div id="bottom"><div class="controls" id="actions"></div><div class="pill" id="hint">Explore · Learn · Return</div></div>
+<div id="mobile"><button id="up">↑</button><div style="display:flex;gap:7px"><button id="left">←</button><button id="down">↓</button><button id="right">→</button></div></div>
+<div id="toast"></div>
+<div id="intro"><div class="intro-card">
+ <div class="eyebrow">A ZYGOTE BUILDER EXPERIENCE</div><h1>THE MOON<br>IS <span>CALLING.</span></h1>
+ <div class="lead">A mission to the Moon. A crew to bring home. A thousand things to discover. Take the controls, make the calls, and find out what it takes to explore another world.</div>
+ <div class="intro-meta"><span>✦ STORY-DRIVEN GAMEPLAY</span><span>✦ OPTIONAL SCIENCE</span><span>✦ MULTIPLE OUTCOMES</span></div>
+ <button class="primary" id="begin">BEGIN MISSION&nbsp; →</button>
+ <div class="disclaimer">Independent educational game and fictional future mission. Not developed, endorsed, validated or operated by ISRO. NGLV information is based on publicly available material; mission architecture, crew vehicle, lunar systems, procedures and outcomes are illustrative assumptions—not actual flight hardware, avionics or operational guidance.</div>
+ </div></div>
+<div id="modal"><div class="modal-card" id="modalContent"></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,earth,moon,rocket,lander,rover,stars,terrain;
+let phase='intro',progress=0,fuel=100,crew=3,science=0,roverBattery=100,roverX=0,roverZ=0,heading=0;
+let keys={},last=0,phaseTime=0,landed=false,experimentDone={},ending='',audioCtx=null;
+const logLines=[];
+function log(s){logLines.unshift(s);$('log').innerHTML=logLines.slice(0,3).join('<br>')}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function setCaption(a,b=''){ $('captionBig').textContent=a;$('captionSmall').textContent=b}
+function setObjective(a,b=''){ $('objective').textContent=a;$('learn').textContent=b}
+function hud(on=true){$('hud').style.display=on?'flex':'none';$('mission').style.display=on?'block':'none';$('bottom').style.display=on?'flex':'none'}
+function setPhaseTag(s){$('phaseTag').textContent=s}
+function updateHUD(a,b,c){$('valueA').textContent=a;$('barA').style.width=progress+'%';$('valueB').textContent=b;$('valueC').textContent=c}
+function actions(items){$('actions').innerHTML='';for(const [label,fn,primary=false] of items){const b=document.createElement('button');b.textContent=label;if(primary)b.className='primary';b.onclick=fn;$('actions').appendChild(b)}}
+function showModal(title,body,choices){$('modalContent').innerHTML=`<div class="eyebrow">MISSION CONTROL</div><h2>${title}</h2>${body}`;for(const [t,d,fn] of choices){const b=document.createElement('button');b.className='choice';b.innerHTML=`<span>${t}<small>${d}</small></span><span>→</span>`;b.onclick=()=>{$('modal').style.display='none';fn()};$('modalContent').appendChild(b)}$('modal').style.display='grid'}
+function init3D(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x030914);scene.fog=new THREE.FogExp2(0x030914,.0009);
+ camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,20000);camera.position.set(0,8,25);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;$('scene').appendChild(renderer.domElement);
+ clock=new THREE.Clock();scene.add(new THREE.AmbientLight(0x9bb8d8,1.2));const sun=new THREE.DirectionalLight(0xffedcf,3.2);sun.position.set(-500,300,500);scene.add(sun);
+ const starGeo=new THREE.BufferGeometry(),pts=[];for(let i=0;i<4500;i++){pts.push((Math.random()-.5)*9000,(Math.random()-.5)*6000,(Math.random()-.5)*9000)}starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xdcecff,size:2,sizeAttenuation:true}));scene.add(stars);
+ earth=new THREE.Mesh(new THREE.SphereGeometry(7,64,48),new THREE.MeshStandardMaterial({color:0x1b6ea4,roughness:.85,metalness:0}));earth.position.set(-15,-4,-50);scene.add(earth);
+ const cloud=new THREE.Mesh(new THREE.SphereGeometry(7.08,48,32),new THREE.MeshBasicMaterial({color:0x9edcff,transparent:true,opacity:.12,wireframe:true}));cloud.position.copy(earth.position);scene.add(cloud);
+ moon=new THREE.Mesh(new THREE.SphereGeometry(5,64,48),new THREE.MeshStandardMaterial({color:0xaaa9a2,roughness:1}));moon.position.set(0,0,-100);scene.add(moon);
+ const moonGlow=new THREE.Mesh(new THREE.SphereGeometry(5.12,32,24),new THREE.MeshBasicMaterial({color:0x9daab7,transparent:true,opacity:.08,side:THREE.BackSide}));moon.add(moonGlow);
+ const rockMat=new THREE.MeshStandardMaterial({color:0x77766e,roughness:1});
+ const rng=(a,b)=>a+Math.random()*(b-a);
+ terrain=new THREE.Group();for(let i=0;i<90;i++){const r=rng(.15,.65),m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),rockMat);m.position.set(rng(-45,45),-5+rng(-.5,.5),rng(-45,45));m.scale.y=rng(.3,1.2);terrain.add(m)}scene.add(terrain);terrain.visible=false;
+ rocket=new THREE.Group();const white=new THREE.MeshStandardMaterial({color:0xe8edf0,metalness:.3,roughness:.38}),black=new THREE.MeshStandardMaterial({color:0x202b36,metalness:.5,roughness:.4}),orange=new THREE.MeshStandardMaterial({color:0xf2a24b,emissive:0x8d3500,emissiveIntensity:.25});
+ function cyl(rad1,rad2,h,mat,y){let m=new THREE.Mesh(new THREE.CylinderGeometry(rad1,rad2,h,24),mat);m.position.y=y;rocket.add(m);return m}
+ cyl(.75,.85,5,white,0);cyl(.74,.74,1.5,black,-2.9);cyl(.42,.75,1.4,orange,-4.25);cyl(.38,.38,1.2,white,3.1);cyl(.22,.38,.8,black,4.1);
+ for(let i=0;i<4;i++){let fin=new THREE.Mesh(new THREE.BoxGeometry(.08,1.4,.8),black);fin.position.set(0,-2.2,.7);fin.rotation.y=i*Math.PI/2;rocket.add(fin)}
+ rocket.position.set(0,-1,5);scene.add(rocket);
+ lander=new THREE.Group();const gold=new THREE.MeshStandardMaterial({color:0xd7a94e,metalness:.65,roughness:.3}),silver=new THREE.MeshStandardMaterial({color:0xbac7ce,metalness:.8,roughness:.25});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.2,2),gold);lander.add(body);const top=new THREE.Mesh(new THREE.CylinderGeometry(.65,.8,.7,8),silver);top.position.y=.9;lander.add(top);
+ for(let i=0;i<4;i++){let leg=new THREE.Group();let strut=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,1.8,8),silver);strut.rotation.z=.45;strut.position.set(.35,-.85,0);leg.add(strut);let foot=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.1,12),black);foot.position.set(.8,-1.7,0);leg.add(foot);leg.position.set(Math.cos(i*Math.PI/2)*.85,0,Math.sin(i*Math.PI/2)*.75);lander.add(leg)}
+ lander.position.set(0,-3,0);scene.add(lander);lander.visible=false;
+ rover=new THREE.Group();const chassis=new THREE.Mesh(new THREE.BoxGeometry(1.8,.45,1.3),new THREE.MeshStandardMaterial({color:0xd8c36b,metalness:.35,roughness:.5}));chassis.position.y=.75;rover.add(chassis);
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.2,8),silver);mast.position.set(.3,1.5,-.35);rover.add(mast);const cam=new THREE.Mesh(new THREE.BoxGeometry(.45,.3,.35),black);cam.position.set(.3,2,-.35);rover.add(cam);
+ for(let i=0;i<6;i++){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.2,16),black);wheel.rotation.z=Math.PI/2;wheel.position.set(i<3?-.85:.85,.4,(i%3-1)*.52);rover.add(wheel)}rover.visible=false;scene.add(rover);
+ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+ animate();
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(earth)earth.rotation.y+=dt*.025;if(moon)moon.rotation.y+=dt*.006;
+ if(phase==='launch'){phaseTime+=dt;progress=Math.min(100,phaseTime/18*100);rocket.position.y=-1+phaseTime*1.3;rocket.position.z=5-phaseTime*1.1;camera.position.lerp(new THREE.Vector3(0,rocket.position.y+5,rocket.position.z+22),.025);camera.lookAt(rocket.position);fuel=Math.max(0,100-phaseTime*2.1);updateHUD(Math.round(progress)+'%','ASCENDING',crew+' / 3');if(phaseTime>18)orbitPhase()}
+ if(phase==='orbit'){phaseTime+=dt;rocket.rotation.z=Math.sin(phaseTime*.3)*.05;camera.position.lerp(new THREE.Vector3(12,8,23),.02);camera.lookAt(rocket.position);progress=100;updateHUD('ORBIT','STABLE',crew+' / 3')}
+ if(phase==='transfer'){phaseTime+=dt;camera.position.lerp(new THREE.Vector3(0,9,28),.02);camera.lookAt(new THREE.Vector3(0,0,-35));rocket.position.lerp(new THREE.Vector3(0,2,-25),.008);progress=Math.min(100,phaseTime/10*100);updateHUD(Math.round(progress)+'%','LUNAR TRANSFER',crew+' / 3');if(phaseTime>10)arrival()}
+ if(phase==='descent'){phaseTime+=dt;lander.position.y=-3+Math.max(0,8-phaseTime*.85);lander.position.z=0;camera.position.lerp(new THREE.Vector3(10,7,17),.025);camera.lookAt(lander.position);progress=Math.min(100,phaseTime/9*100);updateHUD(Math.round(progress)+'%','DESCENDING',crew+' / 3');if(phaseTime>9&&!landed)landedNow()}
+ if(phase==='rover'){const speed=.11;let move=0,turn=0;if(keys.ArrowUp||keys.w)move=1;if(keys.ArrowDown||keys.s)move=-1;if(keys.ArrowLeft||keys.a)turn=1;if(keys.ArrowRight||keys.d)turn=-1;heading+=turn*dt*1.5;rover.rotation.y=heading;rover.position.x+=Math.sin(heading)*move*speed;rover.position.z+=Math.cos(heading)*move*speed;roverX=rover.position.x;roverZ=rover.position.z;roverBattery=Math.max(0,roverBattery-dt*(.12+Math.abs(move)*.35));camera.position.lerp(new THREE.Vector3(rover.position.x+8,rover.position.y+6,rover.position.z+12),.06);camera.lookAt(rover.position);updateHUD(Math.round(roverBattery)+'%','ROVER ACTIVE',crew+' / 3')}
+ if(phase==='return'){phaseTime+=dt;camera.position.lerp(new THREE.Vector3(0,10,30),.02);camera.lookAt(0,0,-20);progress=Math.min(100,phaseTime/12*100);updateHUD(Math.round(progress)+'%','EARTH RETURN',crew+' / 3');if(phaseTime>12)finishReturn()}
+ if(renderer)renderer.render(scene,camera)}
+function orbitPhase(){phase='orbit';phaseTime=0;setPhaseTag('02 · EARTH ORBIT');setCaption('WE HAVE REACHED ORBIT.','THE BLUE PLANET IS NOW BELOW YOU.');setObjective('Your spacecraft is in a stable parking orbit. Prepare the lunar transfer.','Orbit is the path a spacecraft follows while gravity continually bends its motion.');log('Parking orbit achieved.');actions([['Review spacecraft',()=>showModal('A moment to breathe','<p>The launch vehicle has done its job. The crew capsule and service module now operate as a spacecraft. The Moon is the next destination.</p>',[['Continue','Begin the journey',()=>transferStart()]])],['Begin lunar transfer',transferStart,true]])}
+function transferStart(){phase='transfer';phaseTime=0;setPhaseTag('03 · LUNAR TRANSFER');setCaption('NEXT STOP: THE MOON.','A LONG COAST THROUGH DEEP SPACE');setObjective('The spacecraft is on its way. Check the crew and systems during the journey.','A translunar trajectory uses carefully timed changes in velocity. This game simplifies the real orbital maths.');actions([['Check crew',()=>toast('Crew health: all green. Morale: focused.')],['Check systems',()=>toast('Power, thermal and communications: nominal.')],['Continue journey',()=>toast('Mission Control: “Trajectory looks good. Keep an eye on the Moon.”')]])}
+function arrival(){phase='arrival';phaseTime=0;moon.position.set(0,0,-18);rocket.visible=false;lander.visible=true;lander.position.set(0,8,0);camera.position.set(12,12,25);camera.lookAt(0,0,0);setPhaseTag('04 · LUNAR ORBIT');setCaption('A NEW WORLD, BELOW.','LUNAR ORBIT INSERTION COMPLETE');setObjective('Choose how to approach the landing site.','A landing site is a compromise: science value, sunlight, terrain and communications all matter.');log('Lunar orbit achieved.');actions([['Choose a safer plain',()=>descentStart('safe') ,true],['Choose a science-rich ridge',()=>descentStart('science')]])}
+function descentStart(choice){phase='descent';phaseTime=0;lander.position.y=8;lander.rotation.z=choice==='safe'?.02:.08;lander.userData.site=choice;setPhaseTag('05 · POWERED DESCENT');setCaption('THE FINAL APPROACH.','EVERY METRE MATTERS');setObjective('Guide the lander through the final descent. Keep the landing gentle.','The lander slows down by directing thrust against its downward motion. This is a simplified game model.');actions([['Deploy landing gear',()=>toast('Landing legs deployed.')],['Check landing camera',()=>toast('Surface scan: landing zone visible.')],['Continue descent',()=>toast('Mission Control: “Descent looks stable. You are go.”')]])}
+function landedNow(){landed=true;phase='landed';phaseTime=0;lander.position.y=-3;terrain.visible=true;camera.position.set(14,10,20);camera.lookAt(0,-2,0);setPhaseTag('06 · MOON');setCaption('TOUCHDOWN CONFIRMED.','HUMANITY HAS A NEW VIEW');setObjective('The crew is safe. Step outside and begin the science programme.','The Moon has about one-sixth of Earth’s surface gravity.');log('Landing successful. Crew safe.');showModal('Welcome to the Moon','<p>The lander is stable. Beyond the hatch is a quiet landscape shaped by ancient impacts. Your work here will help scientists understand the Moon.</p>',[['Begin surface operations','Explore the lunar surface',()=>surfaceStart()]])}
+function surfaceStart(){phase='rover';phaseTime=0;lander.visible=true;rover.visible=true;rover.position.set(4,-4,4);terrain.visible=true;camera.position.set(12,5,17);camera.lookAt(0,-3,0);setPhaseTag('07 · LUNAR FIELDWORK');setCaption('YOUR FIELDWORK BEGINS.','DRIVE · DISCOVER · EXPERIMENT');setObjective('Drive the rover near the marked science sites. Collect three discoveries.','Use arrow keys or WASD. On mobile, use the on-screen arrows.');actions([['Deploy seismometer',()=>experiment('seismic')],['Study lunar soil',()=>experiment('soil')],['Scan for water ice',()=>experiment('ice')],['Return to lander',()=>returnPrompt(),true]])}
+function experiment(kind){if(experimentDone[kind]){toast('You have already completed this experiment.');return}experimentDone[kind]=true;science+=kind==='ice'?35:30;const data={seismic:['MOONQUAKE LISTENING POST','The instrument records tiny ground vibrations. With no weather and little internal activity, lunar seismic signals can travel in surprising ways.'],soil:['REGOLITH ANALYSIS','The surface is covered in regolith: a layer of dust, broken rock and impact debris. The grains are sharp and cling to equipment.'],ice:['VOLATILE SCAN','The scan finds a promising hydrogen-rich signal in a permanently shadowed region. It is a clue—not proof—of accessible water ice.']}[kind];showModal(data[0],`<p>${data[1]}</p><p><b>Science points: +${kind==='ice'?35:30}</b></p>`,[['Record result','Add to mission report',()=>{log(data[0]+' recorded.');toast('Discovery added to your mission report.')}]]);updateHUD(Math.round(roverBattery)+'%','SCIENCE ACTIVE',crew+' / 3')}
+function returnPrompt(){showModal('Time to head home?','<p>You have completed the field programme. The crew can return to the lander and prepare for departure.</p>',[['Return with all discoveries','Launch the return journey',()=>returnStart()],['Stay a little longer','Continue exploring',()=>{phase='rover';}]])}
+function returnStart(){phase='return';phaseTime=0;rover.visible=false;terrain.visible=false;lander.visible=false;moon.position.set(0,0,-100);rocket.visible=true;rocket.position.set(0,2,-22);setPhaseTag('08 · EARTH RETURN');setCaption('HOMEWARD BOUND.','THE BLUE DOT IS WAITING');setObjective('The crew is returning to Earth. Monitor the spacecraft during the journey.','Re-entry is a carefully managed passage through the atmosphere. This game abstracts the heat and forces involved.');log('Lunar surface programme complete. Return burn initiated.');actions([['Check heat shield',()=>toast('Heat shield inspection: no simulated damage.')],['Check crew',()=>toast('Crew status: all safe.')]])}
+function finishReturn(){phase='ending';ending='success';setCaption('SPLASHDOWN.','A SAFE RETURN TO EARTH');setPhaseTag('MISSION COMPLETE');setObjective('Mission complete. Review what you achieved.','You explored, made decisions and brought the crew home.');log('Splashdown confirmed. Recovery team has the capsule.');showEnding()}
+function showEnding(){const body=`<p>The crew is safe. Your expedition returned with <b>${science} science points</b> and ${Object.keys(experimentDone).length} completed experiments.</p><p><b>Mission summary</b><br>• Lunar landing: successful<br>• Crew returned: ${crew}/3<br>• Science experiments: ${Object.keys(experimentDone).length}/3<br>• Rover battery remaining: ${Math.round(roverBattery)}%</p><p>There is no single number that captures exploration. The discoveries—and the decisions behind them—are the real result.</p>`;showModal('Mission accomplished',body,[['Replay mission','Try different choices',()=>location.reload()],['Explore the science','Open the learning notes',()=>learningNotes()]])}
+function learningNotes(){showModal('The science behind the story','<p><b>NGLV:</b> ISRO’s Next Generation Launch Vehicle is under development. Public material describes a three-stage vehicle and a partially reusable first stage. Public payload targets include up to 30 tonnes to low Earth orbit for the main configuration.</p><p><b>Important distinction:</b> this game’s crew capsule, lunar lander, mission architecture and flight sequence are fictional design assumptions. They are not an official ISRO vehicle or mission plan.</p><p><b>Moon science:</b> seismology, regolith studies and searching for volatiles are genuine areas of lunar research.</p>',[['Back','Return to mission report',()=>showEnding()]])}
+function start(){hud();$('intro').style.display='none';phase='briefing';setPhaseTag('01 · LAUNCH');setCaption('INDIA, THE COUNTDOWN BEGINS.','A FICTIONAL FUTURE LUNAR EXPEDITION');setObjective('Meet the crew, check the spacecraft and launch when you are ready.','No engineering background required. The mission will introduce ideas as you encounter them.');log('Mission briefing complete.');actions([['Meet the crew',()=>showModal('Three people. One mission.','<p>Commander Asha Rao leads the expedition. Pilot Kabir Menon manages the spacecraft. Mission specialist Mira Sen leads the lunar science programme.</p><p>They are fictional characters created for this game.</p>',[['Ready','Return to the launch pad',()=>toast('Crew is ready.')]])],['Launch sequence',launchStart,true]])}
+function launchStart(){showModal('Launch when ready','<p>The NGLV-inspired launch vehicle is ready for this fictional mission. Public information describes a three-stage NGLV using LOX-methane propulsion and a partially reusable first stage. Exact mission-specific details here are invented for gameplay.</p>',[['LIGHT THE ENGINES','Start the countdown',()=>{phase='launch';phaseTime=0;fuel=100;rocket.visible=true;rocket.position.set(0,-1,5);setPhaseTag('01 · ASCENT');setCaption('TEN… NINE… IGNITION.','THE GROUND FALLS AWAY');setObjective('The launch vehicle is climbing. Watch the telemetry as the stages do their work.','Thrust pushes the vehicle upward; as propellant is used, the vehicle becomes lighter.');log('Liftoff! All systems responding.');actions([['Pause mission',()=>toast('Mission paused conceptually. Resume when ready.')]])} ]])}
+function beginDescentChoice(){ }
+function setupControls(){ $('up').onclick=()=>keys.ArrowUp=true;$('down').onclick=()=>keys.ArrowDown=true;$('left').onclick=()=>keys.ArrowLeft=true;$('right').onclick=()=>keys.ArrowRight=true;for(const id of ['up','down','left','right'])$(id).addEventListener('pointerup',()=>{keys.ArrowUp=keys.ArrowDown=keys.ArrowLeft=keys.ArrowRight=false});window.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});window.addEventListener('keyup',e=>keys[e.key]=false)}
+$('begin').onclick=start;setupControls();init3D();
+</script>
+</body></html>
