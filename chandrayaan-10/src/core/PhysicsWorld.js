@@ -1,8 +1,8 @@
 /* Planar flight dynamics around a round Earth. SI units. Estimated NGLV values. */
-const P={mu:3.986e14,R:6371000,g0:9.80665,payload:8000,
-stages:[{name:'LM470, 9×LME-110',prop:470000,dry:45000,thrust:9900000,isp:340},
-{name:'LM120, 2×LME-110',prop:120000,dry:12000,thrust:2200000,isp:355},
-{name:'C32, 1×CE-20',prop:32000,dry:5000,thrust:216000,isp:443}],
+const P={mu:3.986e14,R:6371000,g0:9.80665,payload:10000,
+stages:[{name:'LM700, 7×LME-1100',prop:790000,dry:60000,thrust:14000000,isp:340},
+{name:'LM250, 3×LME-1100',prop:262000,dry:22000,thrust:6000000,isp:360},
+{name:'C32N, 1×CE-20',prop:33460,dry:5000,thrust:216000,isp:443}],
 create(){return{h:0,vr:0,vt:0,i:0,fuel:this.stages[0].prop,thr:1,pitch:90,t:0,q:0,g:1,range:0}},
 mass(s){let m=this.payload+s.fuel;this.stages.forEach((x,k)=>{if(k>=s.i)m+=x.dry+(k>s.i?x.prop:0)});return m},
 dv(s){const x=this.stages[s.i],m=this.mass(s);return x.isp*this.g0*Math.log(m/(m-s.fuel))},

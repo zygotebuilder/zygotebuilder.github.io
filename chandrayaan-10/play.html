@@ -36,10 +36,10 @@ home:[['B','Parachutes! I have never loved fabric so much.'],['MCC','Welcome hom
 </script>
 <script>
 /* Planar flight dynamics around a round Earth. SI units. Estimated NGLV values. */
-const P={mu:3.986e14,R:6371000,g0:9.80665,payload:8000,
-stages:[{name:'LM470, 9×LME-110',prop:470000,dry:45000,thrust:9900000,isp:340},
-{name:'LM120, 2×LME-110',prop:120000,dry:12000,thrust:2200000,isp:355},
-{name:'C32, 1×CE-20',prop:32000,dry:5000,thrust:216000,isp:443}],
+const P={mu:3.986e14,R:6371000,g0:9.80665,payload:10000,
+stages:[{name:'LM700, 7×LME-1100',prop:790000,dry:60000,thrust:14000000,isp:340},
+{name:'LM250, 3×LME-1100',prop:262000,dry:22000,thrust:6000000,isp:360},
+{name:'C32N, 1×CE-20',prop:33460,dry:5000,thrust:216000,isp:443}],
 create(){return{h:0,vr:0,vt:0,i:0,fuel:this.stages[0].prop,thr:1,pitch:90,t:0,q:0,g:1,range:0}},
 mass(s){let m=this.payload+s.fuel;this.stages.forEach((x,k)=>{if(k>=s.i)m+=x.dry+(k>s.i?x.prop:0)});return m},
 dv(s){const x=this.stages[s.i],m=this.mass(s);return x.isp*this.g0*Math.log(m/(m-s.fuel))},
@@ -75,12 +75,16 @@ const earth=mesh(ball(6371,128),0x1c5f9e,scene),moon=mesh(ball(1737),0x8d8a85,sc
 const ENTER={},UPDATE={};
 </script>
 <script>
-/* rocket: 1 unit = 100 m */
+/* NGLV stack, 1 unit = 100 m. Diameters 6.5, 6.5, 5 m */
 const rocket=new T.Group();scene.add(rocket);const stages=[new T.Group(),new T.Group(),new T.Group()];rocket.add(...stages);
-mesh(cyl(.033,.033,.46),0xe8e4da,stages[0],0,.23);mesh(cyl(.034,.034,.03),0xd9701f,stages[0],0,.45);
-for(let i=0;i<9;i++){const a=i/8*Math.PI*2,d=i<8?.023:0;mesh(cyl(.004,.008,.022),0x222428,stages[0],Math.cos(a)*d,-.01,Math.sin(a)*d)}
-mesh(cyl(.033,.033,.2),0xd9701f,stages[1],0,.57);mesh(cyl(.033,.033,.14),0xe8e4da,stages[2],0,.74);mesh(new T.ConeGeometry(.033,.14,24),0xe8e4da,stages[2],0,.88);
-const flame=mesh(new T.ConeGeometry(.028,.2,16),0,rocket,0,-.12);flame.rotation.x=Math.PI;flame.material=new T.MeshBasicMaterial({color:0xffa640,transparent:true,opacity:.85});
+const bell=(p,x,y,z,k=1)=>mesh(cyl(.004*k,.009*k,.022*k),0x222428,p,x,y,z),ring=(n,f)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2;f(Math.cos(a),Math.sin(a),a)}};
+mesh(cyl(.0325,.0325,.44),0xe8e4da,stages[0],0,.22);mesh(cyl(.033,.033,.03),0x222428,stages[0],0,.425);
+bell(stages[0],0,-.01,0);ring(6,(c,s)=>bell(stages[0],c*.021,-.01,s*.021));
+ring(4,(c,s,a)=>{mesh(box(.02,.004,.018),0x555a60,stages[0],c*.042,.415,s*.042).rotation.y=-a;mesh(box(.006,.13,.01),0x34373d,stages[0],c*.036,.07,s*.036)});
+mesh(cyl(.0325,.0325,.2),0xd9701f,stages[1],0,.54);ring(3,(c,s)=>bell(stages[1],c*.016,.43,s*.016));
+mesh(cyl(.025,.0325,.03),0x222428,stages[2],0,.655);mesh(cyl(.025,.025,.1),0xe8e4da,stages[2],0,.72);bell(stages[2],0,.65,0,1.4);
+mesh(cyl(.029,.025,.04),0xe8e4da,stages[2],0,.79);mesh(cyl(.029,.029,.06),0xe8e4da,stages[2],0,.84);mesh(new T.ConeGeometry(.029,.08,24),0xe8e4da,stages[2],0,.91);
+const flame=mesh(new T.ConeGeometry(.028,.2,16),0,rocket,0,-.12);flame.rotation.x=Math.PI;flame.material=new T.MeshBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.8});
 </script>
 <script>
 function separate(){if(s.fuel<=0&&s.i<2){s.i++;s.fuel=P.stages[s.i].prop;Radio.say(...TALK['s'+s.i])}}
@@ -102,7 +106,7 @@ UPDATE.land=dt=>{let t='';
   m.vx+=th*Math.sin(a)*dt;m.vy+=(th*Math.cos(a)-1.62)*dt;m.x+=m.vx*dt;m.h+=m.vy*dt;m.fuel=Math.max(0,m.fuel-th*.3*dt);
   W.lander.position.set(m.x,Math.max(0,m.h),0);W.lander.rotation.z=-a;
   t=`Altitude ${m.h.toFixed(0)} m\nDown ${(-m.vy).toFixed(1)}  Side ${m.vx.toFixed(1)} m/s\nTo pad ${(-m.x).toFixed(0)} m\nTilt ${m.tilt.toFixed(0)}°  Thrust ${(m.thr*100).toFixed(0)}%\nFuel ${m.fuel.toFixed(0)}%\n${auto?'AUTOPILOT':'MANUAL'}`;
-  if(m.h<=0){if(m.vy>-3&&Math.abs(m.vx)<2&&Math.abs(m.tilt)<10){W.lander.position.set(0,0,0);W.lander.rotation.z=0;go('surface')}else{Radio.say(...TALK.abort);go('entry');m.rescue=true}}
+  if(m.h<=0){if(m.vy>-3&&Math.abs(m.vx)<2&&Math.abs(m.tilt)<10){W.lander.position.set(0,0,0);W.lander.rotation.z=0;go('surface')}else{Radio.say(...TALK.abort);rescued=1;go('dock')}}
  ;return t};
 </script>
 <script>
@@ -112,11 +116,11 @@ for(const x of[-1.2,1.2])for(const z of[-1.2,0,1.2])mesh(cyl(.4,.4,.35),0x34373d
 <script>
 const marks=[[30,20],[-40,35],[25,-50],[-30,-30]].map(([x,z])=>mesh(cyl(.3,.3,6),0x4be08a,site,x,3,z));
 const W={scene,cam,r,earth,moon,ground,rocket,stages,flame,site,lander,rover,marks};;
-ENTER.surface=()=>{Object.assign(m,{x:8,z:8,a:0,v:0,done:[]});btn('Drive',0,'KeyW');btn('Reverse',0,'KeyS');btn('Left',0,'KeyA');btn('Right',0,'KeyD');btn('Lift off for home',()=>go('entry'))};
+ENTER.surface=()=>{Object.assign(m,{x:8,z:8,a:0,v:0,done:[]});btn('Drive',0,'KeyW');btn('Reverse',0,'KeyS');btn('Left',0,'KeyA');btn('Right',0,'KeyD');btn('Lift off for home',()=>go('rise'))};
 UPDATE.surface=dt=>{let t='';m.v=(m.v+axis('KeyW','KeyS')*3*dt)*(1-.5*dt);m.a+=axis('KeyA','KeyD')*dt*m.v*.3;m.x+=Math.sin(m.a)*m.v*dt;m.z+=Math.cos(m.a)*m.v*dt;
   W.rover.position.set(m.x,0,m.z);W.rover.rotation.y=m.a;
   const info=[['Seismometer','Moonquakes reveal the inner layers.'],['Soil probe','Heat barely travels through lunar soil.'],['Laser reflector','A light echo takes about 2.6 seconds.'],['Ice drill','Shadowed polar craters can hold water ice.']];
-  W.marks.forEach((k,i)=>{if(!m.done.includes(i)&&Math.hypot(k.position.x-m.x,k.position.z-m.z)<4){m.done.push(i);k.visible=false;Radio.say(['C',info[i][0]+' deployed. '+info[i][1]])}});
+  W.marks.forEach((k,i)=>{if(!m.done.includes(i)&&Math.hypot(k.position.x-m.x,k.position.z-m.z)<4){m.done.push(i);k.visible=false;Radio.say(['B',info[i][0]+' deployed. '+info[i][1]])}});
   t=`Rover ${Math.abs(m.v).toFixed(1)} m/s\nExperiments ${m.done.length}/4\nDrive to the green posts`;return t};
 </script>
 <script>
@@ -148,11 +152,57 @@ UPDATE.orbit=dt=>{let t='';m.ang=(m.t*12)%360;t=`Parking orbit\nPhase angle ${m.
 <script>
 ENTER.coast=()=>{m.err=900;btn('Correction burn (RCS)',()=>m.err=Math.max(0,m.err-300))};
 UPDATE.coast=dt=>{let t='';const f=m.t/40;t=`Day ${(f*3).toFixed(1)} of 3\nMiss distance ${m.err} km (aim below 100)`;if(f>=1)m.err<100?go('loi'):end('Missed the lunar orbit corridor. Correct your course early.');return t};
-ENTER.loi=()=>{m.dv=0;btn('Hold to burn retrograde',0,'Space');btn('Cut off and commit',()=>m.dv>850&&m.dv<950?go('land'):end(m.dv<850?'Too fast: you flew past the Moon.':'Too much braking: orbit hit the surface.'))};
-UPDATE.loi=dt=>{let t='';if(keys.Space)m.dv+=120*dt;t=`Lunar orbit insertion\nBraked ${m.dv.toFixed(0)} m/s\nTarget 850 to 950`;return t};
+ENTER.loi=()=>{m.dv=0;m.on=0;btn('Ignite LOI engine',()=>m.on=1);btn('Engine cutoff',()=>{if(m.dv<850)return Radio.say(['MCC','Not enough yet. Ignite and keep burning.']);m.on=0;go('undock')})};
+UPDATE.loi=dt=>{if(m.on)m.dv+=60*dt;if(auto&&m.dv>=900){go('undock');return ''}else if(m.dv>980)end('Overburn: the orbit now hits the Moon.');
+return `Lunar orbit insertion\nBraked ${m.dv.toFixed(0)} m/s (cut off at 850 to 950)\n${m.on?'ENGINE BURNING':'Press Ignite'}`};
 </script>
 <script>
-ENTER.entry=()=>{[3,6.5,10].forEach(a=>btn('Enter at '+a+'°',()=>{if(a<5)end('Skipped off the atmosphere.');else if(a>8)end('Too steep: heat and g-load exceeded limits.');else{Radio.say(...TALK.home);end(m.rescue?'Rescue ending: the Moon was lost, but all three came home.':'Mission success: landed and splashed down safely.')}}))};
+ENTER.entry=()=>{[3,6.5,10].forEach(a=>btn('Enter at '+a+'°',()=>{if(a<5)end('Skipped off the atmosphere.');else if(a>8)end('Too steep: heat and g-load exceeded limits.');else{Radio.say(...TALK.home);end(rescued?'Rescue ending: the Moon was lost, but all three came home.':'Mission success: landed and splashed down safely.')}}))};
+</script>
+<script>
+/* Lunar ascent and docking */
+const cm=new T.Group();scene.add(cm);mesh(cyl(2,2,4),0xbfc3c8,cm);mesh(new T.ConeGeometry(2,2.6,24),0xe8e4da,cm,0,3.3);mesh(box(11,.1,1.6),0x1b2c66,cm,0,-.5);
+const eagle=lander.clone();scene.add(eagle);
+Object.assign(TALK,{undock:[['C','I stay with the command module. Bring me some rocks.'],['A','Deal. Arjun and I are going down.']],
+surface:[['A','Chandrayaan Ten has landed. Jai Hind.'],['C','I can hear you from orbit. Brilliant work.'],['MCC','Rover is yours. Four sites to study.']],
+rise:[['B','Ascent engine armed.'],['C','I pass overhead soon. Build sideways speed, or you fall back.']],
+dock:[['C','I have you in sight. Come in slowly.'],['A','Closing. Under half a metre per second at contact.']]});
+ENTER.undock=()=>btn('Undock lander (Meera and Arjun)',()=>go('land'));
+UPDATE.undock=()=>'Lunar orbit, 100 km\nCommand module: Dr. Kabir\nLander: Cdr. Meera, Pilot Arjun';
+ENTER.rise=()=>{Object.assign(m,{h:0,vx:0,vy:0,p:90,used:0});flightButtons()};
+UPDATE.rise=dt=>{for(let i=0;i<16;i++){const d=dt/2,g=1.62-m.vx**2/1737400;
+ if(auto)m.p=Math.asin(Math.max(0,Math.min(1,(g+(15000-m.h)*.0004-m.vy*.04)/3.5)))*180/Math.PI;else m.p+=axis('KeyA','KeyD')*d*3;
+ const p=m.p*Math.PI/180;m.vx+=3.5*Math.cos(p)*d;m.vy+=(3.5*Math.sin(p)-g)*d;m.h+=m.vy*d;m.used+=3.5*d;
+ if(m.vx>=1650&&m.h>10000){go('dock');return ''}if(m.h<-5||m.used>2400){end('Ascent failed: orbit not reached.');return ''}}
+ return `Lunar ascent (×8 time)\nTarget: 1650 m/s above 10 km\n${auto?'AUTOPILOT':'MANUAL: A/D pitch'}`};
+ENTER.dock=()=>{m.d=200;m.v=0;flightButtons()};
+UPDATE.dock=dt=>{const a=auto?Math.max(-.5,Math.min(.5,Math.max(.3,Math.min(5,m.d/20))-m.v)):axis('KeyW','KeyS')*.5;m.v+=a*dt;m.d-=m.v*dt;
+ if(m.d<=0){m.v<.5?go('entry'):end('Docking collision: approach was too fast.');return ''}
+ if(m.d>500)m.d=500;return `Docking\nRange ${m.d.toFixed(1)} m\nClosing ${m.v.toFixed(2)} m/s\nW thrust forward, S brake`};
+const VIEW={};
+VIEW.undock=VIEW.dock=()=>{W.site.visible=W.rocket.visible=W.ground.visible=W.earth.visible=false;W.moon.visible=cm.visible=eagle.visible=true;W.moon.position.set(0,-1900,-600);
+ cm.position.set(0,0,0);eagle.position.set(0,phase==='dock'?-m.d/4-7:-9,0);C.position.set(24,4,38);C.lookAt(0,-6,0)};
+VIEW.rise=()=>{W.site.visible=true;W.earth.visible=W.rocket.visible=false;const y=Math.min(m.h,300);W.lander.position.set(0,y,0);W.lander.rotation.z=-(90-m.p)*Math.PI/180;C.position.set(18,y+8,40);C.lookAt(0,y+3,0)};
+</script>
+<script>
+/* Flight instruments: attitude, tapes, propellant, caution lamps */
+let rescued=0,met=0,stamp=performance.now();
+const pc=document.createElement('canvas');pc.width=360;pc.height=150;pc.style.cssText='position:fixed;z-index:2;right:8px;bottom:120px;width:min(360px,92vw);background:#05090fdd;border:1px solid #4fd8ff55';document.body.appendChild(pc);
+const g=pc.getContext('2d');
+function panel(){const now=performance.now();if(!['intro','pad','end'].includes(phase))met+=(now-stamp)/1000;stamp=now;
+ for(const k of ['cm','eagle'])if(!VIEW[phase])({cm,eagle})[k].visible=false;
+ let att=90,alt=0,spd=0,vs=0,thr=0,fuel=100,warn='';
+ if(phase==='ascent'||phase==='orbit'){att=s.pitch;alt=s.h;spd=Math.hypot(s.vr,s.vt);vs=s.vr;thr=phase==='ascent'?s.thr:0;fuel=100*s.fuel/P.stages[s.i].prop;if(s.q>30000)warn='MAX-Q';if(s.g>4)warn='HIGH G'}
+ if(phase==='land'){att=90-Math.abs(m.tilt);alt=m.h;spd=Math.hypot(m.vx,m.vy);vs=m.vy;thr=m.thr;fuel=m.fuel;if(m.vy<-12&&m.h<200)warn='SINK RATE';if(fuel<15)warn='FUEL LOW'}
+ if(phase==='rise'){att=m.p;alt=m.h;spd=Math.hypot(m.vx,m.vy);vs=m.vy;thr=1;fuel=100-m.used/24}
+ if(phase==='dock'){spd=m.v;alt=m.d;if(m.v>.5&&m.d<20)warn='SLOW DOWN'}
+ g.clearRect(0,0,360,150);g.save();g.beginPath();g.arc(75,75,60,0,7);g.clip();g.translate(75,75+att*.65);
+ g.fillStyle='#2a6fb0';g.fillRect(-90,-200,180,200);g.fillStyle='#7a5230';g.fillRect(-90,0,180,200);g.fillStyle='#fff';
+ for(let d=-90;d<=90;d+=15){g.fillRect(-18,-d*.65,36,1);g.fillText(d,22,-d*.65+3)}g.restore();
+ g.fillStyle='#ffb020';g.fillRect(45,74,60,3);g.font='12px monospace';
+ [['ALT m',alt.toFixed(0)],['SPD m/s',spd.toFixed(1)],['V/S m/s',vs.toFixed(1)],['PITCH',att.toFixed(0)+'°'],['MET s',met.toFixed(0)]].forEach(([k,v],i)=>{g.fillStyle='#7590a3';g.fillText(k,148,22+i*22);g.fillStyle='#7fe3ff';g.fillText(v,210,22+i*22)});
+ [['THR',thr*100,'#ff8a2a',292],['PROP',fuel,'#4be08a',328]].forEach(([k,v,c,x])=>{g.strokeStyle='#456';g.strokeRect(x,12,18,106);g.fillStyle=c;const h=Math.max(0,Math.min(100,v))*1.06;g.fillRect(x,118-h,18,h);g.fillText(k,x-4,132)});
+ g.fillStyle=warn?'#ff4d4d':'#244';g.fillText(warn||'NO CAUTIONS',148,142)}
 </script>
 <script>
 const $=id=>document.getElementById(id),keys={},C=W.cam;
@@ -164,7 +214,7 @@ function update(dt){m.t+=dt;let t='';
  W.earth.visible=W.rocket.visible=['intro','pad','ascent','orbit','coast','entry','end'].includes(phase);
  W.site.visible=phase==='land'||phase==='surface';W.moon.visible=phase==='coast'||phase==='loi';W.ground.visible=W.earth.visible&&s.h<40000&&phase!=='coast';W.flame.visible=phase==='ascent'&&s.fuel>0&&s.thr>0;
  const out=UPDATE[phase]?.(dt)||'';if(phase!=='end')$('tm').textContent=out;
- camera()}
+ camera();VIEW[phase]?.();panel()}
 function camera(){const h=s.h/1000;
  W.earth.position.set(0,-6371-h,0);W.ground.position.y=-h-.02;W.stages.forEach((g,i)=>g.visible=i>=s.i);
  W.rocket.position.y=0;W.flame.position.y=[-.12,.36,.57][s.i];W.rocket.rotation.z=-(90-s.pitch)*Math.PI/180;

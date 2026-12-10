@@ -14,5 +14,5 @@ UPDATE.land=dt=>{let t='';
   m.vx+=th*Math.sin(a)*dt;m.vy+=(th*Math.cos(a)-1.62)*dt;m.x+=m.vx*dt;m.h+=m.vy*dt;m.fuel=Math.max(0,m.fuel-th*.3*dt);
   W.lander.position.set(m.x,Math.max(0,m.h),0);W.lander.rotation.z=-a;
   t=`Altitude ${m.h.toFixed(0)} m\nDown ${(-m.vy).toFixed(1)}  Side ${m.vx.toFixed(1)} m/s\nTo pad ${(-m.x).toFixed(0)} m\nTilt ${m.tilt.toFixed(0)}°  Thrust ${(m.thr*100).toFixed(0)}%\nFuel ${m.fuel.toFixed(0)}%\n${auto?'AUTOPILOT':'MANUAL'}`;
-  if(m.h<=0){if(m.vy>-3&&Math.abs(m.vx)<2&&Math.abs(m.tilt)<10){W.lander.position.set(0,0,0);W.lander.rotation.z=0;go('surface')}else{Radio.say(...TALK.abort);go('entry');m.rescue=true}}
+  if(m.h<=0){if(m.vy>-3&&Math.abs(m.vx)<2&&Math.abs(m.tilt)<10){W.lander.position.set(0,0,0);W.lander.rotation.z=0;go('surface')}else{Radio.say(...TALK.abort);rescued=1;go('dock')}}
  ;return t};

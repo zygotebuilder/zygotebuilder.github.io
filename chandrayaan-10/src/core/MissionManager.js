@@ -7,7 +7,7 @@ function update(dt){m.t+=dt;let t='';
  W.earth.visible=W.rocket.visible=['intro','pad','ascent','orbit','coast','entry','end'].includes(phase);
  W.site.visible=phase==='land'||phase==='surface';W.moon.visible=phase==='coast'||phase==='loi';W.ground.visible=W.earth.visible&&s.h<40000&&phase!=='coast';W.flame.visible=phase==='ascent'&&s.fuel>0&&s.thr>0;
  const out=UPDATE[phase]?.(dt)||'';if(phase!=='end')$('tm').textContent=out;
- camera()}
+ camera();VIEW[phase]?.();panel()}
 function camera(){const h=s.h/1000;
  W.earth.position.set(0,-6371-h,0);W.ground.position.y=-h-.02;W.stages.forEach((g,i)=>g.visible=i>=s.i);
  W.rocket.position.y=0;W.flame.position.y=[-.12,.36,.57][s.i];W.rocket.rotation.z=-(90-s.pitch)*Math.PI/180;
