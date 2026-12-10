@@ -1421,7 +1421,16 @@ el('boot-start').addEventListener('click', ()=>{
 setUIForState();
 animate();
 
+  window.CY={scene,camera,el,keys,flight,astronaut,rocket:rocketGroup,
+lander:landerGroup,surface:lunarSurfaceGroup,
+land:completeLanding,home:beginCoastBack,
+get state(){return state},
+set descent(f){updateLunarDescent=f},
+get eva(){return updateEVA},set eva(f){updateEVA=f}};
+  
+
 })();
 </script>
+  <script src="mission-plus.js"></script>
 </body>
 </html>
