@@ -1,5 +1,5 @@
 const TALK={
-pad:[['MCC','Chandrayaan Ten, you are go for launch.'],['A','Copy, go for launch. Crew, visors down.'],['B','Visor down. My stomach is not ready.'],['C','Your stomach never is.']],
+pad:[['MCC','Chandrayaan Ten, you are good to go for launch.'],['A','Copy, go for launch. Crew, visors down.'],['B','Visor down. My stomach is not ready.'],['C','Your stomach never is.']],
 lift:[['B','Liftoff! All nine engines look good.'],['C','We burn methane and liquid oxygen. Cleaner than kerosene.']],
 s1:[['A','Stage one separation.'],['B','Felt that kick. Stage two is burning.']],
 s2:[['C','Hydrogen upper stage now. Less thrust, much better efficiency.']],
