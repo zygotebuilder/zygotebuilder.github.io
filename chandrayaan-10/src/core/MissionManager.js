@@ -9,7 +9,7 @@ function update(dt){m.t+=dt;let t='';
  const out=UPDATE[phase]?.(dt)||'';if(phase!=='end')$('tm').textContent=out;
  camera();VIEW[phase]?.();panel()}
 function camera(){const h=s.h/1000;
- W.earth.position.set(0,-6371-h,0);W.ground.position.y=-h-.02;W.stages.forEach((g,i)=>g.visible=i>=s.i);
+ W.earth.position.set(0,-6371.06-h,0);W.ground.position.y=-h-.02;W.stages.forEach((g,i)=>g.visible=i>=s.i);
  W.rocket.position.y=0;W.flame.position.y=[-.12,.36,.57][s.i];W.rocket.rotation.z=-(90-s.pitch)*Math.PI/180;
  if(phase==='land'){C.position.set(m.x+8,Math.max(0,m.h)+8,22*view);C.lookAt(m.x,Math.max(0,m.h)+2,0)}
  else if(phase==='surface'){C.position.set(m.x-Math.sin(m.a)*9*view,4*view,m.z-Math.cos(m.a)*9*view);C.lookAt(m.x,1,m.z)}
