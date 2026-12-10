@@ -1,0 +1,1 @@
+ENTER.entry=()=>{[3,6.5,10].forEach(a=>btn('Enter at '+a+'°',()=>{if(a<5)end('Skipped off the atmosphere.');else if(a>8)end('Too steep: heat and g-load exceeded limits.');else{Radio.say(...TALK.home);end(m.rescue?'Rescue ending: the Moon was lost, but all three came home.':'Mission success: landed and splashed down safely.')}}))};
