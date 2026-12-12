@@ -162,7 +162,7 @@ function hall(sc,solids,F,L,x,z,dir,fn,pending){const w=16,d=14,h=7+L*1.1,g=new 
  if(pending){const sc2=new T.Group();for(let i=0;i<4;i++){sc2.add(B(.3,h+5,.3,0xe0b030,-w/2+i*w/3,(h+5)/2,d/2+1.2));}sc2.add(B(w,.3,.3,0xe0b030,0,h+4,d/2+1.2));sc2.position.set(x,0,z);sc.add(sc2)}
  IP.push({x:x+dir*(w/2+3.5),z,r:5.5,label:F.icon+" "+F.n,fn})}
 function person_(sc,col,q,s){const p=X.person(col,q,false,{lite:1});if(s)p.scale.setScalar(s);sc.add(p);return p}
-function openCampus(o){o=o||{};if(!o.re&&(campusOn||X.busy()))return;const pi=PI();if(!hab(pi))return D.toast("🎓 Terraform "+PL(pi).n+" first: its Gurukul rises once the world is habitable.");D.closeModal();G().visits=(G().visits||0)+(o.re?0:1);
+function openCampus(o){o=o||{};if(!o.re&&X.busy())return;if(!o.re)campusOn=null;const pi=PI();if(!hab(pi))return D.toast("🎓 Terraform "+PL(pi).n+" first: its Gurukul rises once the world is habitable.");D.closeModal();G().visits=(G().visits||0)+(o.re?0:1);
  const sav=o.sav||campusOn&&campusOn.sav||null,sc=new T.Scene(),solids=[];IP=[];DOORS=[];const skyc=new T.Color(PL(pi).sky[1]).lerp(new T.Color(0xffffff),.35);sc.background=skyc;sc.fog=new T.Fog(skyc,70,230);
  sc.add(new T.AmbientLight(0xffffff,.75));sc.add(new T.HemisphereLight(0xfff6e0,0x44683a,.55));const sun=new T.DirectionalLight(0xfff0d0,1.2);sun.position.set(60,90,40);sc.add(sun);
  sc.add(B(220,.4,190,new T.Color(PL(pi).col).lerp(new T.Color(0x4a9a52),.5).getHex(),0,-.25,-10));sc.add(B(74,.3,110,0xe3d6b6,0,.02,-10));sc.add(B(18,.32,110,0xc9b88e,0,.04,-10));
@@ -254,5 +254,5 @@ function sub(spec){const c=campusOn,sav=c&&c.sav,pi=c?c.pi:PI(),at=spec.back||(c
  campusOn={mode:"sub",pi,sav,st,minister:null};LEAVE=back;
  X.start(loopScene(sc,spec.bounds,ctx.solids,st,ctx.people,null,ctx.update),true);X.setMusic("court");ui.style.display="flex";bPl.style.display=ctx.places.length?"":"none";bAct.style.display="none"}
 window.DS_GK={T,B,C,SP,glow,mesh,M3,X,D,S,G,EI,FAC,GEO,PL,PI,lvG,geoF,A,queen,speak,news,sub,door,animDoors,person:person_,facultyPanel,geoPanel,library,ui,mkb,bar,cost,issue,
- getCampus:()=>campusOn,K:()=>({K,held}),takeTurn:()=>{const t=turn;turn=0;return t}};
+ getCampus:()=>campusOn,getIP:()=>IP,K:()=>({K,held}),takeTurn:()=>{const t=turn;turn=0;return t}};
 })();

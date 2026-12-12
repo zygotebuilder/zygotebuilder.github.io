@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07142f">
+<title>🧪 TESTER — Dreamscape: Panchabhūta — Zygote Builder</title>
+<link rel="stylesheet" href="style.css">
+<style id="ux">
+/* One tidy toolbar on every device: Menu + view icons + one shortcut. Everything else lives in the Command Center. */
+.viewtoggle{display:none!important}
+.hud .navbtns{flex-wrap:nowrap!important;overflow-x:auto;align-items:center;gap:6px;padding:6px 10px}
+.hud .resources{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hud .resources{align-items:flex-start}.hud .resources>*{height:auto!important;align-self:flex-start;padding-top:4px!important;padding-bottom:4px!important}.hud .resources::-webkit-scrollbar{display:none}
+.hud .topbar{gap:8px;flex-wrap:wrap}
+.views{display:flex;gap:2px;flex:none;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:2px}
+.views button{border:0!important;background:none!important;padding:7px 10px!important;border-radius:10px!important;font-size:12px;display:inline-block}
+.views button.active{background:rgba(255,153,51,.28)!important}
+.cinema .views,.visiting .views{display:none!important}
+@media(max-width:700px){
+ .views button,.qk{font-size:0!important;min-width:40px;text-align:center}
+ .views button::first-letter,.qk::first-letter{font-size:17px}
+ .brand small{display:none}.brand b{font-size:13px}
+}
+#goalHud{top:calc(var(--top,100px) + 8px)!important;left:50%!important;transform:translateX(-50%)!important;width:max-content;max-width:min(340px,calc(100vw - 20px))!important;z-index:40!important}
+.visiting #goalHud,.cinema #goalHud{display:none!important}
+.cmdcard section[data-sec="realm"] h3{color:#9be0b0}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}.cmdcard{padding:14px;max-height:92vh}.tiles .tile{padding:12px 10px;font-size:12.5px}}
+@media(max-height:480px){.cmdcard{max-height:96vh}}
+</style>
+<script>/* TESTER BUILD: every save key gets a TEST_ prefix, so your real game save is never touched */
+(function(){var P="TEST_",g=Storage.prototype.getItem,s=Storage.prototype.setItem,r=Storage.prototype.removeItem;
+Storage.prototype.getItem=function(k){return g.call(this,String(k).indexOf(P)===0?k:P+k)};
+Storage.prototype.setItem=function(k,v){return s.call(this,String(k).indexOf(P)===0?k:P+k,v)};
+Storage.prototype.removeItem=function(k){return r.call(this,String(k).indexOf(P)===0?k:P+k)}})();</script>
+</head>
+<body>
+<div id="fatal" style="display:none;position:fixed;z-index:9999;left:10px;right:10px;top:10px;padding:12px 14px;border-radius:12px;background:#4a0f18;color:#ffd9d9;font:13px/1.5 system-ui,sans-serif;border:1px solid #ff6b6b;cursor:pointer" title="Tap to dismiss"></div>
+<script>
+(function(){var f=document.getElementById('fatal'),seen={};function show(m){if(seen[m])return;seen[m]=1;f.style.display='block';f.innerHTML+='<div>⚠ '+m+'</div>'}window.__fatal=show;f.onclick=function(){f.style.display='none'};
+window.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'){var s=t.getAttribute('src')||'';if(s.indexOf('three')<0)show('A game file failed to load: <b>'+s+'</b>. Upload all game files together into the same folder.')}else show('Script error: '+(e.message||'unknown')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''))},true);
+window.addEventListener('load',function(){setTimeout(function(){if(!window.DS)show('The game engine did not start — check that game.js is uploaded.');else if(!window.THREE)show('The 3D engine (three.js) could not load, so 3D features are unavailable.')},1200)})})();
+</script>
+<div id="app">
+
+  <!-- 1 · Scene layers (2D star map, 3D worlds, vignette) -->
+  <canvas id="sky"></canvas>
+  <canvas id="c3d"></canvas>
+  <div class="vignette"></div>
+
+  <!-- 2 · Heads-up display: brand + resources, then command toolbar -->
+  <div class="hud">
+    <header class="topbar">
+      <div class="brand"><div class="logo"></div><div><b>Dreamscape: Panchabhūta</b><small id="rulerTag">Five worlds. One dharma.</small></div></div>
+      <div class="resources" id="resourceBar" aria-live="polite"></div>
+    </header>
+    <nav class="navbtns toolbar" aria-label="Royal commands">
+      <button id="menuBtn" class="primary">☰ Menu</button>
+      <button data-open="tech">🧠 Tech</button>
+      <button data-open="deeds">🏆 Deeds</button>
+      <button data-open="chronicle">📜 Chronicle</button>
+      <button data-open="data">⚙ Data</button>
+      <!-- Mahamatya, Dyson, Space Agency and 🔊 are added here by story.js / agency.js / extras.js -->
+    </nav>
+  </div>
+
+  <!-- 3 · View switch -->
+  <div class="viewtoggle">
+    <button id="vSystem" class="active">◐ Star Map</button>
+    <button id="vWorld">👑 Walk the World</button>
+    <button id="vTop" title="Top view (V)">⬒ Top View</button>
+    <button id="vOrbit">🌍 Orbit</button>
+  </div>
+
+  <!-- 4 · Side docks -->
+  <aside class="panel left-dock" id="leftDock"><div class="paneltitle"><span id="pTitle"></span><small id="pEpi"></small></div><div class="body" id="statsBody"></div></aside>
+  <aside class="panel right-dock" id="rightDock"><div class="paneltitle"><span>⚒ Build &amp; Govern</span></div><div class="body" id="buildBody"></div></aside>
+
+  <!-- 5 · Bottom actions -->
+  <footer class="bottombar">
+    <button id="claimBtn" style="display:none"></button>
+    <button class="primary" id="councilBtn">☸ Convene Council</button>
+  </footer>
+
+  <!-- 6 · Command Center: every command, grouped (buttons are filled in by ui.js) -->
+  <div class="cmd" id="cmd" aria-hidden="true"><div class="cmdcard">
+    <div class="modalhead"><div><h2>☰ Command Center</h2><p>Every royal command in one place</p></div><button class="close" id="cmdClose" aria-label="Close menu">×</button></div>
+    <section data-sec="empire"><h3>👑 Empire</h3><div class="tiles"></div></section>
+    <section data-sec="space"><h3>🛰 Space &amp; Tamasi</h3><div class="tiles"></div></section>
+    <section data-sec="war"><h3>⚔ War, Peace &amp; Dyson</h3><div class="tiles"></div></section>
+    <section data-sec="sys"><h3>⚙ System</h3><div class="tiles"></div></section>
+  </div></div>
+  <div id="visitBar"><span id="visitTxt"></span><button id="visitBack">🚀 Return to Earth</button></div>
+
+  <!-- 7 · Overlays -->
+  <div class="walkhint" id="walkHint">W/↑ walk · A/D turn · E talk · Space: ruler speaks · Esc: star map</div>
+  <section id="court" aria-live="polite"><div class="who" id="cWho"></div><p id="cTxt"></p><div id="cBtns"></div></section>
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal"><div class="modalcard">
+    <div class="modalhead"><div><h2 id="mTitle"></h2><p id="mSub"></p></div><button class="close" id="mClose" aria-label="Close">×</button></div>
+    <div id="mBody"></div>
+  </div></div>
+
+</div>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="game.js"></script>
+<script src="extras.js"></script>
+<script src="story.js"></script>
+<script src="agency.js"></script>
+<script src="tamasi.js"></script>
+<script src="city.js"></script>
+<script src="endgame.js"></script>
+<script src="diplomacy.js"></script>
+<script src="guide.js"></script>
+<script src="realm.js"></script>
+<script src="physics.js"></script>
+<script src="economy.js"></script>
+<script src="waterways.js"></script>
+<script src="orbit.js"></script>
+<script src="maps.js"></script>
+<script src="resist.js"></script>
+<script src="moons.js"></script>
+<script src="lore.js"></script>
+<script src="ui.js"></script>
+<script src="capital.js"></script>
+<script src="facilities.js"></script>
+<script src="voice.js"></script>
+<script src="vehicles.js"></script>
+<script src="governance.js"></script>
+<script src="interiors-moons-charter.js"></script>
+<script src="guidance-architect.js"></script>
+<script src="Gurukul.js"></script>
+<script src="gurukul-lectures.js"></script>
+<script src="gurukul-library.js"></script>
+<script id="uxjs">
+/* Responsive command layout: keeps the toolbar short and puts every command in the Command Center, on every device */
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ready(f){if(document.readyState==='complete')setTimeout(f,0);else addEventListener('load',function(){setTimeout(f,60)})}
+ready(function(){
+ var nav=document.querySelector('.navbtns'),cmd=$('cmd'),hud=document.querySelector('.hud');if(!nav||!cmd||!hud)return;
+ /* 1. view switch lives inside the toolbar, always reachable */
+ var views=document.createElement('div');views.className='views';
+ [['vSystem','Star Map'],['vWorld','Walk the World'],['vTop','Top View'],['vOrbit','Orbit']].forEach(function(p){var b=$(p[0]);if(b){b.title=p[1];b.setAttribute('aria-label',p[1]);views.appendChild(b)}});
+ var mb=$('menuBtn');nav.insertBefore(views,mb.nextSibling);
+ /* 2. every other command goes into the Command Center under a sensible heading */
+ if(!cmd.querySelector('[data-sec="realm"]')){var s=document.createElement('section');s.setAttribute('data-sec','realm');s.innerHTML='<h3>\ud83c\udfdb Realm &amp; Education</h3><div class="tiles"></div>';var first=cmd.querySelector('[data-sec="empire"]');first.parentNode.insertBefore(s,first.nextSibling)}
+ var close=function(){cmd.classList.remove('show');cmd.setAttribute('aria-hidden','true')};
+ var cat=function(t){if(/Garage|Governments|Charter|Gurukul|Voice|Architect/i.test(t))return'realm';if(/Moon|Landing|Orbit|Map|Agency|Tamasi|Observatory|Science/i.test(t))return'space';if(/Dyson|War|Resist/i.test(t))return'war';return'realm'};
+ function sweep(){
+  var tiles=function(){return cmd.querySelectorAll('.tile')};
+  [].slice.call(nav.children).forEach(function(b){
+   if(b===mb||b===views||b.tagName!=='BUTTON')return;
+   var t=b.textContent.trim();
+   var dup=[].some.call(tiles(),function(x){return x!==b&&x.textContent.trim()===t});
+   if(/Space Agency/.test(t)&&!dup){b.classList.add('qk');return}   /* the one shortcut that stays on the bar */
+   if(b.classList.contains('qk'))return;
+   if(dup){b.remove();return}
+   var sec=cmd.querySelector('[data-sec="'+cat(t)+'"] .tiles');if(!sec)return;
+   sec.appendChild(b);b.classList.add('tile');
+   if(!/Voice/.test(t))b.addEventListener('click',close);
+  });
+  /* the original Space Agency tile may be a duplicate of the shortcut: keep both, it is harmless */
+ }
+ sweep();new MutationObserver(sweep).observe(nav,{childList:true});
+ /* 3. layout height follows the real HUD height, so panels never sit under it */
+ function fit(){document.documentElement.style.setProperty('--top',hud.getBoundingClientRect().height+'px')}
+ fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});if(window.ResizeObserver)new ResizeObserver(fit).observe(hud);
+ /* 4. the "next step" box: centred under the bar, folded on small screens */
+ var tries=0,gh=setInterval(function(){var t=$('h13t');if(t){var box=t.parentNode;box.id='goalHud';clearInterval(gh);if(innerWidth<700&&!localStorage.getItem('ux_goal_folded')){localStorage.setItem('ux_goal_folded','1');t.click()}}if(++tries>40)clearInterval(gh)},500);
+});
+})();
+</script>
+<script src="tester-panel.js"></script>
+</body>
+</html>
