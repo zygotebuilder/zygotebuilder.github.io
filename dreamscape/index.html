@@ -6,6 +6,27 @@
 <meta name="theme-color" content="#07142f">
 <title>Dreamscape: Panchabhūta — Zygote Builder</title>
 <link rel="stylesheet" href="style.css">
+<style id="ux">
+/* One tidy toolbar on every device: Menu + view icons + one shortcut. Everything else lives in the Command Center. */
+.viewtoggle{display:none!important}
+.hud .navbtns{flex-wrap:nowrap!important;overflow-x:auto;align-items:center;gap:6px;padding:6px 10px}
+.hud .resources{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hud .resources{align-items:flex-start}.hud .resources>*{height:auto!important;align-self:flex-start;padding-top:4px!important;padding-bottom:4px!important}.hud .resources::-webkit-scrollbar{display:none}
+.hud .topbar{gap:8px;flex-wrap:wrap}
+.views{display:flex;gap:2px;flex:none;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:2px}
+.views button{border:0!important;background:none!important;padding:7px 10px!important;border-radius:10px!important;font-size:12px;display:inline-block}
+.views button.active{background:rgba(255,153,51,.28)!important}
+.cinema .views,.visiting .views{display:none!important}
+@media(max-width:700px){
+ .views button,.qk{font-size:0!important;min-width:40px;text-align:center}
+ .views button::first-letter,.qk::first-letter{font-size:17px}
+ .brand small{display:none}.brand b{font-size:13px}
+}
+#goalHud{top:calc(var(--top,100px) + 8px)!important;left:50%!important;transform:translateX(-50%)!important;width:max-content;max-width:min(340px,calc(100vw - 20px))!important;z-index:40!important}
+.visiting #goalHud,.cinema #goalHud{display:none!important}
+.cmdcard section[data-sec="realm"] h3{color:#9be0b0}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}.cmdcard{padding:14px;max-height:92vh}.tiles .tile{padding:12px 10px;font-size:12.5px}}
+@media(max-height:480px){.cmdcard{max-height:96vh}}
+</style>
 </head>
 <body>
 <div id="fatal" style="display:none;position:fixed;z-index:9999;left:10px;right:10px;top:10px;padding:12px 14px;border-radius:12px;background:#4a0f18;color:#ffd9d9;font:13px/1.5 system-ui,sans-serif;border:1px solid #ff6b6b;cursor:pointer" title="Tap to dismiss"></div>
@@ -106,5 +127,44 @@ window.addEventListener('load',function(){setTimeout(function(){if(!window.DS)sh
 <script src="Gurukul.js"></script>
 <script src="gurukul-lectures.js"></script>
 <script src="gurukul-library.js"></script>
+<script id="uxjs">
+/* Responsive command layout: keeps the toolbar short and puts every command in the Command Center, on every device */
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ready(f){if(document.readyState==='complete')setTimeout(f,0);else addEventListener('load',function(){setTimeout(f,60)})}
+ready(function(){
+ var nav=document.querySelector('.navbtns'),cmd=$('cmd'),hud=document.querySelector('.hud');if(!nav||!cmd||!hud)return;
+ /* 1. view switch lives inside the toolbar, always reachable */
+ var views=document.createElement('div');views.className='views';
+ [['vSystem','Star Map'],['vWorld','Walk the World'],['vTop','Top View'],['vOrbit','Orbit']].forEach(function(p){var b=$(p[0]);if(b){b.title=p[1];b.setAttribute('aria-label',p[1]);views.appendChild(b)}});
+ var mb=$('menuBtn');nav.insertBefore(views,mb.nextSibling);
+ /* 2. every other command goes into the Command Center under a sensible heading */
+ if(!cmd.querySelector('[data-sec="realm"]')){var s=document.createElement('section');s.setAttribute('data-sec','realm');s.innerHTML='<h3>\ud83c\udfdb Realm &amp; Education</h3><div class="tiles"></div>';var first=cmd.querySelector('[data-sec="empire"]');first.parentNode.insertBefore(s,first.nextSibling)}
+ var close=function(){cmd.classList.remove('show');cmd.setAttribute('aria-hidden','true')};
+ var cat=function(t){if(/Garage|Governments|Charter|Gurukul|Voice|Architect/i.test(t))return'realm';if(/Moon|Landing|Orbit|Map|Agency|Tamasi|Observatory|Science/i.test(t))return'space';if(/Dyson|War|Resist/i.test(t))return'war';return'realm'};
+ function sweep(){
+  var tiles=function(){return cmd.querySelectorAll('.tile')};
+  [].slice.call(nav.children).forEach(function(b){
+   if(b===mb||b===views||b.tagName!=='BUTTON')return;
+   var t=b.textContent.trim();
+   var dup=[].some.call(tiles(),function(x){return x!==b&&x.textContent.trim()===t});
+   if(/Space Agency/.test(t)&&!dup){b.classList.add('qk');return}   /* the one shortcut that stays on the bar */
+   if(b.classList.contains('qk'))return;
+   if(dup){b.remove();return}
+   var sec=cmd.querySelector('[data-sec="'+cat(t)+'"] .tiles');if(!sec)return;
+   sec.appendChild(b);b.classList.add('tile');
+   if(!/Voice/.test(t))b.addEventListener('click',close);
+  });
+  /* the original Space Agency tile may be a duplicate of the shortcut: keep both, it is harmless */
+ }
+ sweep();new MutationObserver(sweep).observe(nav,{childList:true});
+ /* 3. layout height follows the real HUD height, so panels never sit under it */
+ function fit(){document.documentElement.style.setProperty('--top',hud.getBoundingClientRect().height+'px')}
+ fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});if(window.ResizeObserver)new ResizeObserver(fit).observe(hud);
+ /* 4. the "next step" box: centred under the bar, folded on small screens */
+ var tries=0,gh=setInterval(function(){var t=$('h13t');if(t){var box=t.parentNode;box.id='goalHud';clearInterval(gh);if(innerWidth<700&&!localStorage.getItem('ux_goal_folded')){localStorage.setItem('ux_goal_folded','1');t.click()}}if(++tries>40)clearInterval(gh)},500);
+});
+})();
+</script>
 </body>
 </html>
