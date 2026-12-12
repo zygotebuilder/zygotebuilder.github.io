@@ -50,7 +50,7 @@ function interior(k,m,orig){
  sc.add(new T.AmbientLight(0xffe8c8,.75));sc.add(new T.HemisphereLight(0xfff4e0,0x332211,.5));[[0,5.2,-4],[-8,5.2,4],[8,5.2,4]].forEach(p=>{const l=new T.PointLight(0xffe2b0,1.1,30);l.position.set(...p);sc.add(l)});
  sc.add(B(W,.3,Dp,R[0],0,-.15,0,{roughness:.35}));sc.add(B(W,.3,Dp,0xd8cdb8,0,6.2,0));
  sc.add(B(W,6,.4,R[1],0,3,-Dp/2));sc.add(B(W,6,.4,R[1],0,3,Dp/2));sc.add(B(.4,6,Dp,R[1],-W/2,3,0));sc.add(B(.4,6,Dp,R[1],W/2,3,0));
- sc.add(B(3,4.2,.3,0x5a3a1a,0,2.1,Dp/2-.25));sc.add(mesh(new T.SphereGeometry(.18,10,8),M3(0x39ffa0,glow(0x39ffa0,1)),0,5,Dp/2-.4));
+ const dp=new T.Group();dp.position.set(-1.5,0,Dp/2-.25);dp.add(B(3,4.2,.3,0x5a3a1a,1.5,2.1,0));dp.add(mesh(new T.SphereGeometry(.12,8,6),M3(0xffd56b,{metalness:.8}),2.6,2.1,.22));sc.add(dp);let dO=1,age=0;sc.add(mesh(new T.SphereGeometry(.18,10,8),M3(0x39ffa0,glow(0x39ffa0,1)),0,5,Dp/2-.4));
  const g=new T.Group();sc.add(g);R[2](g,so);so.push([0,Dp/2-1,2]);
  const sav=Object.assign({},X.curSt()||{}),L=(LN[kk]||LN.base),npcs=[];
  L.forEach((l,i)=>{const q=person_(i,l[0]),n=L.length,x=n===1?0:(i-(n-1)/2)*5.2,z=-1.5-(i%2)*3;q.position.set(x,0,z);q.rotation.y=Math.PI*(i%2?.9:1.1);sc.add(q);npcs.push({q,n:l[0],f:l[1],x,z});so.push([x,z,.9])});
@@ -60,7 +60,7 @@ function interior(k,m,orig){
  IN.on=true;IN.out=()=>{hide();X.hideSay();const w=X.buildWalk(sav);w.walk=1;X.start(w,false);X.setMusic(null)};
  IN.biz=()=>{try{orig(m)}catch(e){D.toast("Nothing more to discuss here.")}};
  IN.talk=()=>{if(!near)return;const t=near.f();X.say(near.n,t);clearTimeout(tt);tt=setTimeout(X.hideSay,6500)};
- const sceneObj={scene:sc,cam,lock:1,walk:1,st:s0,update(t,dt){
+ const sceneObj={scene:sc,cam,lock:1,walk:1,st:s0,update(t,dt){age+=dt;const dn=Math.hypot(s0.x,s0.z-(Dp/2-1))<4.5;dO+=(((age<2.4||dn)?1:0)-dO)*Math.min(1,dt*3);dp.rotation.y=dO*1.7;
   const mv=(K.ArrowUp||K.w||held)?1:(K.ArrowDown||K.s)?-.6:0;s0.a+=((K.ArrowLeft||K.a?1:0)-(K.ArrowRight||K.d?1:0))*dt*2.2+turn;turn=0;
   const nx=s0.x+Math.sin(s0.a)*mv*dt*6,nz=s0.z+Math.cos(s0.a)*mv*dt*6;
   if(Math.abs(nx)<W/2-1&&Math.abs(nz)<Dp/2-1&&!so.some(o=>Math.hypot(nx-o[0],nz-o[1])<o[2]&&Math.hypot(nx-o[0],nz-o[1])<Math.hypot(s0.x-o[0],s0.z-o[1]))){s0.x=nx;s0.z=nz}
