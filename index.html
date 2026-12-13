@@ -273,7 +273,8 @@ const CN={sp:"COSMOS LAB",wd:"GAMES & SIMS",li:"LIFE & SOCIETY",mi:"MIND EXPERIM
  Project counts on the tabs update by themselves. To add a new section, add a line in CATS (and a name in CN) in the same way.
  To make a project a flagship, add it to FLAGSHIPS below (its link must match exactly). */
 const P=[
- ["./programs/infinite-scale","sp","orbit","#69f0ae","orbit","Every. Thing. Ever.","Infinite Scale","We are quite small... and big as well.","17"],
+["./programs/museum.html","wd","layers","#f5a742","nodes","Things that don't exist yet","Time Museum","Envisioning future's past... and vice versa ","18"],
+["./programs/infinite-scale","sp","orbit","#69f0ae","orbit","Every. Thing. Ever.","Infinite Scale","We are quite small... and big as well.","17"],
 ["./programs/truesolar","sp","orbit","#69f0ae","orbit","For science, for truth","The True Size of Solar System","Solar System models are kinda distorted. An attempt is made.","16"],
 ["./programs/zygote-dictionary","wd","book","#c792ea","words","Word, the Builder","Zygote Dictionary","Make your own dictionary, combine words!","15"],
 ["./futurecareers.html","li","rocket","#ff6f91","rise","Some out, while some in.","Future Careers","Whatever exists, you shall love it.","14"],
@@ -292,7 +293,7 @@ const P=[
 ["./programs/SuccessProbability.html","mi","bell","#69f0ae","bell","Flawed Model","Success Probability","Effort, luck, burnout, noise — simplified until the simplification itself becomes the lesson.","01"]];
 
 /* FLAGSHIPS shown at the top: [project link, special label above the card ("" = none)]. Link must match a project link above. */
-const FLAGSHIPS=[["./programs/dreamscape",""],["./healthbot/wellness.html","Exhibition Exhibit"]];
+const FLAGSHIPS=[["./dreamscape","Extra Terrestrial, Ancient Roots"],["./healthbot/wellness.html","Exhibition Exhibit"]];
 /* generative cover art: each motif conveys the project's soul (viewBox 320x180) */
 const ART={
 orbit:c=>`<circle cx="160" cy="90" r="20" fill="${c}"/>`+[0,1,2,3].map(i=>{const rx=44+i*28;return`<ellipse cx="160" cy="90" rx="${rx}" ry="${rx*.3}" fill="none" stroke="${c}" stroke-opacity=".4" transform="rotate(-14 160 90)"/><circle cx="${160+rx*Math.cos(i*1.9)}" cy="${90+rx*.3*Math.sin(i*1.9)}" r="${3+i*1.5}" fill="#fff"/>`}).join(''),
