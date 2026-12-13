@@ -38,7 +38,9 @@ const ENT={
 ENT.house=ENT.res;
 const btn=document.createElement("button");btn.className="go";Object.assign(btn.style,{position:"absolute",left:"50%",bottom:"176px",transform:"translateX(-50%)",width:"auto",padding:"10px 18px",zIndex:70,display:"none"});$("app").appendChild(btn);
 let cur=null;
-setInterval(()=>{const sc=X.curScene(),st=X.curSt(),s=S();cur=null;if(sc&&sc.userData.marks&&st&&s.view==="world"&&!X.busy()&&!s.visit){let bd=1e9;sc.userData.marks.forEach(m=>{if(m.k==="mahal")return;const d=Math.hypot(st.x-m.x,st.z-m.z);if(d<m.r+3&&d<bd){bd=d;cur=m}})}
+setInterval(()=>{const sc=X.curScene(),st=X.curSt(),s=S();cur=null;if(sc&&sc.userData.marks&&st&&s.view==="world"&&!X.busy()&&!s.visit){let bd=1e9;sc.userData.marks.forEach(m=>{if(m.k==="mahal"||m.k==="gate")return;const d=Math.hypot(st.x-m.x,st.z-m.z);if(d<m.r+3&&d<bd){bd=d;cur=m}})}
+ {const now=Date.now();if(cur&&st&&ENT[cur.k]){if(window.__dw&&Math.hypot(st.x-window.__dw.x,st.z-window.__dw.z)<.4)window.__dw.n+=.3;else window.__dw={x:st.x,z:st.z,n:0};
+  if(window.__dw.n>=.9&&now>(window.__cool||0)&&!X.busy()){window.__cool=now+18000;window.__dw.n=-9;const ti=S().ruler&&S().ruler.g==="queen"?"Maharani":"Maharaj";D.toast("🔓 Sensors recognise the "+ti+" — doors opening");ENT[cur.k](cur)}}else window.__dw=null}
  btn.style.display=cur?"block":"none";if(cur)btn.textContent=cur.k==="gate"?"☝ Royal fingerprint — open the Solar Field gate":cur.icon+" Enter "+cur.name},300);
 btn.onclick=()=>{if(cur&&!X.busy()&&ENT[cur.k]){ENT[cur.k](cur)}};
 ENT.agency=ENT.spaceport;window.DS_ENT=ENT;
