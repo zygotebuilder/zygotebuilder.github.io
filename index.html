@@ -10,8 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
 <style>
-/* ZYGOTE BUILDER v4.3 — ASTRONOMY x BIOLOGY. Single file. Numbering N.01+ is automatic, visit counter and newsletter preserved.
-Contents of this page shall not be reproduced by any means except the concerned third party apps or URLs. */
+/* ZYGOTE BUILDER v4.3 — ASTRONOMY x BIOLOGY.
+Visit counter and newsletter preserved.
+Contents of this page shall not be reproduced by any means except the concerned third party apps or URLs or given permissions by License of the Repository.*/
 :root{--bg:#03050b;--bg2:#080c15;--panel:rgba(12,19,33,.66);--text:#f1f5ff;--muted:#9ca8bd;--line:rgba(194,218,255,.14);--cyan:#73d8ff;--cyan2:#b9efff;--violet:#9f8cff;--mint:#84edc6;--pink:#ff88ae;--gold:#ffd27e;--g:#7CFFB2;--nl:#f28c28;--mono:"DM Mono",ui-monospace,monospace;--display:"Space Grotesk",system-ui,sans-serif;--shadow:rgba(0,0,0,.48)}
 body.light{--bg:#edf5fd;--bg2:#dbe8f7;--panel:rgba(255,255,255,.7);--text:#152033;--muted:#5e6d83;--line:rgba(40,65,100,.16);--cyan:#1182b8;--cyan2:#3ba9d5;--violet:#6754ca;--mint:#198d6c;--pink:#c94e77;--gold:#b57a00;--nl:#d9731a;--shadow:rgba(52,75,110,.2)}
 *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
@@ -262,16 +263,16 @@ const sg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){retu
 const IC={orbit:'<circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-20 12 12)"/>',book:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/>',rocket:'<path d="M14.5 4.5c2.2-2.2 4.7-2.5 5-2.5s.3 2.8-1.9 5.1c-1.1 1.2-2.5 2.1-4 2.6l-3.3 3.3-3.3-3.3 3.3-3.3c.5-1.5 1.4-2.9 2.6-4z"/><circle cx="16.5" cy="5.5" r="1"/><path d="M10.3 9.7L7 10l-.3 3.3M14.3 13.7L14 17l-3.3.3M10 14l-2 2M8 18l-2 2M6 16l-2 2M3 21c3-3 5-4 7-4"/>',heart:'<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/><path d="M12 7v8M9 10l3-3 3 3"/>',layers:'<path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>',chat:'<rect x="9.5" y="6.8" width="11" height="7.4" rx="2.6"/><path d="M13 14.2L11.3 17.6 15.4 14.2"/>',blocks:'<rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="8.5" y="4" width="7" height="7"/>',curve:'<path d="M3 20h18M3 20V4M4 18c4-2 8-2 10-8s5-6 7-4"/>',trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/>',grid:'<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',mirror:'<path d="M12 3l7 18H5zM12 21V3" stroke-dasharray="2 2"/>',bell:'<path d="M3 19h18M4 19c3-1 4-13 8-13s5 12 8 13"/>'};
 const CATS=[["all","All Experiments","Every experiment, one map."],["sp","Cosmos Lab","Scale, orbits and the Moon — look up."],["wd","Games & Sims","Build, stack, connect and rule."],["li","Life & Society","Health, cities and the futures we pick."],["mi","Mind Experiments","Models that bend how you see."]];
 const CN={sp:"COSMOS LAB",wd:"GAMES & SIMS",li:"LIFE & SOCIETY",mi:"MIND EXPERIMENTS"};
-/* ===== HOW TO ADD A PROJECT =====
+/* ===== HOW TO ADD A PROJECT - This is only for me (Pradhyumna) but it's okay if you're here for research purposes :) =====
  1) Copy ONE line below (starts with [ and ends with ],) and paste it at the TOP of the list, just under "const P=[".
- 2) Change the text inside the quotes. Newest project goes on top. The N.xx number is automatic: leave the last item as "".
+ 2) Change the text inside the quotes. Newest project goes on top. "".
  Order of the 9 items:  link, section, icon, color, cover-art, small tagline, title, description, number
    section : sp = Cosmos Lab | wd = Games & Sims | li = Life & Society | mi = Mind Experiments
    icon    : orbit book rocket heart layers chat blocks curve trash grid mirror bell
    cover-art: orbit galaxy moon blocks curve city heart rise nodes chat grid mirror news bell words world
    SAMPLE LINE:  ["./programs/my-new-game.html","wd","blocks","#6dd5fa","blocks","My tagline","My Game Title","One-line description.",""],
  Project counts on the tabs update by themselves. To add a new section, add a line in CATS (and a name in CN) in the same way.
- To make a project a flagship, add it to FLAGSHIPS below (its link must match exactly). */
+ To make a project a flagship, add it to FLAGSHIPS below.*/
 const P=[
 ["./programs/museum.html","li","layers","#06b6d4","nodes","Things that don't exist yet","Time Museum","Envisioning future's past...","18"],
 ["./programs/infinite-scale","sp","orbit","#69f0ae","orbit","Every. Thing. Ever.","Infinite Scale","We are quite small... and big as well.","17"],
