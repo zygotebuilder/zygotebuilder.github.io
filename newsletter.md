@@ -1,5 +1,14 @@
 **Newsletter** |
 
+December 13, 2026
+
+- Zybot is delayed. Perhaps, it had to be. Good things take time.
+- Chandrayaan 10 (thought game) has been improved, now with real physics and control system logic. Do check out!
+- Dreamscape Panchabhuta, may need a host of its own apart from website soon... Check out why :)
+Ambition is huge - It's love for the game.
+
+**-------------------------------------------------------------------**
+
 November 10, 2026
 
 - Zybot | *Coming Soon*
