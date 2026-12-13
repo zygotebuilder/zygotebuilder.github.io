@@ -33,7 +33,7 @@ function mkSeg(sc,wl,segs){return(x0,z0,x1,z1,w)=>{w=w||10;const key=[x0,z0,x1,z
  g.add(mesh(new T.BoxGeometry(L+.4,.35,w),RM));[-1,1].forEach(s=>g.add(mesh(new T.BoxGeometry(L+.4,.5,1.6),SM,0,.1,s*(w/2+.8))));
  for(let k=-Math.floor(L/10);k<=Math.floor(L/10);k++)g.add(mesh(new T.BoxGeometry(3,.05,.25),PM,k*5,.2,0));
  [-1,1].forEach(s=>{const lp=new T.Group();lp.add(mesh(new T.CylinderGeometry(.1,.12,5,6),M3(0x555555),0,2.5,0));lp.add(spr(0,5.2,0,3));lp.position.set(s*(L/2-1),0,s*(w/2+.9));g.add(lp)});
- g.position.set(mx,(y0+y1)/2+.05,mz);g.rotation.y=-hd;g.rotation.z=ang;
+ g.position.set(mx,(y0+y1)/2-.145,mz);g.rotation.y=-hd;g.rotation.z=ang;
  if(X.Hh(mx,mz)<wl+.5)[-1,1].forEach(s=>sc.add(mesh(new T.CylinderGeometry(.5,.6,Math.max(1,(y0+y1)/2-(wl-3)),8),M3(0xcfc6b4),mx+Math.cos(hd)*s*L/4,(wl-3+(y0+y1)/2)/2,mz+Math.sin(hd)*s*L/4)));
  sc.add(g)}}
 function fleet(sc,sg,cnt,rnd,upd,wl){if(!sg.length)return;const cg=new T.BoxGeometry(2.3,.75,1.1),cb=new T.BoxGeometry(1.2,.55,1),bg=new T.BoxGeometry(5,1.4,1.5),cars=[];
@@ -49,7 +49,7 @@ function layout(sc,pal,n,seed0,wl,opt){opt=opt||{};const cx=opt.cx||0,cz=opt.cz|
  else if(opt.core==="small"){[[-40,-20],[-20,-10],[10,20],[20,40]].forEach(a=>{seg(cx,cz+a[0],cx,cz+a[1],8);seg(cx+a[0],cz,cx+a[1],cz,8)});ring(cx,cz,9);const hall=dome(pal);hall.scale.setScalar(.4);hall.position.set(cx,X.Hh(cx,cz),cz);sc.add(hall);sol.push({x:cx,z:cz,r:5});if(opt.name){const lb=label(opt.name);lb.position.set(cx,X.Hh(cx,cz)+34,cz);sc.add(lb)}}
  use.forEach(c=>[[c.x-13,c.z-13,c.x+13,c.z-13],[c.x-13,c.z+13,c.x+13,c.z+13],[c.x-13,c.z-13,c.x-13,c.z+13],[c.x+13,c.z-13,c.x+13,c.z+13]].forEach(a=>seg(...a,10)));
  use.forEach((c,k)=>{const u=rnd(),d=c.d;let g;
-  if(k===0&&opt.core==="capital"){g=dome(pal);g.scale.setScalar(.62)}else if(k===1&&opt.core==="capital"){g=lotus(pal);g.scale.setScalar(.6)}else if(k%4===3)g=park(pal);
+  if(k===0&&opt.core==="capital"){g=dome(pal);g.scale.setScalar(.62)}else if(k===1&&opt.core==="capital"){g=lotus(pal);g.scale.setScalar(.6)}else if(k%(window.DS_cityPk?DS_cityPk():4)===3)g=park(pal);
   else if(d<(opt.core==="small"?32:68))g=u<.45?haveli(pal):u<.75?gopuram(pal):chhatri(pal,2);else if(d<(opt.core==="small"?44:92))g=u<.6?tower(pal,18+rnd()*22,7+rnd()*2,win,u>.4):u<.8?gopuram(pal):haveli(pal);else g=u<.4?haveli(pal):u<.65?tower(pal,12+rnd()*12,7,win,false):chhatri(pal,2);
   const y=X.Hh(c.x,c.z);g.position.set(c.x,y,c.z);g.rotation.y=Math.floor(rnd()*4)*1.5708;sc.add(g);sc.add(mesh(new T.BoxGeometry(12,5,12),M3(0xcfc6b4,{roughness:.9}),c.x,y-2.3,c.z));sol.push({x:c.x,z:c.z,r:7.5})});
  fleet(sc,[...segs.values()],Math.min(14,segs.size),rnd,upd,wl);

@@ -7,6 +7,7 @@ const D=DS,X=DS3,T=X.T,S=()=>D.S,$=id=>document.getElementById(id),mesh=X.mesh,M
 const queen=()=>!!(S()&&S().ruler&&S().ruler.g==="queen"),A=()=>queen()?"Maharani":"Maharaj",RC=()=>queen()?0xd63a6b:0xff9933;
 const speak=(w,t)=>window.DS_speak&&DS_speak(w,t),news=t=>{D.chron(t);window.DS_news&&DS_news(t)};
 const B=(w,h,d,c,x,y,z,o)=>mesh(new T.BoxGeometry(w,h,d),M3(c,o),x,y,z),C=(r,h,c,x,y,z,o,n)=>mesh(new T.CylinderGeometry(r,r,h,n||16),M3(c,o),x,y,z),SP=(r,c,x,y,z,o)=>mesh(new T.SphereGeometry(r,16,12),M3(c,o),x,y,z),glow=(c,e)=>({emissive:c,emissiveIntensity:e||.8});
+const LBL=t=>{const l=window.DS_H.label(t);if(l&&l.scale)l.scale.multiplyScalar(.42);return l};
 const MIN_NAME="Acharya Bhaskar",KUL_NAME="Kulapati Aryamani",CUR_NAME="Curator Vasundhara";
 
 /* ---------- the eight Peeths ---------- */
@@ -130,7 +131,7 @@ setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userD
  if(p&&!hasRoom({userData:{solid:[]}},p.x,p.z,wl,14,30))p=null; /* an older saved spot that is wet or on a shore is re-chosen */
  if(!p){for(const[ring,rs]of[[36,60],[28,50],[20,40]]){for(let r=70;r<=300&&!p;r+=10)for(let k=0;k<24&&!p;k++){const a=k*.2618+r*.013,x=Math.cos(a)*r,z=Math.sin(a)*r;if(hasRoom(sc,x,z,wl,ring,rs))p={x,z}}if(p)break}
   if(p){g.pos[pi]=p;D.save()}else{D.toast("🎓 No safe dry land for the Gurukul has been found on this world yet.");return}}
- const gr=ext(sc,p.x,p.z),gy=gr.position.y;const lb=window.DS_H&&DS_H.label&&DS_H.label("🎓 Gurukul — Vidya Mahavihara · "+PL(pi).n);if(lb){lb.position.set(p.x,gy+34,p.z);sc.add(lb)}
+ const gr=ext(sc,p.x,p.z),gy=gr.position.y;const lb=window.DS_H&&DS_H.label&&LBL("🎓 Gurukul — Vidya Mahavihara · "+PL(pi).n);if(lb){lb.position.set(p.x,gy+34,p.z);sc.add(lb)}
  sc.userData.solid.push({x:p.x,z:p.z,r:24});sc.userData.marks.push({k:"gurukul",name:"Gurukul — Vidya Mahavihara",x:p.x,z:p.z,icon:"🎓",r:32})},700);
 (function gateLoop(){requestAnimationFrame(gateLoop);const sc=X.curScene(),st=X.curSt();if(!sc||!st||!sc.userData.guruGate)return;const q=sc.userData.guruGate,near=Math.hypot(st.x-q.x,st.z-q.z)<34;q.arr.forEach(d=>d.target=near?1:0);animDoors(q.arr,.016)})();
 if(window.DS_ENT)DS_ENT.gurukul=m=>openCampus({sav:Object.assign({},X.curSt()||{})});
@@ -158,7 +159,7 @@ function hall(sc,solids,F,L,x,z,dir,fn,pending){const w=16,d=14,h=7+L*1.1,g=new 
  a(B(.2,4.2,3.4,0x2a1a10,dir*(w/2+.05),2.1,0));a(B(1.4,.5,5,F.col,dir*(w/2+.4),4.6,0,glow(F.col,.5)));
  a(mesh(new T.SphereGeometry(3.4,18,10,0,6.283,0,1.57),M3(F.col,{metalness:.5,roughness:.4}),0,h+1,0));
  for(let i=0;i<L;i++)a(SP(.32,0xffe9a8,-5.5+i*2,h+.3,d/2+.4,glow(0xffd070,1)));
- sc.add(g);solids.push({x,z,r:9});const lb=window.DS_H&&DS_H.label&&DS_H.label(F.icon+" "+F.n);if(lb){lb.position.set(x,h+8,z);sc.add(lb)}
+ sc.add(g);solids.push({x,z,r:9});const lb=window.DS_H&&DS_H.label&&LBL(F.icon+" "+F.n);if(lb){lb.position.set(x,h+8,z);sc.add(lb)}
  if(pending){const sc2=new T.Group();for(let i=0;i<4;i++){sc2.add(B(.3,h+5,.3,0xe0b030,-w/2+i*w/3,(h+5)/2,d/2+1.2));}sc2.add(B(w,.3,.3,0xe0b030,0,h+4,d/2+1.2));sc2.position.set(x,0,z);sc.add(sc2)}
  IP.push({x:x+dir*(w/2+3.5),z,r:5.5,label:F.icon+" "+F.n,fn})}
 function person_(sc,col,q,s){const p=X.person(col,q,false,{lite:1});if(s)p.scale.setScalar(s);sc.add(p);return p}
@@ -174,14 +175,14 @@ function openCampus(o){o=o||{};if(!o.re&&X.busy())return;if(!o.re)campusOn=null;
  /* eight Peeths (west: 0-3, east: 4-7), library, museum, observatory */
  const hf=(f,x,z,d)=>hall(sc,solids,FAC[f],G().lv[f],x,z,d,()=>enterHall(f),G().proj.some(p=>p.k==="fac"&&p.f===f));[0,1,2,3].forEach((f,i)=>hf(f,-52,-30+i*20,1));[4,5,6,7].forEach((f,i)=>hf(f,52,-30+i*20,-1));hall(sc,solids,geoF(pi),lvG(pi),52,50,-1,()=>enterHall(8),G().proj.some(p=>p.k==="geo"&&p.f===pi));
  const le=G().endow,lib=new T.Group();lib.position.set(0,0,-56);for(let i=0;i<5+Math.min(le,2);i++)lib.add(B(30-i*3.4,3.2,16-i*2.2,i%2?0xb5533a:0xa04a30,0,1.6+i*3.2,0));lib.add(B(32,1,18,0xcfc3a6,0,.5,0));lib.add(mesh(new T.ConeGeometry(2.4,4,8),M3(0xffd56b,{metalness:.7}),0,8+(5+Math.min(le,2))*3.2-3,0));sc.add(lib);solids.push({x:0,z:-56,r:16});
- const ll=window.DS_H&&DS_H.label&&DS_H.label("📚 Mahagranthalaya (Dharmaganja)");if(ll){ll.position.set(0,30,-56);sc.add(ll)}
+ const ll=window.DS_H&&DS_H.label&&LBL("📚 Mahagranthalaya (Dharmaganja)");if(ll){ll.position.set(0,30,-56);sc.add(ll)}
  const mus=new T.Group();mus.position.set(-50,0,-58);mus.add(B(26,9,16,0xe8dcc0,0,4.5,0));mus.add(B(28,1,18,0x8a6a40,0,9.5,0));mus.add(B(5,6,.4,0x2a1a10,0,3,8.1));mus.add(mesh(new T.SphereGeometry(6,20,10,0,6.283,0,1.57),M3(0x6ab4ff,{transparent:true,opacity:.55,metalness:.4}),0,10,0));sc.add(mus);solids.push({x:-50,z:-58,r:14});
- const ml=window.DS_H&&DS_H.label&&DS_H.label("🏺 Sangrahalaya — Museum");if(ml){ml.position.set(-50,22,-58);sc.add(ml)}
+ const ml=window.DS_H&&DS_H.label&&LBL("🏺 Sangrahalaya — Museum");if(ml){ml.position.set(-50,22,-58);sc.add(ml)}
  const ob=new T.Group();ob.position.set(50,0,-58);ob.add(C(7,9,0xe8dcc0,0,4.5,0,{},24));ob.add(mesh(new T.SphereGeometry(7.2,24,12,0,6.283,0,1.57),M3(0xf2f0e6,{metalness:.5}),0,9,0));const tel=C(.8,9,0x333b4a,0,13,0);tel.rotation.z=.7;ob.add(tel);sc.add(ob);solids.push({x:50,z:-58,r:8});
- const ol=window.DS_H&&DS_H.label&&DS_H.label("🔭 Yantra Mandir (Observatory)");if(ol){ol.position.set(50,22,-58);sc.add(ol)}
+ const ol=window.DS_H&&DS_H.label&&LBL("🔭 Yantra Mandir (Observatory)");if(ol){ol.position.set(50,22,-58);sc.add(ol)}
  if(G().proj.some(p=>p.k==="mw")){const sg=new T.Group();for(let i=0;i<3;i++)sg.add(B(.3,12,.3,0xe0b030,-9+i*9,6,9));sg.position.set(-50,0,-58);sc.add(sg)}
  /* people */
- const people=[],mkp=(name,col,q,x,z,ry,sc2)=>{const p=person_(sc,col,q,sc2);p.position.set(x,0,z);p.rotation.y=ry||0;const o={q:p,home:{x,z}};people.push(o);if(name){const lb=window.DS_H&&DS_H.label&&DS_H.label(name);if(lb){lb.position.set(x,5.2,z);sc.add(lb)}}return o};
+ const people=[],mkp=(name,col,q,x,z,ry,sc2)=>{const p=person_(sc,col,q,sc2);p.position.set(x,0,z);p.rotation.y=ry||0;const o={q:p,home:{x,z}};people.push(o);if(name){const lb=window.DS_H&&DS_H.label&&LBL(name);if(lb){lb.position.set(x,5.2,z);sc.add(lb)}}return o};
  const minister=mkp("🎓 "+MIN_NAME+" (Education Minister)",0x2b4c8a,false,8,18,3.6),kul=mkp("📜 "+KUL_NAME,0x8a3a8a,false,-6,40,0);
  [[-16,-18],[16,-18],[-16,10],[16,10]].forEach((p,i)=>{mkp(null,0xf0f0e0,i%2===1,p[0],p[1],i,1);for(let k=0;k<4;k++){const a=k*1.57+.4;const st=mkp(null,[0xd23a3a,0x3a7ad2,0xf2b134,0x4aa84a][k],k%2===0,p[0]+Math.cos(a)*3.2,p[1]+Math.sin(a)*3.2,a+3.1,.72)}});
  const curs={sit:1};
@@ -253,6 +254,6 @@ function sub(spec){const c=campusOn,sav=c&&c.sav,pi=c?c.pi:PI(),at=spec.back||(c
  const back=()=>{if(spec.onLeave)spec.onLeave();seqTok++;X.hideSay();ui.style.display="none";campusOn=null;openCampus({sav,at,re:true})};
  campusOn={mode:"sub",pi,sav,st,minister:null};LEAVE=back;
  X.start(loopScene(sc,spec.bounds,ctx.solids,st,ctx.people,null,ctx.update),true);X.setMusic("court");ui.style.display="flex";bPl.style.display=ctx.places.length?"":"none";bAct.style.display="none"}
-window.DS_GK={T,B,C,SP,glow,mesh,M3,X,D,S,G,EI,FAC,GEO,PL,PI,lvG,geoF,A,queen,speak,news,sub,door,animDoors,person:person_,facultyPanel,geoPanel,library,ui,mkb,bar,cost,issue,
+window.DS_GK={LBL,T,B,C,SP,glow,mesh,M3,X,D,S,G,EI,FAC,GEO,PL,PI,lvG,geoF,A,queen,speak,news,sub,door,animDoors,person:person_,facultyPanel,geoPanel,library,ui,mkb,bar,cost,issue,
  getCampus:()=>campusOn,getIP:()=>IP,K:()=>({K,held}),takeTurn:()=>{const t=turn;turn=0;return t}};
 })();

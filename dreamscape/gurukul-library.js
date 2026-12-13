@@ -70,7 +70,7 @@ window.DS_libraryScene=function(){let held=null,flip=0;const btns=[];
    const rows=5,bk=new T.InstancedMesh(new T.BoxGeometry(.5,1.4,.9),new T.MeshStandardMaterial({roughness:.7}),1000),du=new T.Object3D(),cc=new T.Color();let n=0;const pal=[0x8a2a2a,0x2a4a8a,0x2a6a3a,0x8a6a2a,0x5a2a6a,0x3a3a3a,0xa0502a,0x2a7a7a];
    const wall=(len,fix,ry,get)=>{sc.add(B(ry?1.2:len,10.4,ry?len:1.2,0x4a2e16,...get(0,5.2,0)));for(let r=0;r<rows;r++){const y=1.4+r*2;sc.add(B(ry?1.3:len,.2,ry?len:1.3,0x5a3a1a,...get(0,y,0)));const cnt=Math.floor(len/.62);for(let i=0;i<cnt&&n<1000;i++){const o=-len/2+.4+i*.62+(Math.random()-.5)*.08,p=get(o,y+.8,0);du.position.set(p[0],p[1],p[2]);du.rotation.set(0,ry,0);du.scale.set(.8+Math.random()*.5,.85+Math.random()*.25,1);du.updateMatrix();bk.setMatrixAt(n,du.matrix);cc.setHex(pal[Math.floor(Math.random()*pal.length)]);bk.setColorAt(n,cc);n++}}};
    wall(W-2,0,0,(o,y)=>[o,y,-Dp/2+.8]);wall(Dp-2,0,Math.PI/2,(o,y)=>[-W/2+.8,y,o]);wall(Dp-2,0,-Math.PI/2,(o,y)=>[W/2-.8,y,o]);bk.count=n;bk.instanceColor.needsUpdate=true;sc.add(bk);
-   const lab=window.DS_H&&DS_H.label;
+   const lab=window.DS_H&&DS_H.label&&GK.LBL;
    /* reading tables */
    [-15,-5,5,15].forEach(x=>{sc.add(B(5,.9,2,0x6a4a2a,x,.45,9));sc.add(B(1.3,.08,.9,0xf4efe0,x-1,.95,9));sc.add(B(1.3,.08,.9,0xf4efe0,x+1,.95,9.1));ctx.solids.push({x,z:9,r:3})});
    /* eight lecterns with real books */

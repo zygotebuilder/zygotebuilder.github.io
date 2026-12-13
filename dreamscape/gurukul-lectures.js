@@ -135,7 +135,7 @@ window.DS_lecture=function(f,back){const pi=GK.PI(),sc0=f===8?geoScript(pi):L[f]
    if(f===4){[[-6,-8],[6,-8]].forEach((p,i)=>{const o=GK.person(sc,i?0x2a5a8a:0xa0502a,i===1,.95);o.position.set(p[0]+(i?-3:3),0,p[1]+2);o.rotation.y=i?-1.1:1.1;ctx.deb=(ctx.deb||[]).concat(o)})}
    if(f===5){for(let i=0;i<6;i++){const a=i*1.047,o=GK.person(sc,[0xd23a3a,0x3a7ad2,0xf2b134,0x4aa84a][i%4],i%2===0,.72);o.position.set(13+Math.cos(a)*2.2,0,-6+Math.sin(a)*2.2);o.rotation.y=a+3.14;ctx.circ=(ctx.circ||[]).concat(o)}}
    if(f===6){const d2=GK.person(sc,0xc2457a,true,.95);d2.position.set(13,0,-6);ctx.dancer=d2}
-   const lab=window.DS_H&&DS_H.label;if(lab){hand=lab("✋");hand.visible=false;sc.add(hand);const tl=lab("🎓 "+sc0.teacher);tl.position.set(0,5.2,-9);sc.add(tl)}
+   const lab=window.DS_H&&DS_H.label&&GK.LBL;if(lab){hand=lab("✋");hand.visible=false;sc.add(hand);const tl=lab("🎓 "+sc0.teacher);tl.position.set(0,5.2,-9);sc.add(tl)}
    /* lesson state */
    const lesson={i:-1,speaker:null,t0:0,paused:false};let pending=null;
    const show=(i)=>{const s=sc0.steps[i];if(s[2])lesson.lines=s[2];bd.draw(f,sc0.title,lesson.lines||[],i);lesson.speaker=s[0];const who=s[0]==="T"?sc0.teacher:"Student",tx=s[1];X.say(who,tx);speak(who,tx);if(hand){if(s[0]!=="T"){const p=stu[s[0]*3%12];hand.visible=true;hand.position.set(p.position.x,3.6,p.position.z)}else hand.visible=false}};
