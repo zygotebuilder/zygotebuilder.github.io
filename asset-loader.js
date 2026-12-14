@@ -1,0 +1,32 @@
+/* asset-loader.js — the bridge for real 3D assets. Put .glb files in /assets, list them in assets/manifest.json, and they replace the
+   built-in placeholder shapes automatically. Anything not listed keeps its placeholder, so you can add assets one at a time.
+   Characters may carry animations named like Idle / Walk / Talk (any case, any prefix). */
+(()=>{"use strict";
+if(!window.THREE||!window.DS3)return;
+const T=THREE,X=DS3;
+const A=window.DS_assets={manifest:{models:{}},cache:{},ready:false,
+ has(id){return !!A.cache[id]},
+ /* returns a fresh clone of the model, sized and centred as the manifest says, or null when the model is not available */
+ make(id){const c=A.cache[id];if(!c)return null;const root=(T.SkeletonUtils&&T.SkeletonUtils.clone)?T.SkeletonUtils.clone(c.scene):c.scene.clone(true),g=new T.Group();g.add(root);
+  const m=c.m,b=new T.Box3().setFromObject(root),sz=new T.Vector3();b.getSize(sz);let k=m.scale||1;if(m.fit){const f=m.fit;k=f.h?f.h/(sz.y||1):f.w?f.w/(sz.x||1):f.d?f.d/(sz.z||1):1}
+  root.scale.multiplyScalar(k);const b2=new T.Box3().setFromObject(root),cen=new T.Vector3();b2.getCenter(cen);root.position.x-=cen.x;root.position.z-=cen.z;root.position.y-=b2.min.y;if(m.y)root.position.y+=m.y;root.rotation.y=(m.yaw||0)*Math.PI/180;
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.asset=id;
+  if(c.anims&&c.anims.length){const mixer=new T.AnimationMixer(root),acts={};c.anims.forEach(cl=>{const n=cl.name.toLowerCase();const role=/idle|stand|breath/.test(n)?"idle":/walk|run|stride/.test(n)?"walk":/talk|speak|gest/.test(n)?"talk":null;if(role&&!acts[role])acts[role]=mixer.clipAction(cl)});
+   if(!acts.idle)acts.idle=mixer.clipAction(c.anims[0]);g.userData.mix={mixer,acts,cur:null,t:null};acts.idle.play();g.userData.mix.cur="idle"}
+  return g}};
+/* characters: a rig that has a glb replaces the placeholder person, and X.anim drives its animation clips */
+const op=X.person,oa=X.anim;let nm=0,nf=0;
+const count=p=>{let n=0;while(A.cache[p+(n+1)])n++;return n};
+X.person=function(col,q,crown,opts){let id=null;if(crown&&!q&&A.has("ruler_king"))id="ruler_king";else if(crown&&q&&A.has("ruler_queen"))id="ruler_queen";else if(opts&&opts.suit&&A.has("astronaut"))id="astronaut";
+ else{const p=q?"citizen_female_":"citizen_male_",n=count(p);if(n)id=p+(1+((q?nf++:nm++)%n))}
+ if(id){const g=A.make(id);if(g)return g}return op.apply(X,arguments)};
+X.anim=function(g,t,m,talk){const mx=g&&g.userData&&g.userData.mix;if(!mx)return oa.apply(X,arguments);const dt=mx.t==null?0:Math.max(0,Math.min(.1,t-mx.t));mx.t=t;const want=talk&&mx.acts.talk?"talk":(m>.2&&mx.acts.walk)?"walk":"idle";
+ if(want!==mx.cur){const a=mx.acts[want],b=mx.acts[mx.cur];a.reset().play();if(b)b.crossFadeTo(a,.25,false);mx.cur=want}mx.mixer.update(dt)};
+function script(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+(async()=>{if(location.protocol!=="file:")try{const r=await fetch("assets/manifest.json");if(r.ok)A.manifest=await r.json()}catch(e){}
+ const ids=Object.keys(A.manifest.models||{}).filter(k=>A.manifest.models[k].file);if(!ids.length){A.ready=true;return}
+ try{await script("libs/GLTFLoader.js");await script("libs/SkeletonUtils.js");try{await script("libs/DRACOLoader.js")}catch(e){}}catch(e){console.warn("loaders missing");A.ready=true;return}
+ const L=new T.GLTFLoader();if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath("libs/draco/");L.setDRACOLoader(d)}
+ await Promise.all(ids.map(id=>new Promise(res=>{const m=A.manifest.models[id];L.load("assets/"+m.file,g=>{A.cache[id]={scene:g.scene,anims:g.animations,m};res()},undefined,()=>{console.warn("[assets] could not load",id,m.file);res()})})));
+ A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none")})();
+})();
