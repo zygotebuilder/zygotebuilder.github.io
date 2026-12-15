@@ -71,7 +71,7 @@
    "yaw": 0
   },
   "astronaut": {
-   "file": "models/characters/astronaut.glb",
+   "file": "models/characters/astronanut/astronaut.glb",
    "fit": {
     "h": 1.8
    },
