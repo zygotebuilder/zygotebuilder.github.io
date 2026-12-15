@@ -134,6 +134,14 @@
       },
       "yaw": 0,
       "kind": "character"
+    },
+    "mahal": {
+      "file": "models/structures/mahal/mahal.glb",
+      "fit": {
+        "w": 38
+      },
+      "yaw": 0,
+      "kind": "structure"
     }
   },
   "textures": {},
