@@ -4,7 +4,7 @@
 (()=>{"use strict";
 if(!window.THREE||!window.DS3)return;
 const T=THREE,X=DS3;
-const A=window.DS_assets={manifest:{models:{}},cache:{},ready:false,
+const A=window.DS_assets={manifest:{models:{}},cache:{},errors:{},ready:false,
  has(id){return !!A.cache[id]},
  /* returns a fresh clone of the model, sized and centred as the manifest says, or null when the model is not available */
  make(id){const c=A.cache[id];if(!c)return null;const root=(T.SkeletonUtils&&T.SkeletonUtils.clone)?T.SkeletonUtils.clone(c.scene):c.scene.clone(true),g=new T.Group();g.add(root);
@@ -26,9 +26,25 @@ function script(src){return new Promise((res,rej)=>{const s=document.createEleme
 (async()=>{if(location.protocol!=="file:")try{const r=await fetch("assets/manifest.json");if(r.ok)A.manifest=await r.json()}catch(e){}
  const ids=Object.keys(A.manifest.models||{}).filter(k=>A.manifest.models[k].file);if(!ids.length){A.ready=true;return}
  try{await script("libs/GLTFLoader.js");await script("libs/SkeletonUtils.js");try{await script("libs/DRACOLoader.js")}catch(e){}}catch(e){console.warn("loaders missing");A.ready=true;return}
- const L=new T.GLTFLoader();if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath("libs/draco/");L.setDRACOLoader(d)}
- await Promise.all(ids.map(id=>new Promise(res=>{const m=A.manifest.models[id];L.load("assets/"+m.file,g=>{A.cache[id]={scene:g.scene,anims:g.animations,m};res()},undefined,()=>{console.warn("[assets] could not load",id,m.file);res()})})));
- A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");
+ let meshopt=null;
+ /* This astronaut GLB requires EXT_meshopt_compression. GLTFLoader supports the
+    extension, but it cannot decode it until MeshoptDecoder is explicitly attached. */
+ if(ids.includes("astronaut")){
+  try{
+   const mod=await import("https://cdn.jsdelivr.net/npm/meshoptimizer@0.20.0/meshopt_decoder.module.js");
+   meshopt=mod.MeshoptDecoder;
+   await meshopt.ready;
+  }catch(e){console.error("[assets] Meshopt decoder unavailable; compressed astronaut GLB cannot load",e)}
+ }
+ const L=new T.GLTFLoader();
+ if(meshopt)L.setMeshoptDecoder(meshopt);
+ if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath("libs/draco/");L.setDRACOLoader(d)}
+ await Promise.all(ids.map(id=>new Promise(res=>{const m=A.manifest.models[id];
+  if(id==="astronaut"&&!meshopt){A.errors[id]=new Error("Missing MeshoptDecoder for EXT_meshopt_compression");res();return}
+  console.info("[assets] loading",id,"assets/"+m.file);
+  L.load("assets/"+m.file,g=>{A.cache[id]={scene:g.scene,anims:g.animations,m};console.info("[assets] loaded model",id,"animations:",g.animations.map(a=>a.name));res()},undefined,e=>{A.errors[id]=e;console.error("[assets] could not load",id,m.file,e);res()})
+ })));
+ A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");if(Object.keys(A.errors).length)console.error("[assets] failures:",A.errors);
  /* A world may have been built while GLBs were still loading. Rebuild it once the astronaut is ready,
     otherwise its characters would remain the procedural placeholders for that entire visit. */
  if(A.cache.astronaut&&window.DS&&window.DS.S&&window.DS.S.view==="world"&&window.DS_view)window.DS_view("world")})();

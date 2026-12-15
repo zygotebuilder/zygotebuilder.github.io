@@ -28,7 +28,7 @@ Characters may carry animation clips named like **Idle**, **Walk**, **Talk** (an
 **Textures (PBR, 1K–2K):** asphalt, pavement, red brick, marble, sandstone, grass, sand, regolith, water normal map. **HDRI skies:** one soft-day sky, one dusk, one star field.
 
 ## Technical limits (so it runs on phones)
-- Format: **GLB** (glTF binary). Draco compression is supported.
+- Format: **GLB** (glTF binary). Draco compression is supported. Meshopt-compressed GLBs are supported through the Meshopt decoder module loaded from jsDelivr when an asset requires `EXT_meshopt_compression`; the browser needs an internet connection for that decoder.
 - Triangles: characters ≤ 15 k, shops/houses ≤ 12 k, the Gurukul ≤ 60 k, ferry ≤ 25 k, trees ≤ 6 k. Whole scene should stay under about 1.5 M triangles.
 - Textures: 1024 px for props and characters, 2048 px for hero buildings. WebP/JPEG inside the GLB keeps files small.
 - One model per file, origin anywhere (the loader re-centres it). Real-world metre scale is best.
