@@ -28,5 +28,8 @@ function script(src){return new Promise((res,rej)=>{const s=document.createEleme
  try{await script("libs/GLTFLoader.js");await script("libs/SkeletonUtils.js");try{await script("libs/DRACOLoader.js")}catch(e){}}catch(e){console.warn("loaders missing");A.ready=true;return}
  const L=new T.GLTFLoader();if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath("libs/draco/");L.setDRACOLoader(d)}
  await Promise.all(ids.map(id=>new Promise(res=>{const m=A.manifest.models[id];L.load("assets/"+m.file,g=>{A.cache[id]={scene:g.scene,anims:g.animations,m};res()},undefined,()=>{console.warn("[assets] could not load",id,m.file);res()})})));
- A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none")})();
+ A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");
+ /* A world may have been built while GLBs were still loading. Rebuild it once the astronaut is ready,
+    otherwise its characters would remain the procedural placeholders for that entire visit. */
+ if(A.cache.astronaut&&window.DS&&window.DS.S&&window.DS.S.view==="world"&&window.DS_view)window.DS_view("world")})();
 })();

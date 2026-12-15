@@ -97,8 +97,10 @@ function anim(g,t,m,talk){const P=g.userData.p;if(!P)return;
  P.tor.scale.y=1+Math.sin(t*2)*.012*(1-m);if(P.skirt)P.skirt.rotation.x=Math.sin(t*9)*m*.05;if(P.head)P.head.rotation.y=talk?Math.sin(t*2.3)*.18:Math.sin(t*.7)*.05*(1-m);if(P.braid)P.braid.rotation.x=.1+Math.sin(t*9)*m*.2;if(P.cape)P.cape.rotation.x=.1+Math.sin(t*5)*.05+m*.25}
 
 
-const ruler=o=>person(queen()?0xd63a6b:0xff9933,queen(),true,o);
-const aides=o=>[person(0x3a5fa8,false,false,o),person(0xf0f0e0,false,false,o)];
+/* Resolve through DS3 at call time: asset-loader.js wraps DS3.person after this file loads. */
+const character=(...args)=>window.DS3&&window.DS3.person&&window.DS3.person!==person?window.DS3.person(...args):person(...args);
+const ruler=o=>character(queen()?0xd63a6b:0xff9933,queen(),true,o);
+const aides=o=>[character(0x3a5fa8,false,false,o),character(0xf0f0e0,false,false,o)];
 
 /* ---------- 3D WORLD ---------- */
 const WV={r:0,s:0,p:0,c:0},riverX=z=>215+35*Math.sin(z*.012+1.3+WV.p*.4),seaX=()=>-290+25*Math.sin(WV.p),contF=(x,z)=>Math.sin(x*.0075+WV.p*.9+1)+Math.cos(z*.0068+WV.p*1.7)+.6*Math.sin((x+z)*.011+WV.p);
