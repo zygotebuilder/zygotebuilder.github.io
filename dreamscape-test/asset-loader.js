@@ -7,9 +7,24 @@ const T=THREE,X=DS3;
 const A=window.DS_assets={manifest:{models:{}},cache:{},errors:{},ready:false,
  has(id){return !!A.cache[id]},
  /* returns a fresh clone of the model, sized and centred as the manifest says, or null when the model is not available */
- make(id){const c=A.cache[id];if(!c)return null;const root=(T.SkeletonUtils&&T.SkeletonUtils.clone)?T.SkeletonUtils.clone(c.scene):c.scene.clone(true),g=new T.Group();g.add(root);
-  const m=c.m,b=new T.Box3().setFromObject(root),sz=new T.Vector3();b.getSize(sz);let k=m.scale||1;if(m.fit){const f=m.fit;k=f.h?f.h/(sz.y||1):f.w?f.w/(sz.x||1):f.d?f.d/(sz.z||1):1}
-  root.scale.multiplyScalar(k);const b2=new T.Box3().setFromObject(root),cen=new T.Vector3();b2.getCenter(cen);root.position.x-=cen.x;root.position.z-=cen.z;root.position.y-=b2.min.y;if(m.y)root.position.y+=m.y;root.rotation.y=(m.yaw||0)*Math.PI/180;
+ make(id){const c=A.cache[id];if(!c)return null;
+  const root=(T.SkeletonUtils&&T.SkeletonUtils.clone)?T.SkeletonUtils.clone(c.scene):c.scene.clone(true),g=new T.Group();g.add(root);
+  const m=c.m||{},file=String(m.file||"").toLowerCase();
+  /* Character assets share the game's human scale. Any future model placed in
+     models/characters/ is normalized automatically; kind:"character" also
+     works for assets stored elsewhere. Explicit fit.h overrides the default. */
+  const isCharacter=m.kind==="character"||file.includes("/characters/");
+  const targetH=(m.fit&&Number(m.fit.h)>0)?Number(m.fit.h):(isCharacter?1.75:0);
+  root.traverse(o=>{if(o.isSkinnedMesh&&o.computeBoundingBox)o.computeBoundingBox()});
+  root.updateMatrixWorld(true);
+  const b=new T.Box3().setFromObject(root,true),sz=new T.Vector3();b.getSize(sz);
+  let k=Number(m.scale)||1;
+  if(targetH>0&&sz.y>1e-6)k*=targetH/sz.y;
+  else if(m.fit){const f=m.fit;if(Number(f.w)>0&&sz.x>1e-6)k*=Number(f.w)/sz.x;else if(Number(f.d)>0&&sz.z>1e-6)k*=Number(f.d)/sz.z}
+  root.scale.multiplyScalar(k);root.updateMatrixWorld(true);
+  const b2=new T.Box3().setFromObject(root),cen=new T.Vector3();b2.getCenter(cen);
+  root.position.x-=cen.x;root.position.z-=cen.z;root.position.y-=b2.min.y;
+  if(m.y)root.position.y+=m.y;root.rotation.y=(m.yaw||0)*Math.PI/180;root.updateMatrixWorld(true);
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.asset=id;
   if(c.anims&&c.anims.length){const mixer=new T.AnimationMixer(root),acts={};c.anims.forEach(cl=>{const n=cl.name.toLowerCase();const role=/idle|stand|breath/.test(n)?"idle":/walk|run|stride/.test(n)?"walk":/talk|speak|gest/.test(n)?"talk":null;if(role&&!acts[role])acts[role]=mixer.clipAction(cl)});
    if(!acts.idle)acts.idle=mixer.clipAction(c.anims[0]);g.userData.mix={mixer,acts,cur:null,t:null};acts.idle.play();g.userData.mix.cur="idle"}

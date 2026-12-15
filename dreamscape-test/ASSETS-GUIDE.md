@@ -45,3 +45,13 @@ Voice lines with a changing number or name are separate ids; the CSV shows each 
 
 ## Ambience and effects (Phase 2)
 `assets/audio/ambience/` city, sea, wind, birds · `assets/audio/sfx/` door, gate, ship horn, footsteps, traffic · `assets/audio/music/` Indian classical instrumental and calm sci-fi pads. Tell me the file names and I will wire them.
+
+
+## Character model scale (automatic)
+
+Any model stored under `assets/models/characters/` is treated as a character
+asset and normalized to a human-scale height of 1.75 world units by default.
+You can also set `"kind": "character"` for a character model stored elsewhere.
+Set `"fit": {"h": 1.8}` to override the default height for a particular model.
+This rule applies only to character assets; shops, buildings, vehicles and
+infrastructure retain their own explicit fit settings.
