@@ -126,6 +126,14 @@
         "d": 24
       },
       "yaw": 0
+    },
+    "mahamatya": {
+      "file": "models/characters/mahamatya/mahamatya.glb",
+      "fit": {
+        "h": 1.75
+      },
+      "yaw": 0,
+      "kind": "character"
     }
   },
   "textures": {},
