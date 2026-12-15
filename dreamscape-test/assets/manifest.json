@@ -1,1 +1,133 @@
-[]
+{
+  "models": {
+    "citizen_male_1": {
+      "file": "",
+      "fit": {
+        "h": 1.75
+      },
+      "yaw": 0
+    },
+    "citizen_female_1": {
+      "file": "",
+      "fit": {
+        "h": 1.65
+      },
+      "yaw": 0
+    },
+    "citizen_male_2": {
+      "file": "",
+      "fit": {
+        "h": 1.75
+      },
+      "yaw": 0
+    },
+    "citizen_female_2": {
+      "file": "",
+      "fit": {
+        "h": 1.65
+      },
+      "yaw": 0
+    },
+    "citizen_male_3": {
+      "file": "",
+      "fit": {
+        "h": 1.75
+      },
+      "yaw": 0
+    },
+    "citizen_female_3": {
+      "file": "",
+      "fit": {
+        "h": 1.65
+      },
+      "yaw": 0
+    },
+    "citizen_male_4": {
+      "file": "",
+      "fit": {
+        "h": 1.75
+      },
+      "yaw": 0
+    },
+    "citizen_female_4": {
+      "file": "",
+      "fit": {
+        "h": 1.65
+      },
+      "yaw": 0
+    },
+    "ruler_king": {
+      "file": "",
+      "fit": {
+        "h": 1.85
+      },
+      "yaw": 0
+    },
+    "ruler_queen": {
+      "file": "",
+      "fit": {
+        "h": 1.75
+      },
+      "yaw": 0
+    },
+    "astronaut": {
+      "file": "models/characters/astronaut/astronaut.glb",
+      "fit": {
+        "h": 1.8
+      },
+      "yaw": 0,
+      "kind": "character"
+    },
+    "shop_1": {
+      "file": "",
+      "fit": {
+        "w": 9
+      },
+      "yaw": 0
+    },
+    "shop_2": {
+      "file": "",
+      "fit": {
+        "w": 9
+      },
+      "yaw": 0
+    },
+    "shop_3": {
+      "file": "",
+      "fit": {
+        "w": 9
+      },
+      "yaw": 0
+    },
+    "tree_neem": {
+      "file": "",
+      "fit": {
+        "h": 6
+      },
+      "yaw": 0
+    },
+    "tree_banyan": {
+      "file": "",
+      "fit": {
+        "h": 8
+      },
+      "yaw": 0
+    },
+    "gurukul_exterior": {
+      "file": "",
+      "fit": {
+        "w": 44
+      },
+      "yaw": 0
+    },
+    "ship_ferry": {
+      "file": "",
+      "fit": {
+        "d": 24
+      },
+      "yaw": 0
+    }
+  },
+  "textures": {},
+  "audio": {}
+}
