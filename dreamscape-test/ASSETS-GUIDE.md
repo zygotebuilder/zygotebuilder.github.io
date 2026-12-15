@@ -60,3 +60,12 @@ For rigged characters, the loader measures the skinned vertices after applying
 bone transforms (including normalized integer vertex data), rather than using
 the undeformed mesh bounding box. This matters for GLBs with separate skeletons,
 quantized positions, or an internal root scale such as `0.01`.
+
+
+## Mahamatya character
+
+The royal-court Mahamatya uses the `mahamatya` character asset when it is available. Add the Guru character GLB at:
+
+`assets/models/characters/mahamatya/mahamatya.glb`
+
+The manifest entry is already registered with `kind: "character"` and a target height of 1.75 world units. The shared character fitting pipeline normalizes its scale. If the GLB is missing or fails to load, the existing procedural character remains as a fallback. Animation clips named Idle/Walk/Talk (or equivalent names recognized by the loader) are used automatically where available.

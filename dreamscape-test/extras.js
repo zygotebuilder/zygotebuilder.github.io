@@ -192,7 +192,7 @@ function buildCourt(){
  sc.add(mesh(new T.BoxGeometry(2.4,4,.5),M3(0xffd56b,{metalness:.7,roughness:.3,emissive:0x2a1a00}),0,3.4,-17.4));sc.add(mesh(new T.BoxGeometry(2,.7,1.6),M3(0x8a1c2a),0,1.25,-16.2));
  const K=ruler();K.userData.sit=true;K.position.set(0,1.5,-16);sc.add(K);
  const mins={Mahamatya:[0x3a5fa8,-5.5,-9,1.57],Senapati:[0xa83a3a,5.5,-9,-1.57],Rajguru:[0xf0f0e0,-3,-4,.7]},M={};
- for(const k in mins){const q=person(mins[k][0],false,false);q.position.set(mins[k][1],0,mins[k][2]);q.rotation.y=mins[k][3];sc.add(q);M[k]=q}
+ for(const k in mins){const q=k==="Mahamatya"?character(mins[k][0],false,false,{asset:"mahamatya"}):person(mins[k][0],false,false);q.position.set(mins[k][1],0,mins[k][2]);q.rotation.y=mins[k][3];sc.add(q);M[k]=q}
  for(let k=0;k<8;k++){const q=person([0xff9933,0x138808,0x3a8fd6,0xe85a8a][k%4],k%2,false);q.position.set(k<4?-8+0:8,0,0);q.position.set(k%2?-4:4,0,-1+Math.floor(k/2)*4.5+1);q.position.x*=1.9;q.rotation.y=k%2?1.2:-1.2;sc.add(q)}
  const camr=cam();let who=null;
  return{scene:sc,cam:camr,M,K,setWho(w){who=w},update(t){camr.position.set(Math.sin(t*.15)*3,4.2,9);camr.lookAt(0,2.6,-10);lights.forEach((L,i)=>L.intensity=.9+.25*Math.sin(t*7+i*2));
