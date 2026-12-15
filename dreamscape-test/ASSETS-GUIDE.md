@@ -55,3 +55,8 @@ You can also set `"kind": "character"` for a character model stored elsewhere.
 Set `"fit": {"h": 1.8}` to override the default height for a particular model.
 This rule applies only to character assets; shops, buildings, vehicles and
 infrastructure retain their own explicit fit settings.
+
+For rigged characters, the loader measures the skinned vertices after applying
+bone transforms (including normalized integer vertex data), rather than using
+the undeformed mesh bounding box. This matters for GLBs with separate skeletons,
+quantized positions, or an internal root scale such as `0.01`.

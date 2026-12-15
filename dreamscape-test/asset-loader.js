@@ -15,16 +15,82 @@ const A=window.DS_assets={manifest:{models:{}},cache:{},errors:{},ready:false,
      works for assets stored elsewhere. Explicit fit.h overrides the default. */
   const isCharacter=m.kind==="character"||file.includes("/characters/");
   const targetH=(m.fit&&Number(m.fit.h)>0)?Number(m.fit.h):(isCharacter?1.75:0);
-  root.traverse(o=>{if(o.isSkinnedMesh&&o.computeBoundingBox)o.computeBoundingBox()});
-  root.updateMatrixWorld(true);
-  const b=new T.Box3().setFromObject(root,true),sz=new T.Vector3();b.getSize(sz);
   let k=Number(m.scale)||1;
-  if(targetH>0&&sz.y>1e-6)k*=targetH/sz.y;
-  else if(m.fit){const f=m.fit;if(Number(f.w)>0&&sz.x>1e-6)k*=Number(f.w)/sz.x;else if(Number(f.d)>0&&sz.z>1e-6)k*=Number(f.d)/sz.z}
-  root.scale.multiplyScalar(k);root.updateMatrixWorld(true);
-  const b2=new T.Box3().setFromObject(root),cen=new T.Vector3();b2.getCenter(cen);
-  root.position.x-=cen.x;root.position.z-=cen.z;root.position.y-=b2.min.y;
-  if(m.y)root.position.y+=m.y;root.rotation.y=(m.yaw||0)*Math.PI/180;root.updateMatrixWorld(true);
+  if(isCharacter){
+   /* Box3.setFromObject() in this project's Three.js version measures the
+      undeformed geometry bounds of SkinnedMesh. That misses the bone-driven
+      character body. Measure the actual skinned vertices in the bind pose
+      instead, then scale the outer wrapper so the GLB's own rig/root scale
+      remains intact. Cache the measurement because every astronaut instance
+      shares the same source asset. */
+   let b=c._characterBounds;
+   if(!b){
+    root.updateMatrixWorld(true);
+    const box=new T.Box3();
+    const read=(a,i,c)=>{
+     const fn=["getX","getY","getZ","getW"][c],raw=a[fn](i);
+     if(!a.normalized)return raw;
+     const ar=a.array||(a.data&&a.data.array);
+     if(ar instanceof Int8Array)return Math.max(raw/127,-1);
+     if(ar instanceof Uint8Array)return raw/255;
+     if(ar instanceof Int16Array)return Math.max(raw/32767,-1);
+     if(ar instanceof Uint16Array)return raw/65535;
+     if(ar instanceof Int32Array)return Math.max(raw/2147483647,-1);
+     if(ar instanceof Uint32Array)return raw/4294967295;
+     return raw;
+    };
+    const bindPos=new T.Vector3(),skinned=new T.Vector3(),tmp=new T.Vector3(),boneMat=new T.Matrix4();
+    root.traverse(o=>{
+     if(o.isSkinnedMesh&&o.geometry&&o.geometry.attributes){
+      const at=o.geometry.attributes,pos=at.position,si=at.skinIndex,sw=at.skinWeight,sk=o.skeleton;
+      if(pos&&si&&sw&&sk&&sk.bones&&sk.boneInverses){
+       for(let i=0;i<pos.count;i++){
+        bindPos.set(read(pos,i,0),read(pos,i,1),read(pos,i,2)).applyMatrix4(o.bindMatrix);
+        skinned.set(0,0,0);
+        for(let j=0;j<4;j++){
+         const weight=read(sw,i,j);if(weight<=0)continue;
+         const bi=read(si,i,j)|0,bone=sk.bones[bi],inverse=sk.boneInverses[bi];
+         if(!bone||!inverse)continue;
+         boneMat.multiplyMatrices(bone.matrixWorld,inverse);
+         tmp.copy(bindPos).applyMatrix4(boneMat);
+         skinned.addScaledVector(tmp,weight);
+        }
+        skinned.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld);
+        box.expandByPoint(skinned);
+       }
+      }else if(pos){
+       if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+       if(o.geometry.boundingBox){const mb=o.geometry.boundingBox.clone();mb.applyMatrix4(o.matrixWorld);box.union(mb)}
+      }
+     }else if(o.isMesh&&o.geometry){
+      if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+      if(o.geometry.boundingBox){const mb=o.geometry.boundingBox.clone();mb.applyMatrix4(o.matrixWorld);box.union(mb)}
+     }
+    });
+    if(!box.isEmpty())c._characterBounds={min:box.min.clone(),max:box.max.clone()};
+    b=c._characterBounds;
+   }
+   if(b){
+    const h=b.max.y-b.min.y;
+    if(h>1e-6)k*=targetH/h;
+    const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;
+    g.scale.setScalar(k);
+    g.position.set(-cx*k,-b.min.y*k,-cz*k);
+    if(m.y)g.position.y+=m.y;
+    g.rotation.y=(m.yaw||0)*Math.PI/180;
+    g.userData.characterFit={measuredHeight:h,targetHeight,appliedScale:k};
+    if(!c._characterFitLogged){console.info("[assets] character scale",id,g.userData.characterFit);c._characterFitLogged=true}
+   }
+  }else{
+   root.updateMatrixWorld(true);
+   const b=new T.Box3().setFromObject(root),sz=new T.Vector3();b.getSize(sz);
+   if(targetH>0&&sz.y>1e-6)k*=targetH/sz.y;
+   else if(m.fit){const f=m.fit;if(Number(f.w)>0&&sz.x>1e-6)k*=Number(f.w)/sz.x;else if(Number(f.d)>0&&sz.z>1e-6)k*=Number(f.d)/sz.z}
+   root.scale.multiplyScalar(k);root.updateMatrixWorld(true);
+   const b2=new T.Box3().setFromObject(root),cen=new T.Vector3();b2.getCenter(cen);
+   root.position.x-=cen.x;root.position.z-=cen.z;root.position.y-=b2.min.y;
+   if(m.y)root.position.y+=m.y;root.rotation.y=(m.yaw||0)*Math.PI/180;root.updateMatrixWorld(true);
+  }
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.asset=id;
   if(c.anims&&c.anims.length){const mixer=new T.AnimationMixer(root),acts={};c.anims.forEach(cl=>{const n=cl.name.toLowerCase();const role=/idle|stand|breath/.test(n)?"idle":/walk|run|stride/.test(n)?"walk":/talk|speak|gest/.test(n)?"talk":null;if(role&&!acts[role])acts[role]=mixer.clipAction(cl)});
    if(!acts.idle)acts.idle=mixer.clipAction(c.anims[0]);g.userData.mix={mixer,acts,cur:null,t:null};acts.idle.play();g.userData.mix.cur="idle"}
