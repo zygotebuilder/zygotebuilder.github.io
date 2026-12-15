@@ -136,7 +136,7 @@
       "kind": "character"
     },
     "mahal": {
-      "file": "models/structures/mahal/mahal.glb",
+      "file": "models/buildings/kartavya-path-mahal.glb",
       "fit": {
         "w": 38
       },
