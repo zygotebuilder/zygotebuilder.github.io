@@ -128,5 +128,5 @@ function script(src){return new Promise((res,rej)=>{const s=document.createEleme
  A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");if(Object.keys(A.errors).length)console.error("[assets] failures:",A.errors);
  /* A world may have been built while GLBs were still loading. Rebuild it once a world character
     asset is ready, so both the astronaut and the Mahamatya outside the Mahal use their GLBs. */
- if((A.cache.astronaut||A.cache.mahamatya)&&window.DS&&window.DS.S&&window.DS.S.view==="world"&&window.DS_view)window.DS_view("world")})();
+ if((A.cache.astronaut||A.cache.mahamatya||A.cache.mahal)&&window.DS&&window.DS.S&&window.DS.S.view==="world"&&window.DS_view)window.DS_view("world")})();
 })();

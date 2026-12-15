@@ -69,3 +69,14 @@ The royal-court Mahamatya uses the `mahamatya` character asset when it is availa
 `assets/models/characters/mahamatya/mahamatya.glb`
 
 The manifest entry is already registered with `kind: "character"` and a target height of 1.75 world units. The shared character fitting pipeline normalizes its scale. If the GLB is missing or fails to load, the existing procedural character remains as a fallback. Animation clips named Idle/Walk/Talk (or equivalent names recognized by the loader) are used automatically where available.
+
+
+## Mahal structure
+
+The Mahal can use a GLB model instead of the built-in procedural structure. Add the model at:
+
+`assets/models/structures/mahal/mahal.glb`
+
+The manifest registers it as `mahal` with `fit.w: 38` (38 world units wide). The model is centred and grounded by the shared non-character asset fitter. If its doorway faces the wrong direction in-game, adjust the `yaw` value in `assets/manifest.json` (degrees). If its overall proportions need adjustment, change `fit.w`.
+
+If the GLB is absent or fails to load, the existing procedural Mahal remains as the fallback. The exterior Mahamatya uses the shared `mahamatya` character asset when loaded and stands just outside the Mahal's front platform.
