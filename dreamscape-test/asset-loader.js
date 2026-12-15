@@ -78,7 +78,7 @@ const A=window.DS_assets={manifest:{models:{}},cache:{},errors:{},ready:false,
     g.position.set(-cx*k,-b.min.y*k,-cz*k);
     if(m.y)g.position.y+=m.y;
     g.rotation.y=(m.yaw||0)*Math.PI/180;
-    g.userData.characterFit={measuredHeight:h,targetHeight,appliedScale:k};
+    g.userData.characterFit={measuredHeight:h,targetHeight:targetH,appliedScale:k};
     if(!c._characterFitLogged){console.info("[assets] character scale",id,g.userData.characterFit);c._characterFitLogged=true}
    }
   }else{
