@@ -126,7 +126,7 @@ function script(src){return new Promise((res,rej)=>{const s=document.createEleme
   L.load("assets/"+m.file,g=>{A.cache[id]={scene:g.scene,anims:g.animations,m};console.info("[assets] loaded model",id,"animations:",g.animations.map(a=>a.name));res()},undefined,e=>{A.errors[id]=e;console.error("[assets] could not load",id,m.file,e);res()})
  })));
  A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");if(Object.keys(A.errors).length)console.error("[assets] failures:",A.errors);
- /* A world may have been built while GLBs were still loading. Rebuild it once the astronaut is ready,
-    otherwise its characters would remain the procedural placeholders for that entire visit. */
- if(A.cache.astronaut&&window.DS&&window.DS.S&&window.DS.S.view==="world"&&window.DS_view)window.DS_view("world")})();
+ /* A world may have been built while GLBs were still loading. Rebuild it once a world character
+    asset is ready, so both the astronaut and the Mahamatya outside the Mahal use their GLBs. */
+ if((A.cache.astronaut||A.cache.mahamatya)&&window.DS&&window.DS.S&&window.DS.S.view==="world"&&window.DS_view)window.DS_view("world")})();
 })();

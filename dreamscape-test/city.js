@@ -81,7 +81,12 @@ function mahal(pal,sol,pos){const g=new T.Group(),w=M3(0xf2efe6,{roughness:.5}),
  [-12,12].forEach(x=>{g.add(mesh(new T.CylinderGeometry(.1,.1,12,6),M3(0x888888),x,6,12));g.add(mesh(new T.BoxGeometry(2.4,1.4,.1),M3(0xff9933,{emissive:0x331800}),x+1.3,11,12))});
  g.add(mesh(new T.BoxGeometry(34,.15,16),M3(0x3f8f4e,{roughness:1}),0,.1,19));g.add(mesh(new T.BoxGeometry(6,.4,16),M3(0x2a8ad0,{metalness:.5,roughness:.1}),0,.3,17));[-6,-2,2,6].forEach(z=>g.add(mesh(new T.CylinderGeometry(.15,.15,3,6),M3(0xbfe8ff,{transparent:true,opacity:.6}),0,1.8,17+z)));
  g.add(spr(0,24,-1,14));g.position.set(pos[0],X.Hh(pos[0],pos[1]),pos[1]);g.rotation.y=Math.atan2(-pos[0],-pos[1]);sol.push({x:pos[0],z:pos[1],r:15});
- return{g,update:(t,p)=>{if(Math.hypot(p.x-pos[0],p.z-pos[1])<26)NEAR=performance.now()}}}
+ /* Mahamatya also keeps watch outside the Mahal, at the front of its entrance.
+    DS_assets replaces this placeholder with the GLB when it is available. */
+ const front=new T.Vector3(0,0,31).applyAxisAngle(new T.Vector3(0,1,0),g.rotation.y),mx=pos[0]+front.x,mz=pos[1]+front.z;
+ const attendant=X.person?X.person(0x3a5fa8,false,false,{asset:"mahamatya"}):null;
+ if(attendant){attendant.position.set(mx,X.Hh(mx,mz),mz);attendant.rotation.y=g.rotation.y;sc.add(attendant);sol.push({x:mx,z:mz,r:2.2})}
+ return{g,update:(t,p)=>{if(Math.hypot(p.x-pos[0],p.z-pos[1])<26)NEAR=performance.now();if(attendant&&X.anim)X.anim(attendant,t,0,false)}}}
 function cityF(sc,pi,wl,pos){const p=S().planets[pi],pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,n=p.unlocked?Math.min(36,Math.round(1+p.population/5+Object.values(p.buildings).reduce((a,b)=>a+b,0)*.7+(p.sustained?6:0))):0;return layout(sc,pal,n,pi*977+13,wl,{core:"capital",avoid:[{x:pos[0],z:pos[1],r:30}],dmin:50,dmax:100})}
 const old=window.DS_legacy;window.DS_legacy=(sc,pi,st)=>{const f=old?old(sc,pi,st):null,p=S().planets[pi],wl=-2+p.water*.017,hab=!window.DS_hab||DS_hab(pi),pos=mahalPos(wl),pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,m=mahal(pal,sc.userData.solid||[],pos);sc.add(m.g);
  const cont0=!(S().cont&&S().cont[pi]),c=hab&&cont0?(window.DS_capital?DS_capital(sc,pi,wl,pos,pal):cityF(sc,pi,wl,pos)):outpost(sc,pi,wl),more=[];
