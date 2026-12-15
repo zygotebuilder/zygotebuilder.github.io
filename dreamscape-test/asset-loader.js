@@ -20,8 +20,8 @@ const count=p=>{let n=0;while(A.cache[p+(n+1)])n++;return n};
 X.person=function(col,q,crown,opts){let id=null;if(crown&&!q&&A.has("ruler_king"))id="ruler_king";else if(crown&&q&&A.has("ruler_queen"))id="ruler_queen";else if(opts&&opts.suit&&A.has("astronaut"))id="astronaut";
  else{const p=q?"citizen_female_":"citizen_male_",n=count(p);if(n)id=p+(1+((q?nf++:nm++)%n))}
  if(id){const g=A.make(id);if(g)return g}return op.apply(X,arguments)};
-X.anim=function(g,t,m,talk){const mx=g&&g.userData&&g.userData.mix;if(!mx)return oa.apply(X,arguments);const dt=mx.t==null?0:Math.max(0,Math.min(.1,t-mx.t));mx.t=t;const want=talk&&mx.acts.talk?"talk":(m>.2&&mx.acts.walk)?"walk":"idle";
- if(want!==mx.cur){const a=mx.acts[want],b=mx.acts[mx.cur];a.reset().play();if(b)b.crossFadeTo(a,.25,false);mx.cur=want}mx.mixer.update(dt)};
+X.anim=function(g,t,m,talk){const mx=g&&g.userData&&g.userData.mix;if(!mx)return oa.apply(X,arguments);const dt=mx.t==null?0:Math.max(0,Math.min(.1,t-mx.t));mx.t=t;const want=talk&&mx.acts.talk?"talk":(m>.2&&mx.acts.walk)?"walk":"idle",a=mx.acts[want]||mx.acts.idle;
+ if(a&&want!==mx.cur){const b=mx.acts[mx.cur];a.reset().play();if(b&&b!==a)b.crossFadeTo(a,.25,false);mx.cur=want}mx.mixer.update(dt)};
 function script(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 (async()=>{if(location.protocol!=="file:")try{const r=await fetch("assets/manifest.json");if(r.ok)A.manifest=await r.json()}catch(e){}
  const ids=Object.keys(A.manifest.models||{}).filter(k=>A.manifest.models[k].file);if(!ids.length){A.ready=true;return}

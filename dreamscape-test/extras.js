@@ -50,7 +50,14 @@ function faceTex(sk,q){const key=sk+"|"+(q?1:0);if(FTC[key])return FTC[key];cons
  x.fillStyle=q?"#c8404c":"#b8635a";x.beginPath();x.moveTo(fx-30,346);x.quadraticCurveTo(fx,382,fx+30,346);x.quadraticCurveTo(fx,352,fx-30,346);x.fill();x.strokeStyle="rgba(50,15,15,.7)";x.lineWidth=2;x.beginPath();x.moveTo(fx-30,346);x.quadraticCurveTo(fx,352,fx+30,346);x.stroke();
  if(q){x.fillStyle="#c0182a";x.beginPath();x.arc(fx,ey-58,6,0,6.3);x.fill()}
  const t=new T.CanvasTexture(c);t.anisotropy=4;return FTC[key]=t}
-function person(col,q,crown,o){o=o||{};const g=new T.Group(),P={},su=!!o.suit,ro=!!o.royal,lt=!!o.lite;
+function person(col,q,crown,o){o=o||{};const su=!!o.suit,ro=!!o.royal,lt=!!o.lite;
+ /* Prefer the supplied astronaut GLB for every suited character. Keep the procedural
+    construction below as a fallback while the GLB is still loading or unavailable. */
+ if(su&&window.DS_assets&&window.DS_assets.has&&window.DS_assets.has("astronaut")){
+  const ag=window.DS_assets.make("astronaut");
+  if(ag){ag.userData.p={};ag.userData.suitedCharacter=true;return ag}
+ }
+ const g=new T.Group(),P={};
  const skc=o.skin||(o.alien?0xe3b08a:SKINS[(col>>4)%4]),sk=M3(skc,{roughness:.55}),cl=M3(col,{roughness:.6}),gd=M3(0xffd56b,{metalness:.85,roughness:.22,emissive:0x3a2800}),wh=M3(0xf4f4f6,{roughness:.4,metalness:.15}),acc=M3(q?0xff9933:0xf2efe6,{roughness:.55}),hm=M3(o.alien?0x8a8a9a:0x120c08,{roughness:.7}),sf=M3(0xff9933,{roughness:.5,emissive:0x331800}),gn=M3(0x138808,{roughness:.5}),rw=M3(0xffffff,{roughness:.25,metalness:.35});
  const A=(p,m)=>{p.add(m);return m},lat=(pts,m,sg)=>mesh(new T.LatheGeometry(pts.map(p=>new T.Vector2(p[0],p[1])),sg||(lt?12:18)),m),sp=(r,m,x,y,z,sx,sy,sz)=>{const s=mesh(new T.SphereGeometry(r,lt?8:14,lt?6:10),m,x,y,z);s.scale.set(sx||1,sy||1,sz||1);return s},cy=(a,b,h,m,x,y,z,s)=>mesh(new T.CylinderGeometry(a,b,h,s||10),m,x,y,z),tr=(r,t,m,x,y,z,rx)=>{const q2=mesh(new T.TorusGeometry(r,t,6,18),m,x,y,z);q2.rotation.x=rx==null?Math.PI/2:rx;return q2};
  const lg=s=>{const l=new T.Group();l.position.set(s*.15,.95,0);const m=su?(ro?rw:wh):q?sk:M3(0xf2eee4,{roughness:.8});l.add(lat([[.001,0],[.1,-.01],[.108,-.12],[.1,-.3],[.083,-.47],[.001,-.49]],m));
@@ -89,7 +96,16 @@ function person(col,q,crown,o){o=o||{};const g=new T.Group(),P={},su=!!o.suit,ro
  else if(!q&&!o.alien){const tc=M3(col===0xf0f0e0?0xe8e0d0:0xcc3a2a,{roughness:.8});for(let i=0;i<3;i++){const t=tr(.235-i*.01,.045,tc,0,.06+i*.045,0);t.rotation.x=Math.PI/2+.12;hd.add(t)}const tb=sp(.22,tc,0,.15,0,1,.7,1);hd.add(tb);hd.add(sp(.035,gd,0,.1,.24))}
  if(!su)tor.add(tr(.2,.02,gd,0,1.64,.02));
  g.userData.p=P;return g}
-function anim(g,t,m,talk){const P=g.userData.p;if(!P)return;
+function anim(g,t,m,talk){
+ const mx=g&&g.userData&&g.userData.mix;
+ if(mx){
+  const dt=mx.t==null?0:Math.max(0,Math.min(.1,t-mx.t));mx.t=t;
+  const want=talk&&mx.acts.talk?"talk":(m>.2&&mx.acts.walk)?"walk":"idle";
+  const next=mx.acts[want]||mx.acts.idle;
+  if(next&&want!==mx.cur){next.reset().play();const prev=mx.acts[mx.cur];if(prev&&prev!==next)prev.crossFadeTo(next,.25,false);mx.cur=want}
+  mx.mixer.update(dt);return;
+ }
+ const P=g&&g.userData&&g.userData.p;if(!P)return;
  if(g.userData.sit){P.legL.rotation.x=P.legR.rotation.x=-1.45;if(P.shinL)P.shinL.rotation.x=P.shinR.rotation.x=1.5;P.armL.rotation.x=-.4;P.armR.rotation.x=talk?-1+Math.sin(t*5)*.3:-.4;if(P.head)P.head.rotation.y=talk?Math.sin(t*2)*.15:0;return}
  const s=Math.sin(t*9)*m*.8;P.legL.rotation.x=s;P.legR.rotation.x=-s;if(P.shinL){P.shinL.rotation.x=Math.max(0,-s)*1.1;P.shinR.rotation.x=Math.max(0,s)*1.1}
  P.armL.rotation.x=-s*.9;P.armR.rotation.x=s*.9;if(P.foreL){P.foreL.rotation.x=-.25-Math.max(0,s)*.7;P.foreR.rotation.x=-.25-Math.max(0,-s)*.7}
