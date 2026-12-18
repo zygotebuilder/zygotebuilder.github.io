@@ -18,7 +18,7 @@ const cv=$("c3d");cv.addEventListener("pointerdown",e=>{held=true;lx=e.clientX})
 const IN={on:false};
 const ui=document.createElement("div");Object.assign(ui.style,{position:"absolute",left:"50%",bottom:"130px",transform:"translateX(-50%)",display:"none",gap:"8px",zIndex:75,flexWrap:"wrap",justifyContent:"center"});$("app").appendChild(ui);
 const mkb=(t,f,bg)=>{const b=document.createElement("button");b.className="go";b.textContent=t;Object.assign(b.style,{width:"auto",padding:"9px 14px",margin:0});if(bg)b.style.background=bg;b.onclick=f;ui.appendChild(b);return b};
-const bTalk=mkb("💬 Talk",()=>IN.talk&&IN.talk()),bBiz=mkb("📋 Official business",()=>IN.biz&&IN.biz(),"#2a3a5a"),bOut=mkb("🚪 Exit building",()=>IN.out&&IN.out(),"#5a2a2a");
+const bTalk=mkb("💬 Talk",()=>IN.talk&&IN.talk()),bBiz=mkb("📋 Official business",()=>IN.biz&&IN.biz(),"#2a3a5a"),bOrder=mkb("👑 Royal directive",()=>IN.directive&&IN.directive(),"#5a4a20"),bOut=mkb("🚪 Exit building",()=>IN.out&&IN.out(),"#5a2a2a");
 const st=()=>S().story||{},dh=()=>S().dharmaIndex||0;
 /* dialogue lines per kind — some react to the realm's state */
 const LN={
@@ -31,6 +31,7 @@ const LN={
  office:[["Chief executive",()=>"Charter the next startup and watch it grow, "+A()+"."],["Analyst",()=>"Quarterly numbers look strong."],["Intern",()=>"I am building a rocket-fuel marketplace!"]],
  res:[["Resident",()=>dh()>=20?"We love our ruler. The wards are clean and safe.":"We pay our taxes and wait to see the Sabha's work."],["Child",()=>"Will you take me to the Moon one day?"]],
  base:[["Engineer",()=>"All systems nominal."],["Technician",()=>"Upgrade the level and everything hums louder."]],
+ hospital:[["Chief Healer",()=>"The maternity and emergency wings are operational. Every birth and death is entered in the planetary register."],["Matron Kavya",()=>"The children's ward is quiet today. Our nurses monitor newborns and the elderly around the clock."],["Public Health Officer",()=>"Preventive care, clean water and nutrition are as important as treatment, Maharaj."],["Resident",()=>"The doctors treated my father with care. Please keep this hospital well supplied."]],
  legacy:[["Staff",()=>"Your decision built this. We are glad to serve."]]};
 const ROOM={ // [floor, wall, props]
  treasury:[0x3a3226,0x6a5a38,(g,so)=>{g.add(C(3.2,.6,0xb8a050,0,2.8,-9.6,{metalness:.8}));g.children.at(-1).rotation.x=1.5708;for(let i=0;i<8;i++){const x=-8+i*2.3;g.add(B(1.6,.8+i%3*.4,1.2,0xffd56b,x,.5,-7,{metalness:.9,roughness:.25}))}[-4,4].forEach(x=>{g.add(B(3,1,1.4,0x4a2e16,x,.5,3));so.push([x,3,1.8])})}],
@@ -41,7 +42,8 @@ const ROOM={ // [floor, wall, props]
  shop:[0xc9b48a,0xf2e4c8,(g,so)=>{[-9,9].forEach(x=>{for(let r=0;r<3;r++)for(let i=0;i<6;i++)g.add(B(.7,.5,.7,[0xd23a3a,0x3a7ad2,0xf2b134,0x4aa84a][(i+r)%4],x,.9+r*1.1,-9+i*1.6));g.add(B(.8,3.4,12,0x8a6a3a,x,1.7,-4));so.push([x,-4,1.4],[x,-8,1.2],[x,0,1.2])});g.add(B(6,1.1,1.4,0x6a4a2a,0,.55,-6));so.push([0,-6,2.4])}],
  office:[0x8a96a4,0xdde4ec,(g,so)=>{for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=-6+i*6,z=-6+j*5;g.add(B(3.2,.8,1.6,0x6a7a8a,x,.4,z));g.add(B(1.4,.9,.1,0x0a1a2a,x,1.3,z-.5,glow(0x39d0ff,.8)));so.push([x,z,2])}}],
  res:[0x9a7a52,0xefe0c4,(g,so)=>{g.add(B(5,.9,1.8,0x8a3a3a,-5,.45,-8));so.push([-5,-8,2.8]);g.add(B(2.6,.7,2.6,0x5a3a1a,0,.35,-3));so.push([0,-3,1.8]);g.add(C(.15,2.2,0x333333,6,1.1,-8));g.add(mesh(new T.SphereGeometry(.6,10,8),M3(0xffe9a8,glow(0xffd070,1)),6,2.4,-8))}],
- base:[0x555b66,0x3a4250,(g,so)=>{for(let i=0;i<5;i++){const x=-8+i*4;g.add(C(1.2,4,0x7a8494,x,2,-8,{metalness:.6}));g.add(C(1.3,.3,0x39ffa0,x,3.2,-8,glow(0x39ffa0,.9)));so.push([x,-8,1.6])}}]};
+ base:[0x555b66,0x3a4250,(g,so)=>{for(let i=0;i<5;i++){const x=-8+i*4;g.add(C(1.2,4,0x7a8494,x,2,-8,{metalness:.6}));g.add(C(1.3,.3,0x39ffa0,x,3.2,-8,glow(0x39ffa0,.9)));so.push([x,-8,1.6])}}],
+ hospital:[0xe7edf0,0x9bb7c5,(g,so)=>{g.add(B(10,.8,4,0xeff5f5,0,.5,-6));so.push([0,-6,3.2]);[-8,8].forEach(x=>{g.add(B(3,2.8,4,0xc9e3eb,x,1.4,-6));g.add(B(2.2,.2,2.8,0x8fd8ed,x,2.9,-6,glow(0x59e7ff,.35)));so.push([x,-6,2])});g.add(B(7,1.2,2,0x5a7d91,0,.6,1));so.push([0,1,2.8]);g.add(B(5,3,.25,0x8fd8ed,0,3,-10,glow(0x59e7ff,.5)));g.add(B(1,4,.3,0xc93b4a,0,3,-10))}]};
 ROOM.agency=ROOM.spaceport;ROOM.house=ROOM.res;ROOM.legacy=ROOM.base;
 const ROLEC=[0x3a5fa8,0x8a3a8a,0xa83a3a,0x2f8f6a,0xc9a23a,0xf0f0e0];
 function interior(k,m,orig){
@@ -59,6 +61,8 @@ function interior(k,m,orig){
  const hide=()=>{ui.style.display="none";IN.on=false};
  IN.on=true;IN.out=()=>{hide();X.hideSay();const w=X.buildWalk(sav);w.walk=1;X.start(w,false);X.setMusic(null)};
  IN.biz=()=>{try{orig(m)}catch(e){D.toast("Nothing more to discuss here.")}};
+ IN.directive=()=>{D.show("👑 Royal directive","A ruler may speak with the staff or issue a practical order.",`<p>Choose how to engage with this institution.</p><button class="go" id="rd1">🤝 Commend the staff · Dharma +0.2</button><button class="go" id="rd2" style="background:#2a3a5a">📋 Request an operational briefing</button><button class="go" id="rd3" style="background:#2a5a3a">🌱 Commission a public-service initiative · ☸50</button>`);
+  const a=$("rd1"),b=$("rd2"),c=$("rd3");if(a)a.onclick=()=>{S().dharmaIndex=Math.min(100,S().dharmaIndex+.2);D.chron("👑 The ruler commended the staff at "+kk+".");D.save();D.closeModal();D.toast("The staff bow in gratitude.")};if(b)b.onclick=()=>{D.closeModal();X.say("Department Head","The latest operational report is ready. We will place it in the royal briefing queue.")};if(c)c.onclick=()=>{if(S().influence<50)return D.toast("Need ☸50 Influence.");S().influence-=50;S().dharmaIndex=Math.min(100,S().dharmaIndex+1);D.chron("🌱 A public-service initiative was commissioned from "+kk+".");D.save();D.closeModal();D.toast("Directive issued. The department will report back.")}};
  IN.talk=()=>{if(!near)return;const t=near.f();X.say(near.n,t);clearTimeout(tt);tt=setTimeout(X.hideSay,6500)};
  const sceneObj={scene:sc,cam,lock:1,walk:1,st:s0,update(t,dt){age+=dt;const dn=Math.hypot(s0.x,s0.z-(Dp/2-1))<4.5;dO+=(((age<2.4||dn)?1:0)-dO)*Math.min(1,dt*3);dp.rotation.y=dO*1.7;
   const mv=(K.ArrowUp||K.w||held)?1:(K.ArrowDown||K.s)?-.6:0;s0.a+=((K.ArrowLeft||K.a?1:0)-(K.ArrowRight||K.d?1:0))*dt*2.2+turn;turn=0;

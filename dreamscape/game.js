@@ -319,6 +319,6 @@ function boot(){
  setInterval(save,15000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});addEventListener("beforeunload",save);
  requestAnimationFrame(render);
 }
-window.DS_clock=gameClock;window.DS={get S(){return S},get modal(){return modal},PLANETS,SUTRAS,DEEDS,BUILDINGS,rulerTitle,show,closeModal,toast,renderAll,save,fmt,chron,clock:gameClock,reset(){const f=freshState();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,f);save()}};
+window.DS_clock=gameClock;window.DS={get S(){return S},get modal(){return modal},PLANETS,SUTRAS,DEEDS,BUILDINGS,rulerTitle,show,closeModal,toast,renderAll,save,fmt,chron,clock:gameClock,openCouncil,reset(){const f=freshState();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,f);save()}};
 try{boot()}catch(e){console.error(e);window.__fatal&&__fatal("The game hit an error while starting: "+e.message)}
 })();
