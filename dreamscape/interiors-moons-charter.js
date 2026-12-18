@@ -71,7 +71,7 @@ function interior(k,m,orig){
   const door=Math.hypot(s0.x,s0.z-(Dp/2-1))<2.4;bOut.style.background=door?"#8a2a2a":"#5a2a2a"}};
  X.start(sceneObj,true);X.setMusic("court");ui.style.display="flex";bTalk.style.display="none";
  const f0=L[0];setTimeout(()=>{if(IN.on){X.say(f0[0],f0[1]());speak(f0[0],f0[1]());setTimeout(X.hideSay,5000)}},500)}
-function person_(i,name){const q=X.person(ROLEC[i%6],/Smt|Child|Priest|Customer|Intern|Analyst/.test(name)?!0:i%3===2&&!/Minister|Mahamatya|Chief|Foreman|Pilot|Cadet|Liaison/.test(name),false,{lite:1});return q}
+function person_(i,name){if(name==="Mahamatya"){const mm=X.person(0x3a5fa8,false,false,{asset:"mahamatya"});if(mm&&mm.userData&&mm.userData.asset)return mm}const q=X.person(ROLEC[i%6],/Smt|Child|Priest|Customer|Intern|Analyst/.test(name)?!0:i%3===2&&!/Minister|Mahamatya|Chief|Foreman|Pilot|Cadet|Liaison/.test(name),false,{lite:1});return q}
 if(window.DS_ENT){const E=DS_ENT,alias={agency:"spaceport",house:"res"};Object.keys(E).forEach(k=>{if(k==="gate")return;const o=E[k];E[k]=m=>interior(alias[k]||k,m,o)})}
 window.DS_interior=(k,m)=>interior(k,m||{},()=>D.toast("Nothing more to discuss."));
 

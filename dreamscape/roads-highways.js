@@ -12,7 +12,7 @@ function roadTex(kind){if(TX[kind])return TX[kind];const c=document.createElemen
  x.fillStyle=kind==="svc"?"#e8e8e8":"#f2d34a";x.fillRect(0,4,256,4);x.fillRect(0,120,256,4);
  if(kind!=="svc"){x.fillStyle="#ffffff";[34,94].forEach(y=>{x.fillRect(0,y-2,120,4)})}
  const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.anisotropy=4;return TX[kind]=t}
-const roadMat=(kind,L)=>{const t=roadTex(kind).clone();t.needsUpdate=true;t.repeat.set(L/22,1);return new T.MeshStandardMaterial({map:t,roughness:.92})};
+const roadMat=(kind,L)=>{const t=roadTex(kind).clone();t.needsUpdate=true;t.repeat.set(L/22,1);return new T.MeshStandardMaterial({map:t,roughness:.92,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})};
 const NAMES=["Chai & Sweets","Book Bazaar","Spice Mart","Textiles","Hardware","Pharmacy","Cycle Works","Fruit Mart","Electronics","Toy Shop","Bakery","Sari House"],COLS=[0xf2b134,0xe0b890,0xd98a6a,0xa8c8e0,0xc8d8a0,0xe8c8d8];
 function build(sc,pi){const s=S(),plan=window.DS_cityPlan?DS_cityPlan(pi):{ring:1,arms:4,inner:0,shop:1},proj=s.archProj||{},wl=-2+s.planets[pi].water*.017,sol=sc.userData.solid,roads=sc.userData.roads||(sc.userData.roads=[]),marks=sc.userData.marks;
  const H=X.Hh,LBL=t=>{const l=DS_H.label(t);l.scale.multiplyScalar(.3);return l},shops=[],armLines=[],edges=[];let nShop=0,nMark=0;
@@ -28,16 +28,16 @@ function build(sc,pi){const s=S(),plan=window.DS_cityPlan?DS_cityPlan(pi):{ring:
   add(new T.CylinderGeometry(.13,.15,7,6),mt(0x555a62),0,3.5,0);[-1,1].forEach(q=>add(new T.SphereGeometry(.34,8,6),mt(0xfff2c0,{emissive:0xffe9a0,emissiveIntensity:1.2}),0,7.1,q*1.1));
   if(kind==="exp"&&gi%6===0){[-1,1].forEach(q=>add(new T.CylinderGeometry(.28,.3,7.5,8),mt(0x4a4a55),0,3.7,q*(hw+1)));add(B(.5,.6,w+2.4),mt(0x4a4a55),0,7.6,0);const lb=LBL("EXPRESSWAY");lb.position.set(0,9.2,0);g.add(lb)}
   [-1,1].forEach(q=>add(B(L+.4,.1,8),roadMat("svc",L),0,-.01,q*(hw+6)));
-  sc.add(g);const ux=Math.cos(hd),uz=Math.sin(hd),nx=-uz,nz=ux;roads.push({x0,z0,x1,z1,w});[-1,1].forEach(q=>roads.push({x0:x0+nx*q*(hw+6),z0:z0+nz*q*(hw+6),x1:x1+nx*q*(hw+6),z1:z1+nz*q*(hw+6),w:8}));
+  sc.add(g);const ux=Math.cos(hd),uz=Math.sin(hd),nx=-uz,nz=ux;roads.push({x0,z0,x1,z1,w,hw:1});[-1,1].forEach(q=>roads.push({x0:x0+nx*q*(hw+6),z0:z0+nz*q*(hw+6),x1:x1+nx*q*(hw+6),z1:z1+nz*q*(hw+6),w:8,hw:1}));
   if(tag)tag.push(1);
   const step=Math.max(11,Math.round(13/Math.max(.4,plan.shop)));
-  if(proj.grn)for(let t=-L/2+4;t<=L/2-3;t+=11)[-1,1].forEach(q=>{const tx=mx+ux*t+nx*q*(hw+11),tz=mz+uz*t+nz*q*(hw+11);if(!clear(tx,tz,2))return;const ty=H(tx,tz),tg=new T.Group();tg.position.set(tx,ty,tz);tg.add(mesh(new T.CylinderGeometry(.22,.3,2.6,6),mt(0x6a4a2a),0,1.3,0));tg.add(mesh(new T.SphereGeometry(1.7,8,6),mt(0x2f8f4e),0,3.6,0));sc.add(tg)});
+  if(proj.grn)for(let t=-L/2+4;t<=L/2-3;t+=11)[-1,1].forEach(q=>{const tx=mx+ux*t+nx*q*(hw+11),tz=mz+uz*t+nz*q*(hw+11);if(!clear(tx,tz,2))return;const ty=H(tx,tz),tg=new T.Group(),tm=window.DS_assets&&DS_assets.make(Math.random()<.5?"tree_neem":"tree_banyan");tg.position.set(tx,ty,tz);if(tm)tg.add(tm);else{tg.add(mesh(new T.CylinderGeometry(.22,.3,2.6,6),mt(0x6a4a2a),0,1.3,0));tg.add(mesh(new T.SphereGeometry(1.7,8,6),mt(0x2f8f4e),0,3.6,0))}sc.add(tg)});
   for(let t=-L/2+6;t<=L/2-5&&nShop<110;t+=step)[-1,1].forEach(q=>{const sx=mx+ux*t+nx*q*(hw+15.5),sz=mz+uz*t+nz*q*(hw+15.5);
    if(!clear(sx,sz,6)||shops.some(p=>Math.hypot(p[0]-sx,p[1]-sz)<9)||Math.hypot(sx,sz)<22||armLines.some(a=>dseg(sx,sz,a)<22))return;shops.push([sx,sz]);shop(sx,sz,Math.atan2(-nx*q,-nz*q),nShop++)});
   return true}
- function shop(x,z,yaw,i){const g=new T.Group(),y=H(x,z),col=COLS[i%COLS.length];g.position.set(x,y,z);g.rotation.y=yaw;const B=(a,b,c)=>new T.BoxGeometry(a,b,c);
-  g.add(mesh(B(9,5.4,6.4),mt(col),0,2.7,0));g.add(mesh(B(9.6,.5,7),mt(0x7a5a44),0,5.65,0));const aw=mesh(B(9.4,.25,2.4),mt([0xd23a3a,0x2f8f4e,0xff9933][i%3]),0,4,3.9);aw.rotation.x=.3;g.add(aw);
-  g.add(mesh(B(1.7,3,.2),mt(0x3a2a1a),0,1.5,3.22));[-1,1].forEach(q=>g.add(mesh(B(2.2,1.6,.12),mt(0xffe9a8,{emissive:0xffd070,emissiveIntensity:.7}),q*2.9,2.5,3.22)));
+ function shop(x,z,yaw,i){const g=new T.Group(),y=H(x,z),col=COLS[i%COLS.length],ga=window.DS_assets&&DS_assets.make("shop_"+(i%3+1));g.position.set(x,y,z);g.rotation.y=yaw;const B=(a,b,c)=>new T.BoxGeometry(a,b,c);
+  if(ga)g.add(ga);else{g.add(mesh(B(9,5.4,6.4),mt(col),0,2.7,0));g.add(mesh(B(9.6,.5,7),mt(0x7a5a44),0,5.65,0));const aw=mesh(B(9.4,.25,2.4),mt([0xd23a3a,0x2f8f4e,0xff9933][i%3]),0,4,3.9);aw.rotation.x=.3;g.add(aw);
+  g.add(mesh(B(1.7,3,.2),mt(0x3a2a1a),0,1.5,3.22));[-1,1].forEach(q=>g.add(mesh(B(2.2,1.6,.12),mt(0xffe9a8,{emissive:0xffd070,emissiveIntensity:.7}),q*2.9,2.5,3.22)))}
   if(i%3===0){const l=LBL(NAMES[i%NAMES.length]);l.position.set(x,y+7.2,z);sc.add(l)}
   sc.add(g);sol.push({x,z,r:5});if(marks&&nMark<8&&i%11===2){nMark++;marks.push({k:"shop",name:"Roadside Bazaar — "+NAMES[i%NAMES.length],x,z,icon:"🛍",r:8})}}
  const pieces=(a,b,len)=>{const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/len)),p=[];for(let i=0;i<=n;i++)p.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);return p};
@@ -57,6 +57,6 @@ function build(sc,pi){const s=S(),plan=window.DS_cityPlan?DS_cityPlan(pi):{ring:
  if(cars.length)sc.userData.ringCars=cars}
 (function drive(){requestAnimationFrame(drive);const sc=X.curScene();if(!sc||!sc.userData.ringCars)return;const now=performance.now()/1000,dt=Math.min(.05,now-(drive.t||now));drive.t=now;
  sc.userData.ringCars.forEach(c=>{c.u+=c.dir*c.sp*dt;if(c.u>1)c.u-=1;if(c.u<0)c.u+=1;const x=c.e[0][0]+c.ux*c.L*c.u-c.uz*c.lane,z=c.e[0][1]+c.uz*c.L*c.u+c.ux*c.lane;c.g.position.set(x,X.Hh(x,z)+.06,z);c.g.rotation.y=-Math.atan2(c.uz*c.dir,c.ux*c.dir)})})();
-setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userData.solid||!sc.userData.marks||sc.userData.hw||s.view!=="world"||s.visit)return;const pi=s.selectedPlanet;if(!hab(pi))return;
+setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userData.solid||!sc.userData.marks||sc.userData.hw||s.view!=="world"||s.visit)return;const pi=s.selectedPlanet;if(!hab(pi)||(s.cont&&s.cont[pi]))return;
  sc.userData.hw=1;try{build(sc,pi)}catch(e){console.error("roads-highways",e)}},900);
 })();

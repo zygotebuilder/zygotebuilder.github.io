@@ -39,7 +39,7 @@ if(window.DS_ENT)DS_ENT.architect=()=>review();
 {const b=document.createElement("button");b.textContent="📐 City Designs";b.onclick=review;const nb=document.querySelector(".navbtns");if(nb)nb.appendChild(b)}
 
 /* ---------- the Architect in the world: at his drawing table near the Chowk ---------- */
-setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userData.marks||!sc.userData.solid||sc.userData.archt||s.view!=="world"||s.visit)return;const pi=s.selectedPlanet;if(!hab(pi))return;sc.userData.archt=1;
+setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userData.marks||!sc.userData.solid||sc.userData.archt||s.view!=="world"||s.visit)return;const pi=s.selectedPlanet;if(!hab(pi)||(s.cont&&s.cont[pi]))return;sc.userData.archt=1;
  const sol=sc.userData.solid,cand=[[12,24],[-12,24],[24,12],[-24,12],[12,-24],[-12,-24],[26,26],[-26,26]];let p=cand.find(c=>!sol.some(o=>Math.hypot(c[0]-o.x,c[1]-o.z)<o.r+5))||cand[0];
  const y=X.Hh(p[0],p[1]),g=new T.Group();g.position.set(p[0],y,p[1]);g.rotation.y=Math.atan2(-p[0],-p[1]);
  g.add(mesh(new T.BoxGeometry(5,.5,4),M3(0xcfc3a6),0,.25,0));g.add(mesh(new T.BoxGeometry(3.4,1,1.8),M3(0x6a4a2a),0,1,.4));g.add(mesh(new T.BoxGeometry(3,.05,1.5),M3(0xf4efe0),0,1.55,.4));[-1,1].forEach(sx=>g.add(mesh(new T.CylinderGeometry(.16,.16,2,8),M3(0xe8d9a0),sx*1.2,1.9,.9)));

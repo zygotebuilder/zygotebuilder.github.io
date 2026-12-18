@@ -58,6 +58,16 @@ const G=[
   ["Moon landing cinematic + walk",()=>{ensure();X.stop();DS_moonLanding(sel.pi,sel.moon)}],
   ["Moon Landings panel",()=>{ensure();tile("Moon Landings")}],
   ["Moon Expeditions panel",()=>{ensure();tile("Moon Expeditions")}]]],
+ ["🗺 World map & ships",[
+  ["Make selected world 60% water (ferries on)",()=>{const p=S().planets[sel.pi];p.unlocked=true;p.water=60;D.renderAll&&D.renderAll();D.toast("🧪 Water 60%")}],
+  ["World map of the selected world",()=>{ensure();DS_worldmap.open(sel.pi)}],
+  ["Walk to the Harbour",()=>{const p=S().planets[sel.pi];if(p.water<20)p.water=60;habOn||(window.DS_hab=()=>true,habOn=true);walk(sel.pi);setTimeout(()=>{const m=(X.curScene().userData.marks||[]).find(m=>m.k==="harbour");if(m){const st=X.curSt();st.x=m.x+m.r+4;st.z=m.z+6;st.a=-Math.PI/2}else D.toast("🧪 Harbour not built yet — retry in a second")},2600)}],
+  ["Sail now to the next continent",()=>{const pi=sel.pi,p=S().planets[pi];p.unlocked=true;if(p.water<20)p.water=60;ensure();const m=DS_worldmap.mapOf(pi),c=DS_worldmap.cur(pi),r=m.routes.find(q=>q.a===c||q.b===c);if(!r)return D.toast("🧪 No route from here");X.stop();DS_worldmap.voyage(pi,c,r.a===c?r.b:r.a)}],
+  ["Return to the home continent",()=>{(S().cont||(S().cont={}))[sel.pi]=0;D.toast("🧪 Home continent restored")}]]],
+ ["🎙 Voice pack",[
+  ["Export voice recording script (CSV)",()=>DS_VOICE.download()],
+  ["Voice mode: cycle recordings-first / human-only / synthetic / off",()=>{const o=["auto","human","ai","off"],n=o[(o.indexOf(DS_VOICE.mode)+1)%4];DS_VOICE.setMode(n);D.toast("🎙 Voice mode: "+n)}],
+  ["Speak a test line",()=>DS_speak("Tester","This is a test line for the voice pack.")]]],
  ["🗣 Voice & misc",[
   ["Speak a Maharaja/Maharani line",()=>{const r=S().ruler||{g:"king",name:"Tester"};DS_speak(D.rulerTitle?D.rulerTitle():"Maharaja","Jai Hind! The Gurukul is open to every child of the empire.")}],
   ["Voice on / off",()=>tile("Voice")],

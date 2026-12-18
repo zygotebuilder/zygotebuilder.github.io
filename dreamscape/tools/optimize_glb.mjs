@@ -1,0 +1,17 @@
+import {NodeIO} from '@gltf-transform/core';
+import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+import {dedup,prune,weld,simplify,textureCompress,meshopt,flatten,join,resample} from '@gltf-transform/functions';
+import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';
+import sharp from 'sharp';
+await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.ready;
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
+const [,,inp,out,ratio,tex]=process.argv;
+const doc=await io.read(inp);
+const count=d=>{let t=0;d.getRoot().listMeshes().forEach(m=>m.listPrimitives().forEach(p=>{const i=p.getIndices();t+=(i?i.getCount():p.getAttribute('POSITION').getCount())/3}));return Math.round(t)};
+console.log('before tris',count(doc));
+const steps=[dedup(),prune()];
+if(Number(ratio)<1)steps.push(weld(),simplify({simplifier:MeshoptSimplifier,ratio:Number(ratio),error:0.01,lockBorder:false}));
+steps.push(textureCompress({encoder:sharp,targetFormat:'webp',resize:[Number(tex),Number(tex)],quality:82}),prune(),meshopt({encoder:MeshoptEncoder,level:'medium'}));
+await doc.transform(...steps);
+console.log('after tris',count(doc));
+await io.write(out,doc);

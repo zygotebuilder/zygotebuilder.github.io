@@ -118,7 +118,8 @@ function ext(sc,x,z){const H=X.Hh,y=FP.reduce((s,p)=>s+H(x+p[0],z+p[1]),0)/FP.le
  for(let i=0;i<6;i++)a(SP(.5,0xff9933,-12+i*4.8,3.2,16,glow(0xffa030,.9)));
  a(C(.12,12,0xdddddd,-22,8,10));[0xff9933,0xffffff,0x138808].forEach((c,i)=>a(B(.08,.9,3.4,c,-22,13.2-i*.9,11.7)));
  for(let i=0;i<8;i++){const ax=-34+i*9.6;if(Math.abs(ax)<8)continue;a(C(.4,3,0x6a4a2a,ax,1.5,22));a(SP(2,0x2f8f4e,ax,4.2,22))}
- flatten(sc,x,z,y);const ga=[];[-1,1].forEach(sx=>a(B(15,3.4,.8,0xcfc3a6,sx*15.5,1.7+.8,19)));[-8,8].forEach(px=>{a(C(.9,6,0xe8dcc0,px,3.8,19));a(SP(1,0xffd56b,px,7.2,19,{metalness:.8}))});door(g,ga,-8,19,7.6,5.2,1,0x6a3a1a);door(g,ga,8,19,7.6,5.2,-1,0x6a3a1a);sc.userData.guruGate={arr:ga,x,z:z+19};sc.add(g);return g}
+ const gmod=window.DS_assets&&DS_assets.make("gurukul_exterior");if(gmod){g.children.slice(1,2).forEach(o=>0);g.children.slice().forEach(o=>{if(o.geometry&&o.geometry.parameters&&o.geometry.parameters.height===9)return;g.remove(o)});g.add(gmod)}
+ flatten(sc,x,z,y);{const fl2=sc.userData.floors;if(fl2)fl2.push((px,pz)=>{const dx=px-x,dz=pz-z,inr=(w,d,c)=>Math.abs(dx)<w/2&&Math.abs(dz-c)<d/2;if(inr(34,16,-4))return y+13;if(Math.abs(Math.abs(dx)-19)<4.5&&Math.abs(dz+6)<4.5)return y+17;let h=null;if(inr(40,30,2))h=y+2.4;else if(inr(46,36,0))h=y+1.6;if(Math.abs(dx)<9&&dz>17&&dz<21){const r=y+2.4-(dz-17)/4*2.4;if(h==null||r>h)h=r}return h})}const ga=[];[-1,1].forEach(sx=>a(B(15,3.4,.8,0xcfc3a6,sx*15.5,1.7+.8,19)));[-8,8].forEach(px=>{a(C(.9,6,0xe8dcc0,px,3.8,19));a(SP(1,0xffd56b,px,7.2,19,{metalness:.8}))});door(g,ga,-8,19,7.6,5.2,1,0x6a3a1a);door(g,ga,8,19,7.6,5.2,-1,0x6a3a1a);sc.userData.guruGate={arr:ga,x,z:z+19};sc.add(g);return g}
 /* land check: the whole footprint must be dry and flat, with water, shores, rivers and the sea kept well away */
 const hasRoom=(sc,x,z,wl,ring,rs)=>{const H=X.Hh,hs=FP.map(p=>H(x+p[0],z+p[1]));if(Math.min(...hs)<wl+1.2||Math.max(...hs)-Math.min(...hs)>3)return false;
  for(let k=0;k<16;k++){const a=k*.3927;if(H(x+Math.cos(a)*ring,z+Math.sin(a)*ring)<wl+.4)return false}
@@ -127,12 +128,12 @@ const hasRoom=(sc,x,z,wl,ring,rs)=>{const H=X.Hh,hs=FP.map(p=>H(x+p[0],z+p[1]));
  if((sc.userData.roads||[]).some(r=>r.x0!=null&&dseg(x,z,r)<24))return false;return true};
 function dseg(x,z,r){const dx=r.x1-r.x0,dz=r.z1-r.z0,l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-r.x0)*dx+(z-r.z0)*dz)/l));return Math.hypot(x-r.x0-dx*u,z-r.z0-dz*u)}
 setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userData.marks||!sc.userData.solid||sc.userData.guru||s.view!=="world"||s.visit)return;
- const pi=s.selectedPlanet;if(!hab(pi))return;sc.userData.guru=1;const g=G(),wl=-2+s.planets[pi].water*.017;let p=g.pos[pi];
+ const pi=s.selectedPlanet;if(!hab(pi)||(s.cont&&s.cont[pi]))return;sc.userData.guru=1;const g=G(),wl=-2+s.planets[pi].water*.017;let p=g.pos[pi];
  if(p&&!hasRoom({userData:{solid:[]}},p.x,p.z,wl,14,30))p=null; /* an older saved spot that is wet or on a shore is re-chosen */
  if(!p){for(const[ring,rs]of[[36,60],[28,50],[20,40]]){for(let r=70;r<=300&&!p;r+=10)for(let k=0;k<24&&!p;k++){const a=k*.2618+r*.013,x=Math.cos(a)*r,z=Math.sin(a)*r;if(hasRoom(sc,x,z,wl,ring,rs))p={x,z}}if(p)break}
   if(p){g.pos[pi]=p;D.save()}else{D.toast("🎓 No safe dry land for the Gurukul has been found on this world yet.");return}}
  const gr=ext(sc,p.x,p.z),gy=gr.position.y;const lb=window.DS_H&&DS_H.label&&LBL("🎓 Gurukul — Vidya Mahavihara · "+PL(pi).n);if(lb){lb.position.set(p.x,gy+34,p.z);sc.add(lb)}
- sc.userData.solid.push({x:p.x,z:p.z,r:24});sc.userData.marks.push({k:"gurukul",name:"Gurukul — Vidya Mahavihara",x:p.x,z:p.z,icon:"🎓",r:32})},700);
+ sc.userData.solid.push({x:p.x,z:p.z,r:24,pass:true});sc.userData.marks.push({k:"gurukul",name:"Gurukul — Vidya Mahavihara",x:p.x,z:p.z,icon:"🎓",r:32})},700);
 (function gateLoop(){requestAnimationFrame(gateLoop);const sc=X.curScene(),st=X.curSt();if(!sc||!st||!sc.userData.guruGate)return;const q=sc.userData.guruGate,near=Math.hypot(st.x-q.x,st.z-q.z)<34;q.arr.forEach(d=>d.target=near?1:0);animDoors(q.arr,.016)})();
 if(window.DS_ENT)DS_ENT.gurukul=m=>openCampus({sav:Object.assign({},X.curSt()||{})});
 
