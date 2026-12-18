@@ -91,3 +91,8 @@ If the GLB is absent or fails to load, the existing procedural Mahal remains as 
 5. For buildings the player must not enter, add a collision footprint. If the building has stairs or walkable raised surfaces, provide a walk-map JSON and register its path as `walk` in the manifest; only cells marked as walkable become traversable.
 
 Keep model origins sensible, use metres, and prefer GLB with embedded compressed textures. Do not dispose geometries/materials returned by `DS_assets.make()`; clones intentionally share immutable GPU resources.
+
+
+## New asset slots (December 2026)
+- `child_citizen_1`, `child_citizen_2`, `child_citizen_3`: optional child NPC GLB models. Until supplied, the game uses scaled procedural citizens.
+- `planetary_hospital`: optional hospital building GLB model slot. The hospital currently exists as a buildable planetary facility and can later be given this model.

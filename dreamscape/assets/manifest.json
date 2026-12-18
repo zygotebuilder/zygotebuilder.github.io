@@ -143,6 +143,38 @@
       "yaw": 0,
       "kind": "structure",
       "walk": "models/buildings/kartavya-path-mahal.walk.json"
+    },
+    "child_citizen_1": {
+      "file": "",
+      "fit": {
+        "h": 1.15
+      },
+      "yaw": 0,
+      "notes": "Reserved slot for a child NPC GLB asset. Empty file uses the procedural child placeholder."
+    },
+    "child_citizen_2": {
+      "file": "",
+      "fit": {
+        "h": 1.15
+      },
+      "yaw": 0,
+      "notes": "Reserved slot for a child NPC GLB asset. Empty file uses the procedural child placeholder."
+    },
+    "child_citizen_3": {
+      "file": "",
+      "fit": {
+        "h": 1.15
+      },
+      "yaw": 0,
+      "notes": "Reserved slot for a child NPC GLB asset. Empty file uses the procedural child placeholder."
+    },
+    "planetary_hospital": {
+      "file": "",
+      "fit": {
+        "h": 8
+      },
+      "yaw": 0,
+      "notes": "Reserved slot for a planetary hospital building GLB asset."
     }
   },
   "textures": {},
