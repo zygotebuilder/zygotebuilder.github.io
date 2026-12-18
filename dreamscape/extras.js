@@ -32,7 +32,12 @@ const mb=document.createElement("button");mb.textContent="🔊";mb.onclick=()=>{
 
 /* ---------- SCENE CONTROL ---------- */
 let running=false;
-function start(s,cinema){const old=cur;if(old&&old!==s&&old.scene)old.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});cur=s;cv.classList.add("on");$("app").classList.toggle("cinema",!!cinema);size();if(!running){running=true;let l=performance.now();(function loop(n){if(!cur){running=false;return}const dt=Math.min(.05,(n-l)/1000);l=n;cur.update(n/1000,dt);R.render(cur.scene,cur.cam);requestAnimationFrame(loop)})(l)}}
+function disposeScene(scene){const geometries=new Set(),materials=new Set(),textures=new Set();
+ scene.traverse(o=>{const g=o.geometry;if(g&&!g.userData?.dsSharedAsset&&!geometries.has(g)){geometries.add(g);g.dispose()}
+  [].concat(o.material||[]).forEach(m=>{if(!m||m.userData?.dsSharedAsset||materials.has(m))return;materials.add(m);
+   Object.keys(m).forEach(k=>{const t=m[k];if(t&&t.isTexture&&t.userData?.dsSceneOwned&&!t.userData?.dsSharedAsset&&!textures.has(t)){textures.add(t);t.dispose()}});m.dispose()})
+ })}
+function start(s,cinema){const old=cur;if(old&&old!==s&&old.scene)disposeScene(old.scene);cur=s;cv.classList.add("on");$("app").classList.toggle("cinema",!!cinema);size();if(!running){running=true;let l=performance.now();(function loop(n){if(!cur){running=false;return}const dt=Math.min(.05,(n-l)/1000);l=n;cur.update(n/1000,dt);R.render(cur.scene,cur.cam);requestAnimationFrame(loop)})(l)}}
 function stop(){cur=null;cv.classList.remove("on");$("app").classList.remove("cinema")}
 function say(who,txt){$("court").style.display="block";$("cWho").textContent=who;$("cTxt").textContent=txt;$("cBtns").innerHTML=""}
 const hideSay=()=>$("court").style.display="none";
@@ -125,14 +130,14 @@ const PZ=(x,z)=>Math.max(0,Math.min(1,Math.max(Math.abs(x)-170,Math.abs(z-5)-125
 const sig=()=>{const S=D.S,p=S.planets[S.selectedPlanet];return S.selectedPlanet+"|"+(S.story&&S.story.legacy?S.story.legacy.length:0)+"|"+(window.DS_story?1:0)+(window.DS_agency?1:0)+"|"+(S.story&&S.story.dyson?(S.story.dyson.h/4|0):0)+"|"+(S.end&&S.end.mode||"")+"|"+(S.visit?S.visit.k:"")+"|"+(p.hab?"H":"")+(p.cities?p.cities.map(c=>c.lvl).join(""):"")+"|"+Object.values(p.buildings).join(",")+"|"+(p.biosphere/5|0)+"|"+(p.water/5|0)+"|"+(p.population/6|0)+"|"+(p.pollution/10|0)};
 function stars(sc,n,r){const a=[];for(let i=0;i<n;i++){const u=rnd()*6.28,v=Math.acos(2*rnd()-1);a.push(r*Math.sin(v)*Math.cos(u),Math.abs(r*Math.cos(v)),r*Math.sin(v)*Math.sin(u))}
  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.4,fog:false,transparent:true}));sc.add(p);return p}
-function noiseTex(rep){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),im=x.createImageData(256,256);for(let i=0;i<65536;i++){const n=Math.sin(i%256*.31)*Math.cos((i>>8)*.27)*.5+Math.random()*.5,v=205+n*50;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return t}
+function noiseTex(rep){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d"),im=x.createImageData(256,256);for(let i=0;i<65536;i++){const n=Math.sin(i%256*.31)*Math.cos((i>>8)*.27)*.5+Math.random()*.5,v=205+n*50;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.userData.dsSceneOwned=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return t}
 function skyDome(top,bot){const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:new T.Color(top)},b:{value:new T.Color(bot)}},vertexShader:"varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"uniform vec3 t,b;varying vec3 p;void main(){float h=clamp(p.y*1.4+.1,0.,1.);gl_FragColor=vec4(mix(b,t,pow(h,.7)),1.);}"});const s=new T.Mesh(new T.SphereGeometry(500,24,16),m);s.userData.noShadow=1;s.renderOrder=-1;return s}
 function buildWalk(st){
  const S=D.S,V=window.DS_visit?DS_visit():null,i=V?V.i:S.selectedPlanet,c=V?V.c:D.PLANETS[i],p=V?V.p:S.planets[i],id=c.id;const ct=(S.cont&&S.cont[i])||0;seed=7+i+ct*13;WV.r=p.water>=20?1:0;WV.s=p.water>=50?1:0;WV.p=i*1.7+ct*2.9;WV.base=Math.max(0,-2+p.water*.017+1.2);WV.c=p.water>=35?1:0;st=st&&st.i===i?st:{i,x:0,z:14,a:Math.PI};
  const sc=new T.Scene(),sky=new T.Color(c.sky[1]).lerp(new T.Color(0x1a1008),p.pollution/200);sc.background=sky;sc.fog=new T.Fog(sky,25,140);const solids=[];sc.userData.solid=solids;const floors=sc.userData.floors=[];
- const hemi=new T.HemisphereLight(0xcfe4ff,0x334455,.7);sc.add(hemi);const sun=new T.DirectionalLight(0xfff0d0,1.7);sun.position.set(30,50,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sh=sun.shadow.camera;sh.left=sh.bottom=-45;sh.right=sh.top=45;sh.near=1;sh.far=160;sun.shadow.bias=-.0004;sc.add(sun);sc.add(sun.target);
+ const hemi=new T.HemisphereLight(0xcfe4ff,0x334455,.7);sc.add(hemi);const sun=new T.DirectionalLight(0xfff0d0,1.7);sun.position.set(30,50,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const sh=sun.shadow.camera;sh.left=sh.bottom=-45;sh.right=sh.top=45;sh.near=1;sh.far=160;sun.shadow.bias=-.0004;sc.add(sun);sc.add(sun.target);
  const skyM=skyDome(c.sky[0],sky);skyM.add(mesh(new T.SphereGeometry(16,16,12),new T.MeshBasicMaterial({color:0xfff2c0,fog:false}),216,360,144));skyM.add(mesh(new T.SphereGeometry(30,16,12),new T.MeshBasicMaterial({color:0xffe9b0,transparent:true,opacity:.18,fog:false,depthWrite:false}),216,360,144));
- const g=new T.PlaneGeometry(900,900,220,220);g.rotateX(-Math.PI/2);const pa=g.attributes.position,col=[],base=new T.Color(c.col).lerp(new T.Color(0x3f9a4f),p.biosphere/160).lerp(new T.Color(0x2a2018),p.pollution/250);
+ const g=new T.PlaneGeometry(900,900,180,180);g.rotateX(-Math.PI/2);const pa=g.attributes.position,col=[],base=new T.Color(c.col).lerp(new T.Color(0x3f9a4f),p.biosphere/160).lerp(new T.Color(0x2a2018),p.pollution/250);
  for(let k=0;k<pa.count;k++){const x=pa.getX(k),z=pa.getZ(k),s=.85+.3*Math.abs(Math.sin(x*.3)*Math.cos(z*.27));pa.setY(k,Hh(x,z)+(Math.hypot(x,z)>14?Math.sin(x*1.3)*Math.cos(z*1.1)*.18*PZ(x,z):0));const hh=pa.getY(k),w0=-2+p.water*.017,rk=hh>3?Math.min(1,(hh-3)/3):0,sh=hh<w0+.5?1:0,cc=base.clone().lerp(new T.Color(0x8a8a92),rk*.7).lerp(new T.Color(0xcdbf95),sh*.8);col.push(cc.r*s,cc.g*s,cc.b*s)}
  g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.computeVertexNormals();sc.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,map:noiseTex(220),bumpMap:noiseTex(220),bumpScale:.7})));
  const wl=-2+p.water*.017;let wm=null;if(p.water>4||id==="jala"){wm=mesh(new T.PlaneGeometry(900,900),M3(0x1f6fb8,{transparent:true,opacity:.78,roughness:.05,metalness:.6}),0,wl,0);wm.rotation.x=-Math.PI/2;sc.add(wm)}
@@ -161,16 +166,32 @@ function buildWalk(st){
   if(k==="shield")o.add(mesh(new T.SphereGeometry(3,18,12),M3(0x59e7ff,{transparent:true,opacity:.22,emissive:0x59e7ff,emissiveIntensity:.5}),0,0,0));
   const side=(k==="solar"||k==="bioreactor"||k==="terraform"||k==="purifier")?-1:1,ix=SL[side<0?0:1]++;if(ix<9){const zz=-26+ix*7.5,xx=side*11;o.add(mesh(new T.BoxGeometry(7.5,2.4,7.5),M3(0xcfc6b4,{roughness:.9}),0,-1.1,0));o.position.set(xx,Hh(xx,zz),zz);o.rotation.y=side<0?1.5708:-1.5708;sc.add(o);solids.push({x:xx,z:zz,r:3.4})}n++}});
  for(let k=0;k<(window.DS_hab&&!DS_hab(i)?0:0);k++){const cz=mesh(new T.ConeGeometry(.3,1.3,6),M3([0xff9933,0x3a8fd6,0xe85a8a,0x74e7a5][k%4]));place(cz,6,30);cz.position.y=.65;cit.push(cz)}
- const ex=V?(window.DS_tamCity?DS_tamCity(sc,V,st):null):(window.DS_legacy?DS_legacy(sc,i,st):null);const sp=window.DS_hab&&!DS_hab(i)?{suit:1}:null,pl=ruler(sp?{suit:1,royal:1}:null),fo=aides(sp);sc.add(pl);fo.forEach(f=>sc.add(f));const camr=cam();sc.traverse(o=>{if(o.isMesh&&!o.userData.noShadow&&!(o.material&&o.material.isShaderMaterial)){o.castShadow=true;o.receiveShadow=true}});sc.add(skyM);const clouds=[];if(p.atmosphere>40&&id!=="agni")for(let k=0;k<12;k++){const cg=new T.Group();for(let j=0;j<4;j++)cg.add(mesh(new T.SphereGeometry(5+rnd()*5,10,8),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75,roughness:1,emissive:0x333a44}),j*6,rnd()*2,rnd()*5));cg.position.set(-200+rnd()*400,65+rnd()*35,-200+rnd()*400);cg.userData.noShadow=1;sc.add(cg);clouds.push(cg)}
+ const floorAt=(x,z)=>{let h=Math.max(Hh(x,z),wl);for(let i=0;i<floors.length;i++){const v=floors[i](x,z);if(v!=null&&v>h)h=v}return h};
+ const blocked=(x,z)=>solids.some(o=>{if(o.pass)return false;const d=Math.hypot(x-o.x,z-o.z);if(d>=(o.blockRadius||o.r*.82))return false;
+  if(o.walkableFloor&&o.walkableFloor(x,z)!=null)return false;return true});
+ const canStep=(x,z,fromY)=>{if(Hh(x,z)<wl+.05||blocked(x,z))return null;const y=floorAt(x,z);return y-fromY<=.62?y:null};
+ const cameraBlocked=(x,z)=>solids.some(o=>{if(o.pass)return false;const d=Math.hypot(x-o.x,z-o.z);if(d>=o.r)return false;return !(o.walkableFloor&&o.walkableFloor(x,z)!=null)});
+ const ex=V?(window.DS_tamCity?DS_tamCity(sc,V,st):null):(window.DS_legacy?DS_legacy(sc,i,st):null);const sp=window.DS_hab&&!DS_hab(i)?{suit:1}:null,pl=ruler(sp?{suit:1,royal:1}:null),fo=aides(sp);sc.add(pl);fo.forEach(f=>sc.add(f));const camr=cam();sc.traverse(o=>{if(o.isMesh&&!o.userData.noShadow&&!(o.material&&o.material.isShaderMaterial)){
+  const count=o.geometry&&o.geometry.attributes&&o.geometry.attributes.position?o.geometry.attributes.position.count:0;
+  o.castShadow=!!(o.isSkinnedMesh||o.userData.castShadow||count>200);o.receiveShadow=true
+ }});sc.add(skyM);const clouds=[];if(p.atmosphere>40&&id!=="agni")for(let k=0;k<12;k++){const cg=new T.Group();for(let j=0;j<4;j++)cg.add(mesh(new T.SphereGeometry(5+rnd()*5,10,8),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75,roughness:1,emissive:0x333a44}),j*6,rnd()*2,rnd()*5));cg.position.set(-200+rnd()*400,65+rnd()*35,-200+rnd()*400);cg.userData.noShadow=1;sc.add(cg);clouds.push(cg)}
  return{scene:sc,cam:camr,st,sg:sig(),ck:0,update(t,dt){
   skyM.position.copy(camr.position);sun.position.set(st.x+30,50,st.z+20);sun.target.position.set(st.x,0,st.z);
   if(window.DS_env)DS_env(t,{sun,hemi,skyM,sc,st});
   const mv=(keys.ArrowUp||keys.w||held)?1:(keys.ArrowDown||keys.s)?-.6:0;st.a+=((keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0))*dt*2.2+turn;turn=0;
-  if(st.fy==null)st.fy=Math.max(Hh(st.x,st.z),wl);const sp=9*((keys.Shift||window.DS_run)?1.9:1),nx=st.x+Math.sin(st.a)*mv*dt*sp,nz=st.z+Math.cos(st.a)*mv*dt*sp,fl=(x,z)=>{let h=Math.max(Hh(x,z),wl);for(let i=0;i<floors.length;i++){const v=floors[i](x,z);if(v!=null&&v>h)h=v}return h},okp=(x,z)=>Hh(x,z)>=wl+.05&&fl(x,z)-st.fy<=.62&&!solids.some(o=>{if(o.pass)return false;const d=Math.hypot(x-o.x,z-o.z);return d<o.r*.82&&d<Math.hypot(st.x-o.x,st.z-o.z)});if(okp(nx,nz)){st.x=nx;st.z=nz}else if(okp(nx,st.z))st.x=nx;else if(okp(st.x,nz))st.z=nz;const r=Math.hypot(st.x,st.z);if(r>440){st.x*=440/r;st.z*=440/r}
-  st.fy+=(fl(st.x,st.z)-st.fy)*Math.min(1,dt*14);const y=st.fy;pl.position.set(st.x,y+Math.abs(Math.sin(t*9))*.07*Math.abs(mv),st.z);pl.rotation.y=st.a;anim(pl,t,Math.abs(mv));
+   if(st.fy==null)st.fy=floorAt(st.x,st.z);
+  const speed=9*((keys.Shift||window.DS_run)?1.9:1),dx=Math.sin(st.a)*mv*dt*speed,dz=Math.cos(st.a)*mv*dt*speed,dist=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(dist/.22));
+  let px=st.x,pz=st.z,py=floorAt(px,pz);
+  for(let q=1;q<=steps;q++){const tx=st.x+dx*q/steps,tz=st.z+dz*q/steps,hy=canStep(tx,tz,py);
+   if(hy!=null){px=tx;pz=tz;py=hy;continue}
+   const hx=canStep(tx,pz,py);if(hx!=null){px=tx;py=hx;continue}
+   const hz=canStep(px,tz,py);if(hz!=null){pz=tz;py=hz;continue}break
+  }
+  st.x=px;st.z=pz;const r0=Math.hypot(st.x,st.z);if(r0>440){st.x*=440/r0;st.z*=440/r0;py=floorAt(st.x,st.z)}
+  st.fy=py;const y=st.fy;pl.position.set(st.x,y+Math.abs(Math.sin(t*9))*.07*Math.abs(mv),st.z);pl.rotation.y=st.a;anim(pl,t,Math.abs(mv));
   const f=[Math.sin(st.a),Math.cos(st.a)],L=[Math.cos(st.a),-Math.sin(st.a)];
-  fo.forEach((q,k)=>{const s=k?-1:1;let tx=st.x-f[0]*2.8+L[0]*2.2*s,tz=st.z-f[1]*2.8+L[1]*2.2*s;if(Hh(tx,tz)<wl+.05){tx=st.x;tz=st.z}const dd=Math.hypot(tx-q.position.x,tz-q.position.z);q.position.x+=(tx-q.position.x)*dt*3;q.position.z+=(tz-q.position.z)*dt*3;q.position.y=fl(q.position.x,q.position.z);q.rotation.y=st.a;anim(q,t+k,Math.min(1,dd*1.2))});
-  if(window.DS_topview){camr.position.lerp(new T.Vector3(st.x,y+88,st.z+.01),.12);camr.lookAt(st.x,y,st.z)}else{let dd=8;while(dd>2.4&&solids.some(o=>!o.pass&&Math.hypot(st.x-f[0]*dd-o.x,st.z-f[1]*dd-o.z)<o.r))dd-=1.5;const cp=new T.Vector3(st.x-f[0]*dd,y+4.6+(8-dd)*.5,st.z-f[1]*dd);camr.position.lerp(cp,.1);camr.lookAt(st.x,y+1.6,st.z)}
+  fo.forEach((q,k)=>{const s=k?-1:1;let tx=st.x-f[0]*2.8+L[0]*2.2*s,tz=st.z-f[1]*2.8+L[1]*2.2*s;if(Hh(tx,tz)<wl+.05){tx=st.x;tz=st.z}const dd=Math.hypot(tx-q.position.x,tz-q.position.z);q.position.x+=(tx-q.position.x)*dt*3;q.position.z+=(tz-q.position.z)*dt*3;q.position.y=floorAt(q.position.x,q.position.z);q.rotation.y=st.a;anim(q,t+k,Math.min(1,dd*1.2))});
+  if(window.DS_topview){camr.position.lerp(new T.Vector3(st.x,y+88,st.z+.01),.12);camr.lookAt(st.x,y,st.z)}else{let dd=8;while(dd>2.4&&cameraBlocked(st.x-f[0]*dd,st.z-f[1]*dd))dd-=1.5;const cp=new T.Vector3(st.x-f[0]*dd,y+4.6+(8-dd)*.5,st.z-f[1]*dd);camr.position.lerp(cp,.1);camr.lookAt(st.x,y+1.6,st.z)}
   if(wm)wm.position.y=wl+Math.sin(t*1.3)*.12;clouds.forEach(c=>{c.position.x+=dt*1.5;if(c.position.x>220)c.position.x=-220});items.forEach((o,k)=>{o.rotation.y+=dt*.8;if(id==="vayu"||id==="soma")o.position.x+=dt*.6;else if(id==="akasha")o.position.y+=Math.sin(t+k)*.01});
   cit.forEach((o,k)=>o.position.y=.65+Math.abs(Math.sin(t*3+k))*.15);fx.forEach(fn=>fn(dt));if(light)light.intensity=Math.random()<.015?3.5:Math.max(0,light.intensity-dt*8);
   if(ex)ex(t,dt,st,pl,fo);
@@ -199,7 +220,9 @@ function buildCourt(){
   for(const k in M){M[k].scale.setScalar(k===who?1.08:1);anim(M[k],t,0,k===who)}anim(K,t,0,who==="King")}}
 }
 let courtBusy=false;
-window.DS_court=(e,s)=>{if(courtBusy)return;courtBusy=true;$("modal").classList.remove("show");const prev=cur,sv=D.S.view;const sc=buildCourt();sc.lock=1;start(sc,true);musicOverride="court";syncMusic();
+window.DS_court=(e,s)=>{if(courtBusy)return;
+ const assets=window.DS_assets;if(assets&&!assets.ready){if(!window.__dsCourtPending){window.__dsCourtPending=true;if(D.toast)D.toast("Loading 3D character assets…");assets.readyPromise.then(()=>{window.__dsCourtPending=false;window.DS_court(e,s)})}return}
+ courtBusy=true;$("modal").classList.remove("show");const prev=cur,sv=D.S.view;const sc=buildCourt();sc.lock=1;start(sc,true);musicOverride="court";syncMusic();
  const A=addr(),L=[["Mahamatya",`Jai ho, ${A}! The court is assembled. The matter of ${e[0]} demands your attention.`],["Mahamatya",e[1]],["Rajguru",`"${s}" — so teaches Chanakya.`],["Senapati","The court awaits your decision."]];let k=0;
  const next=()=>{if(k<L.length){const[w,t]=L[k++];sc.setWho(w);say(w,t);const b=document.createElement("button");b.innerHTML="Continue ▶";b.onclick=next;$("cBtns").appendChild(b)}else choose()};
  const choose=()=>{sc.setWho("King");say(D.rulerTitle(),"What is your decree?");e.slice(2).forEach((o,i)=>{const b=document.createElement("button");b.innerHTML=`<b>${o[0]}</b><small>${o[1]}</small>`;b.onclick=()=>{

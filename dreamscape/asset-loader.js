@@ -5,8 +5,16 @@
 if(!window.THREE||!window.DS3)return;
 const T=THREE,X=DS3;
 const V=window.DS_BUILD||"";
-const A=window.DS_assets={manifest:{models:{}},cache:{},errors:{},ready:false,
+let readyResolve;const readyPromise=new Promise(resolve=>{readyResolve=resolve});
+const A=window.DS_assets={manifest:{models:{}},cache:{},errors:{},ready:false,readyPromise,
+ finish(){if(A.ready)return;A.ready=true;readyResolve(A)},
  has(id){return !!A.cache[id]},
+ /* One small, consistent API for every future GLB: make() returns a fitted clone;
+    spawn() also parents and positions it. Geometry/materials stay shared and immutable. */
+ spawn(id,parent,transform){const g=A.make(id);if(!g)return null;transform=transform||{};
+  if(transform.position){const p=transform.position;g.position.set(Number(p.x)||0,Number(p.y)||0,Number(p.z)||0)}
+  if(transform.rotation!=null){if(typeof transform.rotation==="number")g.rotation.y=transform.rotation;else g.rotation.set(Number(transform.rotation.x)||0,Number(transform.rotation.y)||0,Number(transform.rotation.z)||0)}
+  if(parent)parent.add(g);return g},
  /* returns a fresh clone of the model, sized and centred as the manifest says, or null when the model is not available */
  make(id){const c=A.cache[id];if(!c)return null;
   const root=(T.SkeletonUtils&&T.SkeletonUtils.clone)?T.SkeletonUtils.clone(c.scene):c.scene.clone(true),g=new T.Group();g.add(root);
@@ -92,7 +100,22 @@ const A=window.DS_assets={manifest:{models:{}},cache:{},errors:{},ready:false,
    root.position.x-=cen.x;root.position.z-=cen.z;root.position.y-=b2.min.y;
    if(m.y)root.position.y+=m.y;root.rotation.y=(m.yaw||0)*Math.PI/180;root.updateMatrixWorld(true);
   }
-  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.userData.asset=id;
+  /* SkeletonUtils.clone deliberately shares immutable GPU resources. Mark them so
+     scene teardown never disposes a model that another clone still uses. */
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+   if(o.geometry){o.geometry.userData=o.geometry.userData||{};o.geometry.userData.dsSharedAsset=true}
+   const mats=[].concat(o.material||[]);mats.forEach(mm=>{if(!mm)return;mm.userData=mm.userData||{};mm.userData.dsSharedAsset=true;
+    Object.keys(mm).forEach(k=>{const v=mm[k];if(v&&v.isTexture){v.userData=v.userData||{};v.userData.dsSharedAsset=true}})})}});g.userData.asset=id;
+  if(id==="mahamatya"){
+   const parts={};root.traverse(o=>{const n=String(o.name||"").toLowerCase();
+    if(n.includes("head"))parts.head=o;
+    else if(n.includes("right arm"))parts.rightArm=o;
+    else if(n.includes("left arm"))parts.leftArm=o;
+   });
+   const snap=o=>o?{x:o.rotation.x,y:o.rotation.y,z:o.rotation.z}:null;
+   g.userData.dsTalkRig={head:parts.head,rightArm:parts.rightArm,leftArm:parts.leftArm,
+    base:{head:snap(parts.head),rightArm:snap(parts.rightArm),leftArm:snap(parts.leftArm)}};
+  }
   if(c.anims&&c.anims.length){const mixer=new T.AnimationMixer(root),acts={};c.anims.forEach(cl=>{const n=cl.name.toLowerCase();const role=/idle|stand|breath/.test(n)?"idle":/walk|run|stride/.test(n)?"walk":/talk|speak|gest/.test(n)?"talk":null;if(role&&!acts[role])acts[role]=mixer.clipAction(cl)});
    if(!acts.idle)acts.idle=mixer.clipAction(c.anims[0]);g.userData.mix={mixer,acts,cur:null,t:null};acts.idle.play();g.userData.mix.cur="idle"}
   return g}};
@@ -102,12 +125,23 @@ const count=p=>{let n=0;while(A.cache[p+(n+1)])n++;return n};
 X.person=function(col,q,crown,opts){let id=null;if(opts&&typeof opts.asset==="string"&&A.has(opts.asset))id=opts.asset;else if(crown&&!q&&A.has("ruler_king"))id="ruler_king";else if(crown&&q&&A.has("ruler_queen"))id="ruler_queen";else if(opts&&opts.suit&&A.has("astronaut"))id="astronaut";
  else{const p=q?"citizen_female_":"citizen_male_",n=count(p);if(n)id=p+(1+((q?nf++:nm++)%n))}
  if(id){const g=A.make(id);if(g)return g}return op.apply(X,arguments)};
-X.anim=function(g,t,m,talk){const mx=g&&g.userData&&g.userData.mix;if(!mx)return oa.apply(X,arguments);const dt=mx.t==null?0:Math.max(0,Math.min(.1,t-mx.t));mx.t=t;const want=talk&&mx.acts.talk?"talk":(m>.2&&mx.acts.walk)?"walk":"idle",a=mx.acts[want]||mx.acts.idle;
+X.anim=function(g,t,m,talk){const mx=g&&g.userData&&g.userData.mix;if(!mx){
+  const r=g&&g.userData&&g.userData.dsTalkRig;if(!r)return oa.apply(X,arguments);
+  /* The supplied Mahamatya GLB is a static, unrigged model (no animation clips).
+     Animate its named head/arms so the same asset visibly speaks in the court. */
+  const pose=(o,b,x,y,z)=>{if(o&&b)o.rotation.set(b.x+x,b.y+y,b.z+z)};
+  const beat=t*2.4;
+  pose(r.head,r.base.head,talk?Math.sin(beat)*.035:Math.sin(t*.7)*.012,talk?Math.sin(beat*.72)*.10:Math.sin(t*.45)*.018,0);
+  pose(r.rightArm,r.base.rightArm,talk?-.13+Math.sin(beat)*.08:0,0,talk?-.12+Math.sin(beat*.8)*.08:0);
+  pose(r.leftArm,r.base.leftArm,talk?-.05+Math.sin(beat*.8)*.035:0,0,talk?.035:0);
+  return oa.apply(X,arguments)
+ }
+ const dt=mx.t==null?0:Math.max(0,Math.min(.1,t-mx.t));mx.t=t;const want=talk&&mx.acts.talk?"talk":(m>.2&&mx.acts.walk)?"walk":"idle",a=mx.acts[want]||mx.acts.idle;
  if(a&&want!==mx.cur){const b=mx.acts[mx.cur];a.reset().play();if(b&&b!==a)b.crossFadeTo(a,.25,false);mx.cur=want}mx.mixer.update(dt)};
 function script(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 (async()=>{if(location.protocol!=="file:")try{const r=await fetch("assets/manifest.json?v="+V);if(r.ok)A.manifest=await r.json()}catch(e){}
- const ids=Object.keys(A.manifest.models||{}).filter(k=>A.manifest.models[k].file);if(!ids.length){A.ready=true;return}
- try{await script("libs/GLTFLoader.js?v="+V);await script("libs/SkeletonUtils.js?v="+V);try{await script("libs/DRACOLoader.js?v="+V)}catch(e){}}catch(e){console.warn("loaders missing");A.ready=true;return}
+ const ids=Object.keys(A.manifest.models||{}).filter(k=>A.manifest.models[k].file);if(!ids.length){A.finish();return}
+ try{await script("libs/GLTFLoader.js?v="+V);await script("libs/SkeletonUtils.js?v="+V);try{await script("libs/DRACOLoader.js?v="+V)}catch(e){}}catch(e){console.warn("loaders missing");A.finish();return}
  let meshopt=null;
  /* Meshopt-compressed models (smaller downloads) need this decoder. It ships in libs/, with a CDN as a backup. */
  try{await script("libs/meshopt_decoder.js?v="+V);if(window.MeshoptDecoder){meshopt=window.MeshoptDecoder;await meshopt.ready}}catch(e){
@@ -119,8 +153,8 @@ function script(src){return new Promise((res,rej)=>{const s=document.createEleme
   console.info("[assets] loading",id,"assets/"+m.file);
   L.load("assets/"+m.file+"?v="+V,g=>{g.scene.traverse(o=>{if(o.isMesh&&o.material)[].concat(o.material).forEach(mm=>{["map","emissiveMap"].forEach(k=>{if(mm[k]){mm[k].encoding=T.LinearEncoding;mm.needsUpdate=true}})})});A.cache[id]={scene:g.scene,anims:g.animations,m};console.info("[assets] loaded model",id,"animations:",g.animations.map(a=>a.name));res()},undefined,e=>{A.errors[id]=e;console.error("[assets] could not load",id,m.file,e);res()})
  })));
- A.ready=true;console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");if(Object.keys(A.errors).length)console.error("[assets] failures:",A.errors);
- /* A world may have been built while GLBs were still loading. Rebuild it once a world character
-    asset is ready, so both the astronaut and the Mahamatya outside the Mahal use their GLBs. */
+ A.finish();console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");if(Object.keys(A.errors).length)console.error("[assets] failures:",A.errors);
+ /* A world may have been built while GLBs were still loading. Rebuild it once the assets are ready
+    so the exterior Mahamatya and Mahal are replaced with their GLBs. The court waits on readyPromise. */
  if((A.cache.astronaut||A.cache.mahamatya||A.cache.mahal)&&window.DS&&window.DS.S&&window.DS.S.view==="world"&&window.DS_view)window.DS_view("world")})();
 })();
