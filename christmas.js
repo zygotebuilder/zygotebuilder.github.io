@@ -20,7 +20,7 @@
 
   // Greeting above the hero
   const header = document.querySelector('header');
-  if (header) header.insertAdjacentHTML('afterbegin', '<p class="xm-greet">Merry Christmas<br>and Happy 2027</p>');
+  if (header) header.insertAdjacentHTML('afterbegin', '<p class="xm-greet">Merry Christmas<br>!</p>');
 
   // Red Christmas cap on the logo cell
   const cell = document.querySelector('.cell');
