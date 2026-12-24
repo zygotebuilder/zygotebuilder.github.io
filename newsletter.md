@@ -1,5 +1,11 @@
 **Newsletter** |
 
+December 24, 2026
+
+- Not everything always needs to be serious, Merry Christmas people :D
+
+**_________________________________________________________________________________**
+
 December 13, 2026
 
 - Zybot is delayed. Perhaps, it had to be. Good things take time.
