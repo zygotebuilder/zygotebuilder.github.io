@@ -20,8 +20,8 @@ function drawMap(){res=OM.fly(...plan);sliders.forEach((q,i)=>{q.el.value=plan[i
  const ok=!res.hit&&res.alt>50&&res.alt<1000&&res.days<4.5;
  $('mapInfo').textContent=(res.hit?'IMPACT on the Moon':res.alt>60000?'Misses the Moon by '+res.alt.toFixed(0)+' km':'Closest pass '+res.alt.toFixed(0)+' km after '+res.days.toFixed(1)+' days')+(ok?' ✓ GOOD':' (aim 50 to 1000 km)')+` · burn ${Math.hypot(plan[1],plan[2]).toFixed(0)} of ${P.dv(s).toFixed(0)} m/s`;return ok}
 mapBtn('Computer solution',()=>{$('mapInfo').textContent='Computing…';setTimeout(()=>{plan=OM.solve();drawMap()},30)});
-mapBtn('Execute burn',()=>{if(!drawMap())return Radio.say(['MCC','That path does not reach a safe lunar pass. Adjust it.']);
- if(Math.hypot(plan[1],plan[2])>P.dv(s))return Radio.say(['MCC','Not enough propellant for that burn.']);
+mapBtn('Execute burn',()=>{if(!drawMap())return $('mapInfo').textContent='That path does not reach a safe lunar pass. Adjust it.';
+ if(Math.hypot(plan[1],plan[2])>P.dv(s))return $('mapInfo').textContent='Not enough propellant for that burn.';
  plannedErr=Math.round(Math.abs(res.alt-110)*.8);mapBox.style.display='none';go('coast')});
 mapBtn('Close map',()=>mapBox.style.display='none');
 ENTER.orbit=()=>{plan=[0,3100,0];btn('Open orbit map',()=>{mapBox.style.display='block';drawMap()})};

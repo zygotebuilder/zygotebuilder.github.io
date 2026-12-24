@@ -4,7 +4,7 @@ addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='KeyT')auto=!auto;if(e
 addEventListener('keyup',e=>keys[e.code]=0);
 function go(p){phase=p;m={t:0};$('bar').innerHTML='';if(TALK[p])Radio.say(...TALK[p]);ENTER[p]?.()}
 function update(dt){m.t+=dt;let t='';
- W.earth.visible=W.rocket.visible=['intro','pad','ascent','orbit','coast','entry','end'].includes(phase);
+ W.earth.visible=W.rocket.visible=['intro','pad','ascent','orbit','coast','entry','blaze','end'].includes(phase);
  W.site.visible=phase==='land'||phase==='surface';W.moon.visible=phase==='coast'||phase==='loi';W.ground.visible=W.earth.visible&&s.h<40000&&phase!=='coast';W.flame.visible=phase==='ascent'&&s.fuel>0&&s.thr>0;
  const out=UPDATE[phase]?.(dt)||'';if(phase!=='end')$('tm').textContent=out;
  camera();VIEW[phase]?.();panel()}

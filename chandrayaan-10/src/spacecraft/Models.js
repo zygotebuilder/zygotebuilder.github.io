@@ -11,6 +11,6 @@ for(const L of[lander,eagle]){add(L,cyl(.35,.8,.9),0x2b2e33,0,1.1,0);for(const x
  quad((x,z)=>add(L,box(.28,.28,.28),0x444a52,x*1.35,4.9,z*1.35));add(L,cyl(.04,.04,1.2),0xcccccc,.7,5.9,-.5);add(L,ball(.4,20),0xdddddd,.7,6.6,-.5).scale.z=.3;
  for(let i=0;i<8;i++)add(L,box(.9,1.7,.06),i%2?0xc9962c:0xe0b040,Math.sin(i*.785)*2,2.4,Math.cos(i*.785)*2,.6).rotation.y=i*.785}}
 for(const a of[meera,arjun,...crew])a.traverse(o=>{if(o.isMesh&&o.material.metalness<.5)o.material.emissive.set(0x3a3a3a)});
-VIEW.coast=()=>{rocket.visible=false;cm.visible=eagle.visible=!inside;cm.scale.setScalar(.03);eagle.scale.setScalar(.03);cm.position.set(0,.4,0);eagle.position.set(0,.55,0);W.moon.position.set(300,50,-2000+m.t*8)};
+VIEW.coast=()=>{rocket.visible=false;cm.visible=eagle.visible=!inside;cm.scale.setScalar(.03);eagle.scale.setScalar(.03);cm.position.set(0,.4,0);eagle.position.set(0,.55,0);W.moon.position.set(2500,300,-12000+m.t*60)};
 const dockView=VIEW.dock;VIEW.dock=VIEW.undock=()=>{cm.scale.setScalar(1);eagle.scale.setScalar(1);dockView()};
 (function f(){requestAnimationFrame(f);mark.visible=phase==='land'})();

@@ -3,6 +3,7 @@
 <div id="intro"><h1>Chandrayaan 10</h1><p>An educational game. Not ISRO software, and no guarantee of real avionics or procedures. Crew and radio calls are fictional; vehicle numbers are estimates.</p><button id="cadet">Fly as Cadet (autopilot on)</button><button id="cmd">Fly as Commander (manual)</button></div>
 <script>addEventListener('error',e=>{const d=document.getElementById('radio');d.textContent='Game error: '+(e.message||'could not load '+(e.target.src||'a file'))},true)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="src/mission-control/VoiceList.js"></script>
 <script src="src/mission-control/AudioManager.js"></script>
 <script src="src/mission-control/Dialogue.js"></script>
 <script src="src/core/PhysicsWorld.js"></script>
@@ -25,5 +26,13 @@
 <script src="src/ui/Checklist.js"></script>
 <script src="src/ui/Cabin3D.js"></script>
 <script src="src/lunar/Astronaut.js"></script>
+<script src="src/mission-control/Sound.js"></script>
 <script src="src/ui/ScienceLab.js"></script>
+<script src="src/orbital/OrbitMap.js"></script>
+<script src="src/ui/OrbitPlanner.js"></script>
+<script src="src/spacecraft/Models.js"></script>
+<script src="src/orbital/HeatShield.js"></script>
+<script src="src/scenarios/Recovery.js"></script>
+<script src="src/spacecraft/BoosterLanding.js"></script>
+<script src="src/ui/Broadcast.js"></script>
 </body></html>
