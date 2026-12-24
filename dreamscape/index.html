@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07142f">
 <title>Dreamscape: Panchabhūta — Zygote Builder</title>
-<link rel="stylesheet" href="style.css?v=2026-12-18c">
+<script src="boot-loader.js"></script>
 <style id="ux">
 /* One tidy toolbar on every device: Menu + view icons + one shortcut. Everything else lives in the Command Center. */
 .viewtoggle{display:none!important}
@@ -26,8 +26,6 @@
 .cmdcard section[data-sec="realm"] h3{color:#9be0b0}
 @media(max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}.cmdcard{padding:14px;max-height:92vh}.tiles .tile{padding:12px 10px;font-size:12.5px}}
 @media(max-height:480px){.cmdcard{max-height:96vh}}
-.game-clock{position:absolute;right:16px;top:76px;padding:6px 11px;border:1px solid rgba(255,220,150,.35);border-radius:20px;background:rgba(8,15,25,.72);color:#ffe3a4;font:600 12px system-ui;letter-spacing:.03em;z-index:20;backdrop-filter:blur(8px)}
-@media(max-width:700px){.game-clock{top:auto;right:10px;bottom:74px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -48,7 +46,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(!window.DS)sh
   <div class="hud">
     <header class="topbar">
       <div class="brand"><div class="logo"></div><div><b>Dreamscape: Panchabhūta</b><small id="rulerTag">Five worlds. One dharma.</small></div></div>
-      <div class="resources" id="resourceBar" aria-live="polite"></div><div id="gameClock" class="game-clock" aria-live="polite">☀ Day · 00:00</div>
+      <div class="resources" id="resourceBar" aria-live="polite"></div>
     </header>
     <nav class="navbtns toolbar" aria-label="Royal commands">
       <button id="menuBtn" class="primary">☰ Menu</button>
@@ -98,49 +96,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(!window.DS)sh
   </div></div>
 
 </div>
-<script src="build-guard.js?v=2026-12-18c"></script>
-<script src="three.min.js?v=2026-12-18c"></script>
-<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
-<script src="game.js?v=2026-12-18c"></script>
-<script src="extras.js?v=2026-12-18c"></script>
-<script src="story.js?v=2026-12-18c"></script>
-<script src="agency.js?v=2026-12-18c"></script>
-<script src="tamasi.js?v=2026-12-18c"></script>
-<script src="city.js?v=2026-12-18c"></script>
-<script src="endgame.js?v=2026-12-18c"></script>
-<script src="diplomacy.js?v=2026-12-18c"></script>
-<script src="guide.js?v=2026-12-18c"></script>
-<script src="realm.js?v=2026-12-18c"></script>
-<script src="physics.js?v=2026-12-18c"></script>
-<script src="economy.js?v=2026-12-18c"></script>
-<script src="waterways.js?v=2026-12-18c"></script>
-<script src="orbit.js?v=2026-12-18c"></script>
-<script src="maps.js?v=2026-12-18c"></script>
-<script src="resist.js?v=2026-12-18c"></script>
-<script src="moons.js?v=2026-12-18c"></script>
-<script src="lore.js?v=2026-12-18c"></script>
-<script src="ui.js?v=2026-12-18c"></script>
-<script src="capital.js?v=2026-12-18c"></script>
-<script src="facilities.js?v=2026-12-18c"></script>
-<script src="voice.js?v=2026-12-18c"></script>
-<script src="vehicles.js?v=2026-12-18c"></script>
-<script src="governance.js?v=2026-12-18c"></script>
-<script src="interiors-moons-charter.js?v=2026-12-18c"></script>
-<script src="guidance-architect.js?v=2026-12-18c"></script>
-<script src="Gurukul.js?v=2026-12-18c"></script>
-<script src="gurukul-lectures.js?v=2026-12-18c"></script>
-<script src="gurukul-library.js?v=2026-12-18c"></script>
-<script src="city-architect.js?v=2026-12-18c"></script>
-<script src="roads-highways.js?v=2026-12-18c"></script>
-<script src="traffic-signals.js?v=2026-12-18c"></script>
-<script src="street-life.js?v=2026-12-18c"></script>
-<script src="sensor-doors.js?v=2026-12-18c"></script>
-<script src="world-maps.js?v=2026-12-18c"></script>
-<script src="asset-loader.js?v=2026-12-18c"></script>
-<script src="voice-pack.js?v=2026-12-18c"></script>
-<script src="walk-surfaces.js?v=2026-12-18c"></script>
-<script src="smooth-performance.js?v=2026-12-18c"></script>
-<script src="ui-panels.js?v=2026-12-18c"></script>
+<script>DS_BOOT.loadGame()</script>
 <script id="uxjs">
 /* Responsive command layout: keeps the toolbar short and puts every command in the Command Center, on every device */
 (function(){
