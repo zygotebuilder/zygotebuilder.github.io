@@ -599,4 +599,6 @@ if(!sg('zyg-hint',0))setTimeout(()=>{toast('Welcome! Tap â—–)) MUSIC for sound Â
 (function(){const K="forwardbuilder-github-io-zygote-site-visits-v1",B="https://countapi.mileshilliard.com/api/v1",F="zygote_visit_counted",el=$('#vn'),hide=()=>{el.closest('.vis').hidden=true};const pad=n=>String(n).padStart(6,"0");
  function anim(tg){let s=null;function st(ts){if(!s)s=ts;const p=Math.min((ts-s)/1100,1),e=1-Math.pow(1-p,3);el.textContent=pad(Math.floor(e*tg));p<1?requestAnimationFrame(st):el.textContent=pad(tg)}requestAnimationFrame(st)}
  const done=sessionStorage.getItem(F);fetch(done?B+"/get/"+K:B+"/hit/"+K).then(r=>r.json()).then(d=>{const v=parseInt(d&&d.value,10);if(!isNaN(v)){anim(v);sessionStorage.setItem(F,"1")}else hide()}).catch(hide)})();
-</script></body></html>
+</script>
+ <script src="christmas.js" defer></script>
+</body></html>
