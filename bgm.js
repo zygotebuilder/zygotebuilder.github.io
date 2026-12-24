@@ -1,6 +1,6 @@
 /* Zygote Builder background music. */
 (function () {
-  const MUSIC_FILE = 'bgm.mp3';
+  const MUSIC_FILE = 'christmas.mp3';
   const VOLUME = 0.4; // 0 to 1
 
   if (typeof AU === 'undefined') return; // needs the homepage's music player
