@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <title>The Epistemic Loom — Family Archive</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="The Epistemic Loom home">
+        <span class="brand-mark">EL</span>
+        <span><strong>THE EPISTEMIC LOOM</strong><small>FAMILY ARCHIVE</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="save-state" id="save-state"><i></i> Saved locally</span>
+        <button class="button subtle" id="import-button">Import</button>
+        <button class="button subtle" id="export-button">Export archive</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-sidebar">
+        <div class="eyebrow">YOUR ARCHIVE</div>
+        <h1>Preserve the<br><em>people before us.</em></h1>
+        <p class="intro">Build a record of your family across generations. Start with one person; let the branches grow from there.</p>
+        <div class="stat-grid">
+          <div class="stat"><strong id="people-count">0</strong><span>PEOPLE</span></div>
+          <div class="stat"><strong id="generation-count">0</strong><span>GENERATIONS</span></div>
+        </div>
+        <div class="section-rule"></div>
+        <div class="section-heading">LINEAGE KEY</div>
+        <div class="key-row"><span class="key-dot maternal"></span><span>Maternal lineage</span></div>
+        <div class="key-row"><span class="key-dot paternal"></span><span>Paternal lineage</span></div>
+        <div class="key-row"><span class="key-dot other"></span><span>Other / unassigned</span></div>
+        <div class="section-rule"></div>
+        <div class="section-heading">ARCHIVE PRINCIPLES</div>
+        <p class="principle">A name is a beginning, not a complete history.</p>
+        <p class="principle muted">Add dates, places, stories and details when you know them. Unknown information can remain unknown.</p>
+        <div class="sidebar-bottom">
+          <span class="privacy-icon">◈</span>
+          <span><strong>Your data stays on this device.</strong><small>No account. No server upload.</small></span>
+        </div>
+      </aside>
+
+      <section class="tree-area" aria-label="Interactive family tree">
+        <div class="tree-toolbar">
+          <div><div class="eyebrow">THE LINEAGE MAP</div><div class="tree-title" id="tree-title">Your family, taking shape</div></div>
+          <div class="tree-tools">
+            <button class="icon-button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button class="icon-button" id="zoom-reset" title="Reset view" aria-label="Reset view">⌂</button>
+            <button class="icon-button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div id="tree-viewport" class="tree-viewport">
+          <svg id="tree-svg" role="img" aria-label="Family lineage diagram"></svg>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-orbit">✳</div>
+            <h2>Every lineage begins somewhere.</h2>
+            <p>Add the first person to begin your family archive.</p>
+            <button class="button primary" id="first-person-button">＋ Add the first person</button>
+          </div>
+        </div>
+        <div class="map-footer"><span>SELECT A PERSON TO VIEW THEIR RECORD</span><span>DRAG TO PAN · SCROLL TO ZOOM</span></div>
+      </section>
+
+      <aside class="sidebar right-sidebar">
+        <div class="record-header">
+          <div class="eyebrow">PERSONAL RECORD</div>
+          <span class="record-index" id="record-index">—</span>
+        </div>
+        <div id="no-selection" class="no-selection">
+          <div class="record-glyph">◎</div>
+          <h2>No record selected</h2>
+          <p>Select a person on the lineage map, or add someone to your archive.</p>
+          <button class="button primary full" id="add-first-right">＋ Add a person</button>
+        </div>
+        <div id="person-record" hidden>
+          <div class="person-avatar" id="person-avatar">?</div>
+          <h2 class="person-name" id="person-name">—</h2>
+          <p class="person-years" id="person-years">Dates not recorded</p>
+          <div class="record-tags" id="person-tags"></div>
+          <div class="section-rule"></div>
+          <div class="detail-list" id="person-details"></div>
+          <div class="section-rule"></div>
+          <div class="section-heading">FAMILY CONNECTIONS</div>
+          <div id="person-connections" class="connections"></div>
+          <div class="section-rule"></div>
+          <div class="section-heading">A NOTE TO THE ARCHIVE</div>
+          <p class="person-notes" id="person-notes">No story has been added yet.</p>
+          <div class="record-actions">
+            <button class="button subtle full" id="edit-person">Edit record</button>
+            <button class="button primary full" id="add-relative">＋ Add relative</button>
+            <button class="text-button danger" id="delete-person">Remove this person</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+    <footer class="app-footer"><span>ZYGOTE BUILDER <b>·</b> A RECORD OF WHERE WE COME FROM</span><span>THE EPISTEMIC LOOM <b>v2.0</b></span></footer>
+  </div>
+
+  <dialog id="person-dialog" class="modal">
+    <form id="person-form" method="dialog">
+      <div class="modal-top"><div><div class="eyebrow" id="dialog-eyebrow">NEW ARCHIVE ENTRY</div><h2 id="dialog-title">Add a person</h2></div><button type="button" class="close-button" id="close-dialog" aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <label class="wide">Full name <span class="required">*</span><input id="name-input" name="name" required maxlength="100" placeholder="e.g. Lakshmi Devi"></label>
+        <label>Born<input id="birth-input" name="birth" placeholder="Year or full date"></label>
+        <label>Died<input id="death-input" name="death" placeholder="Leave blank if living / unknown"></label>
+        <label class="wide">Birthplace / place associated with them<input id="place-input" name="place" maxlength="120" placeholder="Village, town, region or country"></label>
+        <label class="wide">Known as / family name<input id="alias-input" name="alias" maxlength="100" placeholder="Optional"></label>
+        <label class="wide">Life story, memories or sources<textarea id="notes-input" name="notes" rows="4" maxlength="3000" placeholder="What should future generations know about this person?"></textarea></label>
+      </div>
+      <div class="modal-actions"><button type="button" class="button subtle" id="cancel-dialog">Cancel</button><button type="submit" class="button primary" id="save-person">Save record</button></div>
+      <p class="form-footnote">Only record information you have permission to preserve. You can leave uncertain details blank.</p>
+    </form>
+  </dialog>
+
+  <dialog id="relation-dialog" class="modal compact-modal">
+    <form id="relation-form" method="dialog">
+      <div class="modal-top"><div><div class="eyebrow">EXTEND THE LINEAGE</div><h2>Add a family connection</h2></div><button type="button" class="close-button" id="close-relation" aria-label="Close">×</button></div>
+      <p class="modal-context" id="relation-context">Choose how this person connects to the selected record.</p>
+      <label>Relationship<select id="relation-type" name="relation" required>
+        <option value="mother">Mother of this person</option>
+        <option value="father">Father of this person</option>
+        <option value="parent">Parent (relationship unspecified)</option>
+        <option value="child">Child of this person</option>
+        <option value="partner">Spouse / partner</option>
+      </select></label>
+      <label id="child-role-wrap" hidden>Your relationship to this child<select id="child-role"><option value="mother">Mother</option><option value="father">Father</option><option value="parent">Parent / unspecified</option></select></label>
+      <div class="modal-actions"><button type="button" class="button subtle" id="cancel-relation">Cancel</button><button type="submit" class="button primary">Continue</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
