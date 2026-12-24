@@ -1,5 +1,4 @@
-/* Zygote Builder: Merry Christmas and Happy 2027.
-   To remove after the season, delete the <script src="christmas.js"> line. */
+/* Zygote Builder: Merry Christmas and Happy 2027.*/
 (function () {
   const css = document.createElement('style');
   css.textContent = `
