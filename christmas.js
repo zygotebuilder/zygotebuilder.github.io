@@ -1,5 +1,5 @@
 /* Zygote Builder: Merry Christmas and Happy 2027.
-   Welcome if you've come to see the 'behind-the-scenes'. */
+   To remove after the season, delete the <script src="christmas.js"> line. */
 (function () {
   const css = document.createElement('style');
   css.textContent = `
@@ -20,7 +20,7 @@
 
   // Greeting above the hero
   const header = document.querySelector('header');
-  if (header) header.insertAdjacentHTML('afterbegin', '<p class="xm-greet">Merry Christmas<br>!</p>');
+  if (header) header.insertAdjacentHTML('afterbegin', '<p class="xm-greet">Merry Christmas</p>');
 
   // Red Christmas cap on the logo cell
   const cell = document.querySelector('.cell');
@@ -45,4 +45,62 @@
     snow.appendChild(f);
   }
   document.body.append(lights, snow);
+})();
+
+/* Biology mode: snowy day, with bacteria surfing on smooth snow */
+(function () {
+  const css = document.createElement('style');
+  css.textContent = `
+  body.light{--bg:#bcd4ea;--bg2:#e6f0f9;--panel:rgba(255,255,255,.78);--text:#14263f;--muted:#465973;--line:rgba(60,100,150,.2);--cyan:#0b6a9e;--cyan2:#1d86b8;--violet:#5a48b8;--mint:#147a62;--shadow:rgba(60,95,135,.22);background:linear-gradient(180deg,#bcd4ea,#e6f0f9 70%,#f7fbff)}
+  body.light .xm-snow i{background:#fff;box-shadow:0 0 3px #5f8fc0}
+  .xm-hill{display:none;position:fixed;left:0;bottom:0;width:100%;height:170px;z-index:2;pointer-events:none}
+  body.light .xm-hill{display:block}`;
+  document.head.appendChild(css);
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const hill = document.createElementNS(NS, 'svg');
+  hill.setAttribute('class', 'xm-hill');
+  hill.setAttribute('aria-hidden', 'true');
+
+  // one rod-shaped bacterium on a red board
+  const surfer = color =>
+    '<g><path d="M-24 -3Q0 3 26 -6" fill="none" stroke="#d7263d" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M-15 -15q-8 -7 -13 0t-12 -1" fill="none" stroke="#2f6f62" stroke-width="1.5"/>' +
+    `<rect x="-16" y="-24" width="34" height="18" rx="9" fill="${color}" stroke="#24584e" stroke-width="1.5"/>` +
+    '<circle cx="5" cy="-17" r="2" fill="#14263f"/><circle cx="12" cy="-17" r="2" fill="#14263f"/>' +
+    '<path d="M5 -12q4 3 8 0" fill="none" stroke="#14263f" stroke-width="1.3"/></g>';
+
+  hill.innerHTML = '<path fill="#dceafa"/><path fill="#fff" stroke="#a9c8e6" stroke-width="2"/>' +
+    ['#84edc6', '#c3b5ff', '#ffb3c7'].map(surfer).join('');
+  document.body.appendChild(hill);
+
+  const [back, front] = hill.querySelectorAll('path:not(g path)');
+  const riders = hill.querySelectorAll(':scope > g');
+  const y = x => 100 + Math.sin(x / 150) * 26 + Math.sin(x / 67) * 7;
+
+  function draw() {
+    const w = innerWidth;
+    let a = 'M0 170', b = 'M0 170';
+    for (let x = 0; x <= w + 12; x += 12) {
+      a += `L${x} ${y(x + 260) - 30}`;
+      b += `L${x} ${y(x)}`;
+    }
+    back.setAttribute('d', a + `L${w + 12} 170Z`);
+    front.setAttribute('d', b + `L${w + 12} 170Z`);
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ride(t) {
+    const span = innerWidth + 120;
+    riders.forEach((r, i) => {
+      const x = ((still ? 0 : t * (.05 + i * .012)) + i * span / 3 + 60) % span - 60;
+      const tilt = Math.atan((y(x + 4) - y(x - 4)) / 8) * 57.3;
+      r.setAttribute('transform', `translate(${x} ${y(x)}) rotate(${tilt})`);
+    });
+    if (!still) requestAnimationFrame(ride);
+  }
+
+  addEventListener('resize', draw);
+  draw();
+  requestAnimationFrame(ride);
 })();
