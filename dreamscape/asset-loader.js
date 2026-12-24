@@ -139,8 +139,9 @@ X.anim=function(g,t,m,talk){const mx=g&&g.userData&&g.userData.mix;if(!mx){
  const dt=mx.t==null?0:Math.max(0,Math.min(.1,t-mx.t));mx.t=t;const want=talk&&mx.acts.talk?"talk":(m>.2&&mx.acts.walk)?"walk":"idle",a=mx.acts[want]||mx.acts.idle;
  if(a&&want!==mx.cur){const b=mx.acts[mx.cur];a.reset().play();if(b&&b!==a)b.crossFadeTo(a,.25,false);mx.cur=want}mx.mixer.update(dt)};
 function script(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-(async()=>{if(location.protocol!=="file:")try{const r=await fetch("assets/manifest.json?v="+V);if(r.ok)A.manifest=await r.json()}catch(e){}
- const ids=Object.keys(A.manifest.models||{}).filter(k=>A.manifest.models[k].file);if(!ids.length){A.finish();return}
+(async()=>{if(location.protocol==="file:"){A.finish();console.warn("[assets] GLB loading requires a local HTTP server or hosted site; browsers block relative model fetches from file:// URLs.");return}
+ try{const r=await fetch("assets/manifest.json?v="+V,{cache:"no-store"});if(!r.ok)throw new Error("manifest HTTP "+r.status);A.manifest=await r.json()}catch(e){A.errors.manifest=e;console.error("[assets] manifest could not be loaded",e);A.finish();return}
+ const ids=Object.keys(A.manifest.models||{}).filter(k=>A.manifest.models[k].file&&A.manifest.models[k].file.trim());if(!ids.length){A.finish();console.info("[assets] no external GLBs configured; procedural fallbacks are active");return}
  try{await script("libs/GLTFLoader.js?v="+V);await script("libs/SkeletonUtils.js?v="+V);try{await script("libs/DRACOLoader.js?v="+V)}catch(e){}}catch(e){console.warn("loaders missing");A.finish();return}
  let meshopt=null;
  /* Meshopt-compressed models (smaller downloads) need this decoder. It ships in libs/, with a CDN as a backup. */
@@ -151,7 +152,7 @@ function script(src){return new Promise((res,rej)=>{const s=document.createEleme
  if(T.DRACOLoader){const d=new T.DRACOLoader();d.setDecoderPath("libs/draco/");L.setDRACOLoader(d)}
  await Promise.all(ids.map(id=>new Promise(res=>{const m=A.manifest.models[id];
   console.info("[assets] loading",id,"assets/"+m.file);
-  L.load("assets/"+m.file+"?v="+V,g=>{g.scene.traverse(o=>{if(o.isMesh&&o.material)[].concat(o.material).forEach(mm=>{["map","emissiveMap"].forEach(k=>{if(mm[k]){mm[k].encoding=T.LinearEncoding;mm.needsUpdate=true}})})});A.cache[id]={scene:g.scene,anims:g.animations,m};console.info("[assets] loaded model",id,"animations:",g.animations.map(a=>a.name));res()},undefined,e=>{A.errors[id]=e;console.error("[assets] could not load",id,m.file,e);res()})
+  L.load("assets/"+m.file+"?v="+V,g=>{g.scene.traverse(o=>{if(o.isMesh&&o.material)[].concat(o.material).forEach(mm=>{if(mm.map){mm.map.encoding=T.sRGBEncoding;mm.map.needsUpdate=true}if(mm.emissiveMap){mm.emissiveMap.encoding=T.sRGBEncoding;mm.emissiveMap.needsUpdate=true}mm.needsUpdate=true})});A.cache[id]={scene:g.scene,anims:g.animations,m};console.info("[assets] loaded model",id,"animations:",g.animations.map(a=>a.name));res()},undefined,e=>{A.errors[id]=e;console.error("[assets] could not load",id,m.file,e);res()})
  })));
  A.finish();console.log("[assets] loaded:",Object.keys(A.cache).join(", ")||"none");if(Object.keys(A.errors).length)console.error("[assets] failures:",A.errors);
  /* A world may have been built while GLBs were still loading. Rebuild it once the assets are ready

@@ -87,8 +87,8 @@ function model(k){const g=new T.Group(),M=(c,o)=>new T.MeshStandardMaterial(Obje
  return g}
 function addStruct(sc,r){const y=X.Hh(r.x,r.z),g=model(r.k);g.position.set(r.x,y,r.z);g.rotation.y=r.rot||0;sc.add(g);const hid=(k,v)=>Object.defineProperty(r,k,{value:v,writable:true,enumerable:false,configurable:true});hid('_o',[g]);
  if(window.DS_H&&DS_H.label){const lb=DS_H.label(r.icon+" "+r.name);lb.position.set(r.x,y+(r.k==="office"?24:13),r.z);sc.add(lb);r._o.push(lb)}
- const so=sc.userData.solid;hid('_s',{x:r.x,z:r.z,r:7});so.push(r._s);
- if(r.k!=="park"){const mk=sc.userData.marks||(sc.userData.marks=[]);hid('_m',{k:r.k,name:r.name,x:r.x,z:r.z,icon:r.icon,r:8});mk.push(r._m)}}
+ const so=sc.userData.solid;hid('_s',{x:r.x,z:r.z,r:r.k==="hospital"?28:7,blockRadius:r.k==="hospital"?28:7});so.push(r._s);
+ if(r.k!=="park"){const mk=sc.userData.marks||(sc.userData.marks=[]);hid('_m',{k:r.k,name:r.name,x:r.x,z:r.z,icon:r.icon,r:r.k==="hospital"?22:8});mk.push(r._m)}}
 function removeStruct(sc,r){(r._o||[]).forEach(o=>sc.remove(o));const so=sc.userData.solid;if(r._s){const i=so.indexOf(r._s);if(i>=0)so.splice(i,1)}if(r._m&&sc.userData.marks){const i=sc.userData.marks.indexOf(r._m);if(i>=0)sc.userData.marks.splice(i,1)}}
 setInterval(()=>{const sc=X.curScene(),s=S();if(!s||!s.onboarded||!sc||!sc.userData.solid||sc.userData.arch||s.view!=="world"||visiting())return;sc.userData.arch=1;arch().forEach(r=>addStruct(sc,r))},500);
 function archMenu(){if(!inWalk()||visiting())return D.toast("Walk your own world to use the Architect.");

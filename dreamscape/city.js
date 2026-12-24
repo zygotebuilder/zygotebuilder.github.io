@@ -94,11 +94,12 @@ function mahal(sc,pal,sol,pos){const assets=window.DS_assets,model=assets&&asset
 function cityF(sc,pi,wl,pos){const p=S().planets[pi],pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,n=p.unlocked?Math.min(36,Math.round(1+p.population/5+Object.values(p.buildings).reduce((a,b)=>a+b,0)*.7+(p.sustained?6:0))):0;return layout(sc,pal,n,pi*977+13,wl,{core:"capital",avoid:[{x:pos[0],z:pos[1],r:30}],dmin:50,dmax:100})}
 function hospitalLandmark(sc,pi,wl,pal){
  const p=S().planets[pi],lv=p.buildings.hospital||0;if(!lv||(sc.userData.marks||[]).some(m=>m.k==="hospital"))return;
- const built=(S().arch&&S().arch[pi]||[]).some(q=>q.k==="hospital");if(built)return;
+ const alreadyPlaced=(S().arch&&S().arch[pi]||[]).some(q=>q.k==="hospital");if(alreadyPlaced)return;
+ 
  const roads=sc.userData.roads||[],sol=sc.userData.solid||[],marks=sc.userData.marks||[];
  const dseg=(x,z,r)=>{const dx=r.x1-r.x0,dz=r.z1-r.z0,l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-r.x0)*dx+(z-r.z0)*dz)/l));return Math.hypot(x-r.x0-dx*u,z-r.z0-dz*u)};
  const candidates=[];
- for(let ring=48;ring<=168;ring+=12)for(let a=0;a<16;a++){const an=a*Math.PI/8,x=Math.round(Math.cos(an)*ring),z=Math.round(Math.sin(an)*ring);candidates.push({x,z,score:ring+a*.01})}
+ for(let ring=48;ring<=252;ring+=14)for(let a=0;a<24;a++){const an=a*Math.PI/12,x=Math.round(Math.cos(an)*ring),z=Math.round(Math.sin(an)*ring);candidates.push({x,z,score:ring+a*.001})}
  candidates.sort((a,b)=>a.score-b.score);
  const dry=q=>{if(X.Hh(q.x,q.z)<wl+1.8)return false;for(let k=0;k<16;k++){const a=k*Math.PI/8;if(X.Hh(q.x+Math.cos(a)*20,q.z+Math.sin(a)*16)<wl+.6)return false}return true};
  const pt=candidates.find(q=>dry(q)&&Math.hypot(q.x,q.z)>42&&
@@ -106,7 +107,7 @@ function hospitalLandmark(sc,pi,wl,pal){
    !sol.some(o=>Math.hypot(q.x-o.x,q.z-o.z)<(o.r||8)+25)&&
    !marks.some(o=>Math.hypot(q.x-o.x,q.z-o.z)<(o.r||8)+25)&&
    !roads.some(r=>dseg(q.x,q.z,r)<22));
- if(!pt){if(!sc.userData.hospitalSitePending){D.toast("🏥 No safe hospital campus site is available yet. The Architect will reserve a clear plot.");sc.userData.hospitalSitePending=1}return}
+ if(!pt){if(!sc.userData.hospitalSitePending){D.toast("🏥 No safe hospital campus site is available yet. The Architect will keep searching for a dry, road-free campus.");sc.userData.hospitalSitePending=1}return}
  const assets=window.DS_assets,model=assets&&assets.has&&assets.has("planetary_hospital")?assets.make("planetary_hospital"):null,g=model||new T.Group();
  if(!model){
   const wall=M3(0xdce9ee,{roughness:.32,metalness:.25}),glass=M3(0x65d9ef,{metalness:.45,roughness:.12,emissive:0x16445a,emissiveIntensity:.65}),white=M3(0xf4fbff,{roughness:.22}),red=M3(0xe44b67,{emissive:0x521020,emissiveIntensity:.5}),dark=M3(0x263c52,{metalness:.55,roughness:.25});
@@ -116,6 +117,10 @@ function hospitalLandmark(sc,pi,wl,pal){
   g.add(mesh(new T.BoxGeometry(18,4,.3),glass,0,11, -14.7));
   [-12,12].forEach(x=>{g.add(mesh(new T.BoxGeometry(7,6,18),white,x,3,0));g.add(mesh(new T.BoxGeometry(7.2,4,.35),glass,x,4,9.2))});
   g.add(mesh(new T.BoxGeometry(10,1.2,6),dark,0,.7,14));
+  g.add(mesh(new T.BoxGeometry(12,.25,18),M3(0x8ca9b8,{roughness:.55}),0,.12,24));
+  g.add(mesh(new T.BoxGeometry(38,.25,12),M3(0x263c52,{roughness:.8}),0,.12,39));
+  for(let k=0;k<4;k++){const bay=mesh(new T.BoxGeometry(6,.15,4),M3(0x65d9ef,{emissive:0x16445a,emissiveIntensity:.3}),-13+k*8,.28,39);g.add(bay)}
+  const canopy=mesh(new T.BoxGeometry(16,.45,5),glass,0,5.8,15);g.add(canopy);[-7,7].forEach(x=>g.add(mesh(new T.CylinderGeometry(.22,.22,5,10),white,x,3.2,15)));
   g.add(mesh(new T.BoxGeometry(5,3,.3),red,0,10.5,-14.9));
   g.add(mesh(new T.BoxGeometry(1,5,.35),white,0,10.5,-15.1));
   g.add(mesh(new T.BoxGeometry(5,1,.35),white,0,10.5,-15.1));
@@ -125,7 +130,7 @@ function hospitalLandmark(sc,pi,wl,pal){
  }
  g.position.set(pt.x,X.Hh(pt.x,pt.z),pt.z);sc.add(g);
  sol.push({x:pt.x,z:pt.z,r:26,blockRadius:26});
- marks.push({k:"hospital",name:"Planetary Hospital · Free Universal Care",icon:"🏥",x:pt.x,z:pt.z,r:18});
+ marks.push({k:"hospital",name:"Planetary Hospital · Free Universal Care",icon:"🏥",x:pt.x,z:pt.z,r:22});
  const lb=label("🏥 PLANETARY HOSPITAL");lb.position.set(pt.x,g.position.y+22,pt.z);sc.add(lb)
 }
 const old=window.DS_legacy;window.DS_legacy=(sc,pi,st)=>{const f=old?old(sc,pi,st):null,p=S().planets[pi],wl=-2+p.water*.017,hab=!window.DS_hab||DS_hab(pi),pos=mahalPos(wl),pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,m=mahal(sc,pal,sc.userData.solid||[],pos);sc.add(m.g);hospitalLandmark(sc,pi,wl,pal);

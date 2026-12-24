@@ -1,4 +1,4 @@
-# Dreamscape: Panchabhūta — Build 2026-12-18d
+# Dreamscape: Panchabhūta — Build 2026-12-24a
 
 ## Hospital placement and access
 - Fixed the hospital landmark placement sequence so it runs after the capital's road network and structures are registered.
@@ -23,7 +23,7 @@
 - Local budget plans cover healthcare, education, ecology, transport and infrastructure.
 
 ## Build and validation
-- Updated cache-busting identifiers to 2026-12-18d.
+- Updated cache-busting identifiers to 2026-12-24a.
 - All root JavaScript files pass `node --check`.
 - ZIP archive integrity is checked before delivery.
 - A live browser/WebGL playthrough has not been performed; please test the hospital entry, architect placement, finance slider and council scenes in the browser.
