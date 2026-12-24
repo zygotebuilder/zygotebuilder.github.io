@@ -1,31 +1,33 @@
-# The Epistemic Loom — Family Archive (v2.0)
+# The Epistemic Loom — Family Constellation (v2.1)
 
-The Epistemic Loom has been reoriented from an abstract node-clicking sandbox into a practical genealogy and family-history archive. Its central purpose is to help people preserve both maternal and paternal lineages, along with names, dates, places and family memories.
+The Epistemic Loom is a local-first family-history archive. It preserves maternal and paternal lineage while retaining the original project's interconnected-node, cluster and constellation spirit. People are principal nodes; short memories are smaller satellite internodes.
 
 ## Files
-
-- `index.html` — application structure and dialogs
-- `styles.css` — visual design and responsive layout
-- `app.js` — genealogy data model, tree rendering, local persistence and archive import/export
+- `index.html` — interface, forms and dialogs
+- `styles.css` — responsive visual system and constellation styling
+- `app.js` — genealogy model, memory records, rendering, local storage and portable image archive
 
 ## Run
+Open `index.html` in a modern browser. No backend or account is required. The application uses browser local storage for convenience, but local storage is not treated as a durable backup.
 
-Open `index.html` in a modern browser. An internet connection is currently needed to load the Three.js library reference is no longer required for the family-tree view, but Google Fonts are loaded online; the app itself works without a backend. (The family tree is rendered as SVG for clarity and accessibility.)
+## Portable lineage image (important)
+Use **Save lineage image** to download a PNG. The PNG contains:
+1. A high-resolution visual rendering of the family constellation.
+2. The complete editable archive embedded in a PNG text metadata chunk, including people, relationships, biography fields and memory internodes.
 
-## Current features
+On a new device or after browser data is cleared, choose **Restore from image** and select that original PNG. The application reads its embedded archive and restores the editable tree. A normal screenshot, compressed/re-saved image, social-media copy or image that has had metadata stripped cannot restore the archive. Keep the original downloaded PNG unchanged. JSON export/import remains available as an additional backup format.
 
-- Add and edit people with names, birth/death information, places, aliases and notes.
-- Record mother, father, unspecified parent, child and partner connections.
-- View maternal and paternal relationships as separate visual branches.
-- Select people and navigate between their family connections.
-- Pan and zoom the lineage map.
-- Automatically save to browser local storage.
-- Export the archive as JSON and import it on another device/browser.
-- Basic safeguards against duplicate parent links, duplicate mother/father slots and circular ancestry.
+## Features
+- Record people, dates, places, aliases and life stories.
+- Add maternal, paternal, unspecified parent, child and partner relationships.
+- Add short memory fragments to a person; memories appear as clickable satellite nodes.
+- Explore the connected constellation, pan and zoom.
+- Automatically save to local storage when available.
+- Export/import JSON archives.
+- Download a PNG lineage image with the full archive embedded; restore the archive from that PNG on another device.
+- Basic duplicate parent-slot and circular-ancestry safeguards.
 
-## Important limitations
+## Privacy and limitations
+Data remains in the browser unless the user chooses to download or share a file. The PNG archive contains the full family data in its metadata; anyone who receives the original PNG can potentially extract that information. Be especially thoughtful about living relatives' privacy and consent. Do not treat the image as encrypted or access-controlled. The image import is intended for unchanged PNG files produced by this application, not ordinary screenshots.
 
-- Data is stored only in the current browser on the current device. Clearing browser data can erase it; export backups regularly.
-- No cloud sync, accounts, collaboration, photographs, document attachments, GEDCOM import/export or source citations yet.
-- A child connection asks which parent role the selected person has. For a more complete model, the next iteration should support multiple guardians, adoptive/step relationships, uncertain links, and family units without assuming every family has exactly two parents.
-- This is a private family archive, not a public people-search service. Be thoughtful about living relatives' privacy and consent.
+The relationship model is intentionally a starting point. Future work should add adoptive, step, guardian, uncertain and other family relationships without assuming every family has one fixed structure.

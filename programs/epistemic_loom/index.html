@@ -17,9 +17,12 @@
       </a>
       <div class="top-actions">
         <span class="save-state" id="save-state"><i></i> Saved locally</span>
-        <button class="button subtle" id="import-button">Import</button>
-        <button class="button subtle" id="export-button">Export archive</button>
+        <button class="button subtle" id="import-button">Import JSON</button>
+        <button class="button subtle" id="import-image-button">Restore from image</button>
+        <button class="button primary" id="download-image-button">↓ Save lineage image</button>
+        <button class="button subtle" id="export-button">Export JSON</button>
         <input id="import-file" type="file" accept="application/json,.json" hidden>
+        <input id="import-image-file" type="file" accept="image/png,.png" hidden>
       </div>
     </header>
 
@@ -51,6 +54,7 @@
         <div class="tree-toolbar">
           <div><div class="eyebrow">THE LINEAGE MAP</div><div class="tree-title" id="tree-title">Your family, taking shape</div></div>
           <div class="tree-tools">
+            <button class="icon-button" id="seed-memory" title="Add a memory to the selected person" aria-label="Add a memory">✧</button>
             <button class="icon-button" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
             <button class="icon-button" id="zoom-reset" title="Reset view" aria-label="Reset view">⌂</button>
             <button class="icon-button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
@@ -90,8 +94,11 @@
           <div class="section-heading">FAMILY CONNECTIONS</div>
           <div id="person-connections" class="connections"></div>
           <div class="section-rule"></div>
-          <div class="section-heading">A NOTE TO THE ARCHIVE</div>
+          <div class="section-heading">LIFE STORY</div>
           <p class="person-notes" id="person-notes">No story has been added yet.</p>
+          <div class="section-rule"></div>
+          <div class="memory-heading"><div class="section-heading">MEMORY INTERNODES</div><button class="mini-add" id="add-memory">＋ Add</button></div>
+          <div id="memory-list" class="memory-list"></div>
           <div class="record-actions">
             <button class="button subtle full" id="edit-person">Edit record</button>
             <button class="button primary full" id="add-relative">＋ Add relative</button>
@@ -132,6 +139,15 @@
       </select></label>
       <label id="child-role-wrap" hidden>Your relationship to this child<select id="child-role"><option value="mother">Mother</option><option value="father">Father</option><option value="parent">Parent / unspecified</option></select></label>
       <div class="modal-actions"><button type="button" class="button subtle" id="cancel-relation">Cancel</button><button type="submit" class="button primary">Continue</button></div>
+    </form>
+  </dialog>
+  <dialog id="memory-dialog" class="modal compact-modal">
+    <form id="memory-form" method="dialog">
+      <div class="modal-top"><div><div class="eyebrow">A FRAGMENT WORTH KEEPING</div><h2 id="memory-dialog-title">Add a memory</h2></div><button type="button" class="close-button" id="close-memory" aria-label="Close">×</button></div>
+      <p class="modal-context" id="memory-person-context"></p>
+      <label>Memory<textarea id="memory-input" rows="4" maxlength="500" required placeholder="A saying, a small incident, a family tradition, a detail you don't want forgotten..."></textarea></label>
+      <div class="modal-actions"><button type="button" class="button subtle" id="cancel-memory">Cancel</button><button type="submit" class="button primary">Keep this memory</button></div>
+      <p class="form-footnote">Short is fine. A fragment can be enough to bring a person to mind.</p>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
