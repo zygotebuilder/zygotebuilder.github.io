@@ -1,4 +1,5 @@
-/* Zygote Builder: Merry Christmas and Happy 2027.*/
+/* Zygote Builder: Merry Christmas.
+Simple wishings, an aesthatic, and a behind-the-scene below, as well as in the comments!*/
 (function () {
   const css = document.createElement('style');
   css.textContent = `
