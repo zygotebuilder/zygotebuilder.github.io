@@ -28,7 +28,7 @@ function park(p){const g=new T.Group();g.add(mesh(new T.CylinderGeometry(6,6,.3,
 const CARC=[0xe8e8e8,0xd23a3a,0x2a5ac2,0xf2b134,0x222222,0x3aa86a],RM=M3(0x2a2d33,{roughness:.9}),SM=M3(0xb8b0a0,{roughness:.9}),PM=M3(0xf2efe6);
 const hY=(x,z,wl)=>Math.max(X.Hh(x,z),wl+.9);
 function label(t){const c=document.createElement("canvas");c.width=256;c.height=64;const x=c.getContext("2d");x.fillStyle="rgba(8,20,46,.78)";x.fillRect(0,8,256,48);x.strokeStyle="#ff9933";x.strokeRect(1,8,254,48);x.fillStyle="#ffd9a0";x.font="bold 26px sans-serif";x.textAlign="center";x.fillText(t,128,42);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));s.scale.set(22,5.5,1);s.userData.noShadow=1;return s}
-function mkSeg(sc,wl,segs){return(x0,z0,x1,z1,w)=>{w=w||10;const key=[x0,z0,x1,z1].join();if(segs.has(key))return;segs.set(key,{x0,z0,x1,z1});
+function mkSeg(sc,wl,segs){return(x0,z0,x1,z1,w)=>{w=w||10;const key=[x0,z0,x1,z1].join();if(segs.has(key))return;const road={x0,z0,x1,z1};segs.set(key,road);(sc.userData.roads||(sc.userData.roads=[])).push(road);
  const y0=hY(x0,z0,wl),y1=hY(x1,z1,wl),L=Math.hypot(x1-x0,z1-z0),g=new T.Group(),mx=(x0+x1)/2,mz=(z0+z1)/2,ang=Math.atan2(y1-y0,L),hd=Math.atan2(z1-z0,x1-x0);
  g.add(mesh(new T.BoxGeometry(L+.4,.35,w),RM));[-1,1].forEach(s=>g.add(mesh(new T.BoxGeometry(L+.4,.5,1.6),SM,0,.1,s*(w/2+.8))));
  for(let k=-Math.floor(L/10);k<=Math.floor(L/10);k++)g.add(mesh(new T.BoxGeometry(3,.05,.25),PM,k*5,.2,0));
@@ -71,7 +71,7 @@ function outpost(sc,pi,wl){const p=S().planets[pi],sol=sc.userData.solid||[],upd
  return{win:[],update:(t,dt)=>upd.forEach(f=>f(t,dt))}}
 /* the Mahal: walk up to it to convene the Sabha */
 let NEAR=0;const mb=document.createElement("button");mb.className="go";mb.textContent="🏛 Enter the Mahal — convene the Sabha";Object.assign(mb.style,{position:"absolute",left:"50%",bottom:"130px",transform:"translateX(-50%)",width:"auto",padding:"10px 18px",zIndex:70,display:"none"});document.getElementById("app").appendChild(mb);
-mb.onclick=()=>{if(!X.busy())document.getElementById("councilBtn").click()};setInterval(()=>{mb.style.display=performance.now()-NEAR<400&&S().view==="world"&&!X.busy()?"block":"none"},300);
+mb.onclick=()=>{if(!X.busy()){window.__dsMahalSabha=true;D.openCouncil?D.openCouncil():document.getElementById("councilBtn").click()}};setInterval(()=>{mb.style.display=performance.now()-NEAR<400&&S().view==="world"&&!X.busy()?"block":"none"},300);
 const mahalPos=wl=>[[0,-66],[66,0],[0,66],[-66,0],[40,-40]].find(q=>X.Hh(q[0],q[1])>wl+1.2)||[0,-66];
 function mahal(sc,pal,sol,pos){const assets=window.DS_assets,model=assets&&assets.has&&assets.has("mahal")?assets.make("mahal"):null,g=model||new T.Group(),w=M3(0xf2efe6,{roughness:.5}),sd=M3(pal[0],{roughness:.7}),gd=gold(pal[2]);
  if(!model){
@@ -82,20 +82,57 @@ function mahal(sc,pal,sol,pos){const assets=window.DS_assets,model=assets&&asset
  [-12,12].forEach(x=>{g.add(mesh(new T.CylinderGeometry(.1,.1,12,6),M3(0x888888),x,6,12));g.add(mesh(new T.BoxGeometry(2.4,1.4,.1),M3(0xff9933,{emissive:0x331800}),x+1.3,11,12))});
  g.add(mesh(new T.BoxGeometry(34,.15,16),M3(0x3f8f4e,{roughness:1}),0,.1,19));g.add(mesh(new T.BoxGeometry(6,.4,16),M3(0x2a8ad0,{metalness:.5,roughness:.1}),0,.3,17));[-6,-2,2,6].forEach(z=>g.add(mesh(new T.CylinderGeometry(.15,.15,3,6),M3(0xbfe8ff,{transparent:true,opacity:.6}),0,1.8,17+z)));
  g.add(spr(0,24,-1,14));
- }g.position.set(pos[0],X.Hh(pos[0],pos[1]),pos[1]);g.rotation.y=Math.atan2(-pos[0],-pos[1]);const msol={x:pos[0],z:pos[1],r:15};sol.push(msol);
-  if(model&&assets.manifest&&assets.manifest.models&&assets.manifest.models.mahal&&assets.manifest.models.mahal.walk&&location.protocol!=="file:"){g.userData.walkMapped=1;fetch("assets/"+assets.manifest.models.mahal.walk+"?v="+(window.DS_BUILD||"")).then(r=>r.json()).then(hm=>{const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),fl=sc.userData.floors;if(!fl)return;msol.pass=true;fl.push((x,z)=>{const dx=x-pos[0],dz=z-pos[1],lx=dx*c-dz*s,lz=dx*s+dz*c,i=Math.floor((lx-hm.x0)/hm.cell),j=Math.floor((lz-hm.z0)/hm.cell);if(i<0||j<0||i>=hm.nx||j>=hm.nz)return null;const v=hm.h[j*hm.nx+i];return v<0?null:g.position.y+v})}).catch(()=>{g.userData.walkMapped=0})}
-  /* ONE Mahamatya: the same GLB person as in the court, standing at the Mahal's front. He is the story NPC (turns to you, talks on E);
-     if the story module is absent a stand-in is made from the same asset. */
+ }g.position.set(pos[0],X.Hh(pos[0],pos[1]),pos[1]);g.rotation.y=Math.atan2(-pos[0],-pos[1]);const msol={x:pos[0],z:pos[1],r:22.5,blockRadius:22.5,walkableFloor:null};sol.push(msol);
+  if(model&&assets.manifest&&assets.manifest.models&&assets.manifest.models.mahal&&assets.manifest.models.mahal.walk&&location.protocol!=="file:")fetch("assets/"+assets.manifest.models.mahal.walk+"?v="+(window.DS_BUILD||"")).then(r=>r.json()).then(hm=>{const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),fl=sc.userData.floors;if(!fl)return;msol.walkableFloor=(x,z)=>{const dx=x-pos[0],dz=z-pos[1],lx=dx*c-dz*s,lz=dx*s+dz*c,i=Math.floor((lx-hm.x0)/hm.cell),j=Math.floor((lz-hm.z0)/hm.cell);if(i<0||j<0||i>=hm.nx||j>=hm.nz)return null;const v=hm.h[j*hm.nx+i];return v<0?null:g.position.y+v};fl.push(msol.walkableFloor)}).catch(()=>{});
+  /* Mahamatya also keeps watch outside the Mahal, at the front of its entrance.
+    DS_assets replaces this placeholder with the GLB when it is available. */
  const front=new T.Vector3(0,0,31).applyAxisAngle(new T.Vector3(0,1,0),g.rotation.y),mx=pos[0]+front.x,mz=pos[1]+front.z;
- const npc=(sc.userData.npcs||[]).find(q=>q.who==="Mahamatya");let attendant=null;
- if(npc){npc.hx=mx;npc.hz=mz;npc.g.position.set(mx,X.Hh(mx,mz),mz);sol.push({x:mx,z:mz,r:1.2})}
- else{attendant=X.person(0x3a5fa8,false,false,{asset:"mahamatya"});attendant.position.set(mx,X.Hh(mx,mz),mz);attendant.rotation.y=g.rotation.y+Math.PI;sc.add(attendant);sol.push({x:mx,z:mz,r:1.2})}
+ /* Prefer the loaded GLB directly here; keep the procedural person as a fallback. */
+ const attendant=X.person?X.person(0x3a5fa8,false,false,{asset:"mahamatya"}):null;
+ if(attendant){attendant.position.set(mx,X.Hh(mx,mz),mz);attendant.rotation.y=g.rotation.y+Math.PI;sc.add(attendant);attendant.traverse(o=>{if(o.isMesh)o.castShadow=true});sol.push({x:mx,z:mz,r:2.2});console.info("[city] exterior Mahamatya placed",{x:mx,y:attendant.position.y,z:mz,glb:attendant.userData&&attendant.userData.asset==="mahamatya"})}else console.warn("[city] exterior Mahamatya could not be created");
  return{g,update:(t,p)=>{if(Math.hypot(p.x-pos[0],p.z-pos[1])<26)NEAR=performance.now();if(attendant&&X.anim)X.anim(attendant,t,0,false)}}}
 function cityF(sc,pi,wl,pos){const p=S().planets[pi],pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,n=p.unlocked?Math.min(36,Math.round(1+p.population/5+Object.values(p.buildings).reduce((a,b)=>a+b,0)*.7+(p.sustained?6:0))):0;return layout(sc,pal,n,pi*977+13,wl,{core:"capital",avoid:[{x:pos[0],z:pos[1],r:30}],dmin:50,dmax:100})}
-const old=window.DS_legacy;window.DS_legacy=(sc,pi,st)=>{const f=old?old(sc,pi,st):null,p=S().planets[pi],wl=-2+p.water*.017,hab=!window.DS_hab||DS_hab(pi),pos=mahalPos(wl),pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,m=mahal(sc,pal,sc.userData.solid||[],pos);sc.add(m.g);
+function hospitalLandmark(sc,pi,wl,pal){
+ const p=S().planets[pi],lv=p.buildings.hospital||0;if(!lv||(sc.userData.marks||[]).some(m=>m.k==="hospital"))return;
+ const built=(S().arch&&S().arch[pi]||[]).some(q=>q.k==="hospital");if(built)return;
+ const roads=sc.userData.roads||[],sol=sc.userData.solid||[],marks=sc.userData.marks||[];
+ const dseg=(x,z,r)=>{const dx=r.x1-r.x0,dz=r.z1-r.z0,l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-r.x0)*dx+(z-r.z0)*dz)/l));return Math.hypot(x-r.x0-dx*u,z-r.z0-dz*u)};
+ const candidates=[];
+ for(let ring=48;ring<=168;ring+=12)for(let a=0;a<16;a++){const an=a*Math.PI/8,x=Math.round(Math.cos(an)*ring),z=Math.round(Math.sin(an)*ring);candidates.push({x,z,score:ring+a*.01})}
+ candidates.sort((a,b)=>a.score-b.score);
+ const dry=q=>{if(X.Hh(q.x,q.z)<wl+1.8)return false;for(let k=0;k<16;k++){const a=k*Math.PI/8;if(X.Hh(q.x+Math.cos(a)*20,q.z+Math.sin(a)*16)<wl+.6)return false}return true};
+ const pt=candidates.find(q=>dry(q)&&Math.hypot(q.x,q.z)>42&&
+   !(X.WV&&X.WV.r&&Math.abs(q.x-X.riverX(q.z))<34)&&!(X.WV&&X.WV.s&&q.x<X.seaX()+34)&&
+   !sol.some(o=>Math.hypot(q.x-o.x,q.z-o.z)<(o.r||8)+25)&&
+   !marks.some(o=>Math.hypot(q.x-o.x,q.z-o.z)<(o.r||8)+25)&&
+   !roads.some(r=>dseg(q.x,q.z,r)<22));
+ if(!pt){if(!sc.userData.hospitalSitePending){D.toast("🏥 No safe hospital campus site is available yet. The Architect will reserve a clear plot.");sc.userData.hospitalSitePending=1}return}
+ const assets=window.DS_assets,model=assets&&assets.has&&assets.has("planetary_hospital")?assets.make("planetary_hospital"):null,g=model||new T.Group();
+ if(!model){
+  const wall=M3(0xdce9ee,{roughness:.32,metalness:.25}),glass=M3(0x65d9ef,{metalness:.45,roughness:.12,emissive:0x16445a,emissiveIntensity:.65}),white=M3(0xf4fbff,{roughness:.22}),red=M3(0xe44b67,{emissive:0x521020,emissiveIntensity:.5}),dark=M3(0x263c52,{metalness:.55,roughness:.25});
+  g.add(mesh(new T.BoxGeometry(30,8,22),wall,0,4,0));
+  g.add(mesh(new T.BoxGeometry(20,12,13),white,0,10,-8));
+  g.add(mesh(new T.BoxGeometry(28,5,.3),glass,0,5.5,11.2));
+  g.add(mesh(new T.BoxGeometry(18,4,.3),glass,0,11, -14.7));
+  [-12,12].forEach(x=>{g.add(mesh(new T.BoxGeometry(7,6,18),white,x,3,0));g.add(mesh(new T.BoxGeometry(7.2,4,.35),glass,x,4,9.2))});
+  g.add(mesh(new T.BoxGeometry(10,1.2,6),dark,0,.7,14));
+  g.add(mesh(new T.BoxGeometry(5,3,.3),red,0,10.5,-14.9));
+  g.add(mesh(new T.BoxGeometry(1,5,.35),white,0,10.5,-15.1));
+  g.add(mesh(new T.BoxGeometry(5,1,.35),white,0,10.5,-15.1));
+  const helipad=mesh(new T.CylinderGeometry(5,5,.6,24),dark,0,12,4);g.add(helipad);
+  const H=label("✚ FREE UNIVERSAL CARE");H.position.set(0,19,0);g.add(H);
+  for(let i=0;i<4;i++){const l=mesh(new T.BoxGeometry(2,.3,.3),glass,-10+i*6,8.5,11.5);g.add(l)}
+ }
+ g.position.set(pt.x,X.Hh(pt.x,pt.z),pt.z);sc.add(g);
+ sol.push({x:pt.x,z:pt.z,r:26,blockRadius:26});
+ marks.push({k:"hospital",name:"Planetary Hospital · Free Universal Care",icon:"🏥",x:pt.x,z:pt.z,r:18});
+ const lb=label("🏥 PLANETARY HOSPITAL");lb.position.set(pt.x,g.position.y+22,pt.z);sc.add(lb)
+}
+const old=window.DS_legacy;window.DS_legacy=(sc,pi,st)=>{const f=old?old(sc,pi,st):null,p=S().planets[pi],wl=-2+p.water*.017,hab=!window.DS_hab||DS_hab(pi),pos=mahalPos(wl),pal=PAL[D.PLANETS[pi].id]||PAL.bhumi,m=mahal(sc,pal,sc.userData.solid||[],pos);sc.add(m.g);hospitalLandmark(sc,pi,wl,pal);
  const cont0=!(S().cont&&S().cont[pi]),c=hab&&cont0?(window.DS_capital?DS_capital(sc,pi,wl,pos,pal):cityF(sc,pi,wl,pos)):outpost(sc,pi,wl),more=[];
  if(hab&&cont0)(p.cities||[]).forEach((ct,ci)=>{const L=layout(sc,pal,Math.min(30,4+ct.lvl*4),pi*977+ci*131+97,wl,{cx:ct.x,cz:ct.z,dmin:20,dmax:50,core:"small",name:ct.n});c.win.push(...L.win);more.push(L);highway(sc,wl,{x:0,z:40},{x:ct.x,z:ct.z},c.rnd||L.rnd,more)});
- sc.userData.win=c.win;return(t,dt,pp)=>{f&&f(t,dt,pp);c.update(t,dt);more.forEach(u=>u.update?u.update(t,dt):u(t,dt));m.update(t,pp)}};
+ hospitalLandmark(sc,pi,wl,pal);sc.userData.win=c.win;return(t,dt,pp)=>{f&&f(t,dt,pp);c.update(t,dt);more.forEach(u=>u.update?u.update(t,dt):u(t,dt));m.update(t,pp)}};
+setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||s.view!=="world"||s.visit||!sc.userData.solid||!sc.userData.marks)return;const pi=s.selectedPlanet,p=s.planets[pi];if(p&&p.buildings.hospital>0&&!sc.userData.marks.some(m=>m.k==="hospital")){const wl=-2+p.water*.017;hospitalLandmark(sc,pi,wl,PAL[D.PLANETS[pi].id]||PAL.bhumi)}},1600);
 
 
 const NC=new T.Color(0x050818),NB=new T.Color(0x0a1230);
@@ -105,8 +142,8 @@ window.DS_env=(t,o)=>{const sc=o.sc,U=sc.userData,u=o.skyM.material.uniforms;
   const s0=S(),dy=s0.story&&s0.story.dyson,e=s0.end||{};if(dy){const fr=dy.done?1:dy.h/100,col=dy.done&&e.winner==="a"?0x66ffcc:0xffd56b,n=Math.ceil(fr*36);if(n>0){const gr=new T.Group();gr.position.set(216,360,144);
    for(let i=0;i<n;i++){const a2=i/36*6.283,b=new T.Mesh(new T.BoxGeometry(5,1.6,.5),new T.MeshBasicMaterial({color:col,fog:false}));b.position.set(Math.cos(a2)*34,Math.sin(a2)*34,0);b.rotation.z=a2;gr.add(b)}
    if(fr>=1)gr.add(new T.Mesh(new T.SphereGeometry(30,16,12),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.22,fog:false,depthWrite:false})));o.skyM.add(gr);gr.lookAt(0,0,0)}}}
- const ph=t*.026+1,el=Math.sin(ph),day=clamp(el*1.5+.3,0,1),night=1-day;
- o.sun.position.set(o.st.x+Math.cos(ph)*45,Math.max(10,el*55+8),o.st.z+20);o.sun.intensity=U.b.sun*(.12+.88*day);o.hemi.intensity=U.b.hemi*(.4+.6*day);
+ const gameSec=(S().playSeconds||0),cycle=gameSec%1200,phase=cycle/1200,edge=30,day=cycle<600?(cycle<edge?cycle/edge:cycle>600-edge?(600-cycle)/edge:1):(cycle-600<edge?1-(cycle-600)/edge:cycle-600>600-edge?(cycle-600-(600-edge))/edge:0),night=1-day,el=day*2-1,ph=phase*Math.PI*2;
+ o.sun.position.set(o.st.x+Math.cos(ph)*45,Math.max(2,el*55+8),o.st.z+20);o.sun.intensity=U.b.sun*(.12+.88*day);o.hemi.intensity=U.b.hemi*(.4+.6*day);
  u.t.value.copy(U.b.top).lerp(NC,night*.85);u.b.value.copy(U.b.bot).lerp(NB,night*.8);sc.fog.color.copy(u.b.value);if(sc.background&&sc.background.isColor)sc.background.copy(u.b.value);
  (U.win||[]).forEach(m=>m.emissiveIntensity=.12+night*1.2);U.stars.material.opacity=night;o.skyM.children[0].visible=day>.15};
 })();

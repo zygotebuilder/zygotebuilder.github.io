@@ -7,7 +7,7 @@
 4. Sizing is automatic: `"fit": {"h": 1.8}` scales the model to that height (or `w` width / `d` length) and puts its feet on the ground. `"yaw": 90` turns it if it faces the wrong way.
 5. Run the game from a web server (GitHub Pages, or `python3 -m http.server`). Opening `index.html` directly from disk blocks loading assets.
 
-Characters may carry animation clips named like **Idle**, **Walk**, **Talk** (any case/prefix). Without clips they stand still.
+Characters may carry animation clips named like **Idle**, **Walk**, **Talk** (any case/prefix). The loader uses those clips when present; selected static characters (including the supplied Mahamatya) also have small code-driven gestures where appropriate.
 
 ## Models wired right now (ids in manifest.json)
 | id | what it replaces | target size |
@@ -15,6 +15,8 @@ Characters may carry animation clips named like **Idle**, **Walk**, **Talk** (an
 | `ruler_king`, `ruler_queen` | the Maharaja / Maharani | 1.85 / 1.75 m tall |
 | `citizen_male_1..4`, `citizen_female_1..4` | every citizen, minister, student, teacher | ~1.7 m tall (variants rotate) |
 | `astronaut` | suited characters on moons | 1.8 m |
+| `mahamatya` | the same Mahamatya model outside the Mahal and in the royal court | 1.75 m |
+| `mahal` | Kartavya Path Mahal exterior and its registered walk-map | 38 m wide |
 | `shop_1..3` | roadside bazaar shops | 9 m wide, front faces +Z |
 | `tree_neem`, `tree_banyan` | green-belt trees | 6 m / 8 m tall |
 | `gurukul_exterior` | the Gurukul building in the world | 44 m wide, entrance toward +Z |
@@ -24,7 +26,7 @@ Characters may carry animation clips named like **Idle**, **Walk**, **Talk** (an
 **Free / CC0 sources:** Poly Haven (polyhaven.com: models, HDRIs, PBR textures, all CC0), ambientCG (CC0 textures), Kenney.nl and Quaternius (CC0 low-poly packs), Sketchfab (filter "Downloadable" + CC0 or CC-BY; keep the credit text), Mixamo (free characters + Idle/Walk/Talk animations; check Adobe's terms), Freesound.org (filter CC0), Free Music Archive / Incompetech (check licence).
 
 **Phase 1 (wired now):** 4 male + 4 female Indian citizens in everyday clothes, a king and a queen in royal dress, an astronaut, 3 shopfronts (Indian bazaar style), a neem and a banyan tree, a university building in Nalanda style (red brick, arches, stupa dome), a passenger ferry.
-**Phase 2 (tell me when uploaded and I will wire them):** the Mahal, treasury, ministers' residence, defence quarters, space port and launch pad, solar-field panels and fence, houses and apartment blocks, office towers, cars, buses, auto-rickshaws, bicycles, traffic lights, street lamps, benches, signage, a lighthouse and harbour crane, cargo ship, rockets and the Chandrayaan lander, books and library furniture, a globe/orrery/lab equipment for the lecture halls.
+**Phase 2 (tell me when uploaded and I will wire them):** treasury, ministers' residence, defence quarters, space port and launch pad, solar-field panels and fence, houses and apartment blocks, office towers, cars, buses, auto-rickshaws, bicycles, traffic lights, street lamps, benches, signage, a lighthouse and harbour crane, cargo ship, rockets and the Chandrayaan lander, books and library furniture, a globe/orrery/lab equipment for the lecture halls.
 **Textures (PBR, 1K–2K):** asphalt, pavement, red brick, marble, sandstone, grass, sand, regolith, water normal map. **HDRI skies:** one soft-day sky, one dusk, one star field.
 
 ## Technical limits (so it runs on phones)
@@ -64,11 +66,9 @@ quantized positions, or an internal root scale such as `0.01`.
 
 ## Mahamatya character
 
-The royal-court Mahamatya uses the `mahamatya` character asset when it is available. Add the Guru character GLB at:
+The royal-court and exterior Mahamatya use the same `mahamatya` asset resolver, model fit and appearance. They are separate clones of the same GLB so each can stand in its own location. The supplied GLB is static and has no animation clips; the loader adds subtle head and arm gestures while he speaks (not facial lip-sync).
 
-`assets/models/characters/mahamatya/mahamatya.glb`
-
-The manifest entry is already registered with `kind: "character"` and a target height of 1.75 world units. The shared character fitting pipeline normalizes its scale. If the GLB is missing or fails to load, the existing procedural character remains as a fallback. Animation clips named Idle/Walk/Talk (or equivalent names recognized by the loader) are used automatically where available.
+The model is stored at `assets/models/characters/mahamatya/mahamatya.glb`. Its manifest entry is already registered with `kind: "character"` and a target height of 1.75 world units. If the model is missing or fails to load, the procedural character remains as a fallback.
 
 
 ## Mahal structure
@@ -77,31 +77,22 @@ The Mahal can use a GLB model instead of the built-in procedural structure. Add 
 
 `assets/models/buildings/kartavya-path-mahal.glb`
 
-The manifest registers it as `mahal` with `fit.w: 38` (38 world units wide). The model is centred and grounded by the shared non-character asset fitter. If its doorway faces the wrong direction in-game, adjust the `yaw` value in `assets/manifest.json` (degrees). If its overall proportions need adjustment, change `fit.w`.
+The manifest registers it as `mahal` with `fit.w: 38` (38 world units wide) and links `models/buildings/kartavya-path-mahal.walk.json` as its walk-map. The model is centred and grounded by the shared non-character asset fitter. If its doorway faces the wrong direction in-game, adjust the `yaw` value in `assets/manifest.json` (degrees). If its overall proportions need adjustment, change `fit.w`.
 
 If the GLB is absent or fails to load, the existing procedural Mahal remains as the fallback. The exterior Mahamatya uses the shared `mahamatya` character asset when loaded and stands just outside the Mahal's front platform.
 
 
-## Adding a new 3D model (the easy way)
+## Adding any new 3D model
 
-One command, no code:
+1. Put the `.glb` under the matching `assets/models/` folder.
+2. Add one entry under `models` in `assets/manifest.json` with a unique id, `file`, `fit` (`h` for characters, `w` or `d` for other assets), and optional `kind` / `yaw`.
+3. Place it in code with `DS_assets.make("your_id")`, or parent it in one call with `DS_assets.spawn("your_id", scene, {position:{x:0,y:0,z:0}, rotation:0})`. If placement must wait for downloads, use `DS_assets.readyPromise.then(() => DS_assets.spawn(...))`.
+4. Keep the old procedural fallback for assets that may not have loaded yet. The loader automatically versions requests with the active build id.
+5. For buildings the player must not enter, add a collision footprint. If the building has stairs or walkable raised surfaces, provide a walk-map JSON and register its path as `walk` in the manifest; only cells marked as walkable become traversable.
 
-```
-node tools/add-model.mjs my-fountain.glb --id fountain --folder props --h 3 --planet bhumi --at 10,25
-```
+Keep model origins sensible, use metres, and prefer GLB with embedded compressed textures. Do not dispose geometries/materials returned by `DS_assets.make()`; clones intentionally share immutable GPU resources.
 
-It copies the file into `assets/models/props/`, registers it in `assets/manifest.json` and places it on Bhumi at x=10, z=25. Reload the game.
-By hand: add the model under `"models"`, then a line under `"placements"`:
-`{"model":"fountain","planet":"bhumi","at":[10,25],"yaw":0,"scale":1}` (`planet` can be an id, a list, a number or `"*"` for every world).
 
-Solid models are collidable automatically, and anything with steps, plinths or low platforms can be climbed (up to 0.6 m per step). Set `"solid": false` to walk through a model.
-Very heavy enterable buildings: bake a walk map with `tools/make_walk_map.mjs` and add `"walk": "models/buildings/x.walk.json"` to the placement.
-
-## Releasing without old and new files mixing
-
-`boot-loader.js` is the only list of game files. Every file, style, model and manifest is requested with the build id in `build.json`.
-Before every push to GitHub run `node tools/bump-build.mjs` (or edit the number in `build.json`). Browsers then drop old caches and load a matching set. New script? Add its name to `FILES` in `boot-loader.js` (index.html and tester.html never change).
-
-## One Mahamatya
-
-Every Mahamatya (court, Mahal front, story scenes, interiors) is created with the `mahamatya` asset. If the model is still downloading, the stand-in swaps itself for the real model in place.
+## New asset slots (December 2026)
+- `child_citizen_1`, `child_citizen_2`, `child_citizen_3`: optional child NPC GLB models. Until supplied, the game uses scaled procedural citizens.
+- `planetary_hospital`: optional hospital building GLB model slot. The hospital currently exists as a buildable planetary facility and can later be given this model.

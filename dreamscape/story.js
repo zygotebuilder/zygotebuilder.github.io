@@ -49,7 +49,7 @@ let near=null,talking=null;
 const counsel=()=>{const s=S(),st=init(),o=[];o.push(`Dharma stands at ${s.dharmaIndex.toFixed(0)}. ${s.dharmaIndex<-50?"Beware, "+A()+": at −100 I am bound by the Arthashastra to dethrone you.":"The throne is secure while dharma holds."}`);
  o.push(st.ch<=1?"Terraform Bhūmi Minor, then claim a second world and travel there by rocket.":st.ch===2?"Claim a third world. The Tamasi will soon make their move.":st.ch===3?`The Tamasi threat stands at ${st.threat|0}%. Raise Raksha Kavach shields and rule with care.`:st.ch===4?"The parley with the Tamasi awaits, "+A()+".":"Contribute to the Dyson sphere (🌞) before the Tamasi finish it.");
  o.push("Every ruling you make leaves a mark on the worlds. Walk among your people and see it.");return o};
-window.DS_legacy=(sc,pi,stt)=>{const st=init(),npcs=[],sauc=[],mv=[],wl=-2+S().planets[pi].water*.017;near=null;talking=null;sc.userData.npcs=npcs;
+window.DS_legacy=(sc,pi,stt)=>{const st=init(),npcs=[],sauc=[],mv=[],wl=-2+S().planets[pi].water*.017;near=null;talking=null;
  const addP=(g,x,z,m,who,lines)=>{g.position.set(x,X.Hh(x,z),z);sc.add(g);const n={g,hx:x,hz:z,m,tm:0,a:Math.random()*6,who,lines};if(m==="sit")g.userData.sit=true;npcs.push(n);return n};
  const sp0=window.DS_hab&&!DS_hab(pi)?{suit:1}:null,mm=X.person(0x3a5fa8,false,false,sp0||{asset:"mahamatya"});addP(mm,-4,9,"stand","Mahamatya",counsel);
  if(st.ch>=5){const a=X.person(0x2a6a5a,false,false,{alien:1});addP(a,4,9,"stand","Tamasi Envoy",["Envoy: We are the same blood, split by one asteroid. Your shard fell on Earth; ours on Tamasi.","Envoy: Equal in strength, we chose peace. May the sphere reward the better builder."])}

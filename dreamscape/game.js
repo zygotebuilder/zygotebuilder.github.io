@@ -12,7 +12,8 @@ const BUILDINGS={
  aiCore:{n:"AI Core",i:"🧠",d:"Turns population into Data.",c:{data:14},g:1.25},
  purifier:{n:"Bio-Purifier",i:"♻",d:"Reduces pollution.",c:{energy:32,biomass:18},g:1.17},
  shield:{n:"Raksha Kavach",i:"🛡",d:"Planetary shield; deters alien raids.",c:{energy:70,biomass:40},g:1.3},
- mandap:{n:"Yajna Mandap",i:"🔱",d:"Sacred hall: Influence and Dharma over time.",c:{energy:60,biomass:60},g:1.3}
+ mandap:{n:"Yajna Mandap",i:"🔱",d:"Sacred hall: Influence and Dharma over time.",c:{energy:60,biomass:60},g:1.3},
+ hospital:{n:"Planetary Hospital",i:"🏥",d:"Maternal care, emergency medicine and public health. Supports births and reduces deaths.",c:{energy:85,biomass:65},g:1.32}
 };
 const ORDER=Object.keys(BUILDINGS);
 // el = element, bonus text, col = planet colour, sky = world-view sky gradient
@@ -70,12 +71,12 @@ const EVENTS=[
 
 /* ---------- STATE ---------- */
 let S=null, queue=[], modal=null;
-const freshPlanet=i=>({unlocked:i===0,sustained:false,atmosphere:i===0?6:0,water:0,biosphere:0,pollution:0,population:0,popCap:0,energy:0,biomass:0,buildings:Object.fromEntries(ORDER.map(k=>[k,0]))});
-const freshState=()=>({version:2,data:20,influence:30,dharmaIndex:0,techTier:Object.fromEntries(Object.keys(TECHS).map(k=>[k,0])),planets:PLANETS.map((_,i)=>freshPlanet(i)),selectedPlanet:0,unlockedAchievements:[],chronicle:[],councilTimer:0,onboarded:false,streak:0,lastVisitDay:null,lastSaveTime:Date.now(),playSeconds:0,view:"system",ruler:null});
+const freshPlanet=i=>({unlocked:i===0,sustained:false,atmosphere:i===0?6:0,water:0,biosphere:0,pollution:0,population:0,popCap:0,births:0,deaths:0,demographyRemainder:0,cityProposalAt:0,energy:0,biomass:0,buildings:Object.fromEntries(ORDER.map(k=>[k,0]))});
+const freshState=()=>({version:3,data:20,influence:30,dharmaIndex:0,techTier:Object.fromEntries(Object.keys(TECHS).map(k=>[k,0])),planets:PLANETS.map((_,i)=>freshPlanet(i)),selectedPlanet:0,unlockedAchievements:[],chronicle:[],councilTimer:0,onboarded:false,streak:0,lastVisitDay:null,lastSaveTime:Date.now(),playSeconds:0,view:"system",ruler:null});
 function loadState(){
  try{const raw=LS.g(SAVE_KEY);if(!raw)return freshState();
   const P=JSON.parse(raw),F=freshState(),M=Object.assign({},F,P);
-  M.planets=F.planets.map((f,i)=>{const o=(P.planets&&P.planets[i])||{};return Object.assign({},f,o,{buildings:Object.assign({},f.buildings,o.buildings||{})})});
+  M.planets=F.planets.map((f,i)=>{const o=(P.planets&&P.planets[i])||{};return Object.assign({},f,o,{buildings:Object.assign({},f.buildings,o.buildings||{}),births:o.births||0,deaths:o.deaths||0,demographyRemainder:o.demographyRemainder||0,cityProposalAt:o.cityProposalAt||0})});M.version=3;
   M.techTier=Object.assign({},F.techTier,P.techTier||{});return M;
  }catch(e){return freshState()}
 }
@@ -107,9 +108,15 @@ function tickPlanet(p,dt){
  }
  p.popCap=Math.round(b.habitat*18*tm("cities")*(id==="vajra"?1.5:1));
  if((p.hab===undefined?(p.atmosphere>=40&&p.water>=15):p.hab)&&p.population<p.popCap)
-  p.population=Math.min(p.popCap,p.population+Math.max(.15,p.biosphere/100)*p.popCap*.007*(id==="prana"?2:1)*dt);
+  p.population=Math.min(p.popCap,p.population+Math.max(.15,p.biosphere/100)*p.popCap*.0007*(id==="prana"?2:1)*dt);
  if(p.population>p.popCap)p.population=Math.max(p.popCap,p.population-dt*.05); // bug fix: overpop shrinks
  if(p.population>0){const up=p.population*.018*dt;if(p.biomass>=up)p.biomass-=up;else{p.biomass=0;p.population=Math.max(0,p.population*(1-.01*dt))}}
+ /* Demography is simulated per world. Rates are deliberately gentle and scaled to the game clock. */
+ if(p.population>0){const hosp=b.hospital||0,health=1+Math.min(2,hosp*.22),healthPct=(S.fin&&S.fin.healthPct)||3,birthRate=(id==="prana"?.00042:.00030)*(1+Math.min(1,p.biosphere/100))*(1+Math.min(1,hosp*.12))*(1+Math.min(.2,healthPct*.01));const deathRate=(.00019/health)*(1-Math.min(.35,healthPct*.035))+Math.max(0,35-p.biosphere)*.000003;
+  const births=p.population*birthRate*dt, deaths=p.population*deathRate*dt;p.demographyRemainder=(p.demographyRemainder||0)+births+deaths;
+  p.births=(p.births||0)+births;p.deaths=(p.deaths||0)+deaths;p.population=Math.max(0,Math.min(p.popCap,p.population+births-deaths));}
+ /* When a settled world nears capacity and has the resources to expand, the Mahal raises a city proposal once per threshold. */
+ if(p.unlocked&&p.popCap>=20&&p.population>=p.popCap*.78&&p.energy>=100&&p.biomass>=100){const mark=Math.floor(p.population/Math.max(10,p.popCap*.25));if(mark>(p.cityProposalAt||0)){p.cityProposalAt=mark;const nm=PLANETS[idx(p)].n;chron("🏙 Mahal Sabha: population on "+nm+" is nearing capacity. The Mahamatya recommends planning another city.");if(idx(p)===S.selectedPlanet){toast("🏛 Mahal call: population is rising. The Sabha proposes a new city on "+nm+".");setTimeout(()=>{if(window.DS&&!DS.modal)DS.show("🏛 Mahal Sabha · New city proposal",nm,`<p style="line-height:1.65">The Mahamatya reports that the population is approaching the world's planned capacity. Energy and biomass reserves are sufficient to begin a new urban plan.</p><p><b>Mahamatya:</b> Shall I ask the Chief Architect to prepare a new city design?</p><button class="go" id="newCityArchitect">📜 Convene full Sabha proceedings</button><button class="go" id="newCityLater" style="background:#475569">Discuss later</button>`);const b=document.getElementById("newCityArchitect"),l=document.getElementById("newCityLater");if(b)b.onclick=()=>{DS.closeModal();let approved=false;const call=[["Herald","The Mahal Sabha is called to consider the creation of a new city."],["Mahamatya","The capital is approaching its planned population capacity. I recommend a second urban centre, with its own services and elected civic administration."],["Finance Minister","The treasury can fund the first phase, but the new city must have a transparent budget and its own revenue plan."],["Science Minister","We should reserve land for a hospital, water recycling, clean energy and research before residential expansion."],["Senapati","The site must be connected by a safe transport corridor, not placed across an existing road or ecological reserve."],["Chief Architect Vishwakarma","I shall prepare a master plan with separate civic, residential, medical, ecological and commercial districts."],{t:"Shall the Sabha authorise the new-city planning commission?",c:[["Authorise the commission","The Architect may prepare and present the detailed plan.",()=>{approved=true;return[["Mahamatya","The Sabha records its approval. The Chief Architect shall now present the plan."]]}],["Defer the proposal","Keep the proposal on the agenda for a later sitting.",()=>{return[["Mahamatya","The proposal remains on the Sabha agenda. No land shall be disturbed until the next sitting."]]}]]}];if(window.DS_story&&DS_story.scene)DS_story.scene(call,()=>{if(approved){if(window.DS_ENT&&DS_ENT.architect)DS_ENT.architect();else DS.toast("The Chief Architect will be available at the city Chowk.")}DS.save()});else DS.toast("The full Mahal Sabha will be available once the court is ready.")};if(l)l.onclick=()=>DS.closeModal()},500)}}}
  const gen=((b.solar+b.bioreactor+b.terraform)*.05*tm("orbital")+p.population*.012)*(id==="vayu"?.5:1);
  p.pollution=clamp(p.pollution+(gen-b.purifier*.55)*dt*.12,0,100);
  if(!p.sustained&&sust(p)>=99.99){p.sustained=true;toast("✦ "+PLANETS[idx(p)].n+" is fully sustained!");chron("✦ "+PLANETS[idx(p)].n+" achieves balance.")}
@@ -262,7 +269,7 @@ function renderStats(){
  $("statsBody").innerHTML=`<div class="elem">✦ ${c.el.split(" ·")[0]} bonus: <b>${c.b}</b></div>`+(window.DS_habRow?DS_habRow(S.selectedPlanet):"")+
   bar("⚡ Energy",p.energy/eCap(p)*100,"#ffb24d",`${fmt(p.energy)} / ${eCap(p)}`)+bar("🧬 Biomass",p.biomass/bCap(p)*100,"#74e7a5",`${fmt(p.biomass)} / ${bCap(p)}`)+
   bar("Atmosphere",p.atmosphere,"#59e7ff")+bar("Oceans",p.water,"#59c9ff")+bar("Biosphere",p.biosphere,"#74e7a5")+bar("Pollution",p.pollution,"#ff8b6b")+
-  bar("Population",p.popCap?p.population/p.popCap*100:0,"#ff91d5",`${fmt(p.population)} / ${p.popCap}`)+bar("Sustainability",sc,"#ffd56b")+(p.sustained?`<div class="badge">✦ Fully Sustained</div>`:"");
+  bar("Population",p.popCap?p.population/p.popCap*100:0,"#ff91d5",`${fmt(p.population)} / ${p.popCap}`)+`<div class="muted" style="font-size:11px;margin:4px 0">👶 Births ${fmt(p.births||0)} · ⚰ Deaths ${fmt(p.deaths||0)} · 🏥 Hospital Lv.${p.buildings.hospital||0}</div>`+bar("Sustainability",sc,"#ffd56b")+(p.sustained?`<div class="badge">✦ Fully Sustained</div>`:"");
  const n=S.selectedPlanet+1,btn=$("claimBtn");
  // bug fix: claim the next world after the LATEST unlocked one, shown only when its predecessor is ready
  const next=S.planets.findIndex(q=>!q.unlocked);
@@ -277,10 +284,11 @@ function renderBuild(){
   if(b.req&&p.atmosphere<b.req)return toast("Atmosphere must reach "+b.req+"% first.");if(!afford(p,c))return toast("Not enough resources.");
   pay(p,c);p.buildings[k]++;toast(`${b.i} ${b.n} → Lv.${p.buildings[k]}`);renderAll();save()});
 }
+function gameClock(){const sec=S.playSeconds||0,cycle=sec%1200,day=cycle<600,within=day?cycle:cycle-600,mins=Math.floor(within/60),secs=Math.floor(within%60);return{day:day?1:0,phase:day?"Day":"Night",time:String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0"),cycle}}
 function renderAll(){
- $("resourceBar").innerHTML=`<div class="res">📡 <b>${fmt(S.data)}</b></div><div class="res">☸ <b>${fmt(S.influence)}</b></div><div class="res">🕉 Dharma <b>${S.dharmaIndex.toFixed(0)}</b></div>`;
+ $("resourceBar").innerHTML=`<div class="res">📡 <b>${fmt(S.data)}</b></div><div class="res">☸ <b>${fmt(S.influence)}</b></div><div class="res">👥 <b>${fmt(S.planets.reduce((a,p)=>a+(p.unlocked?p.population:0),0))}</b></div><div class="res">🕉 Dharma <b>${S.dharmaIndex.toFixed(0)}</b></div>`;
  $("rulerTag").textContent=S.ruler?rulerTitle()+" · Five worlds. One dharma.":"Five worlds. One dharma.";
- renderStats();renderBuild();window.DS_hud&&DS_hud();
+ renderStats();renderBuild();window.DS_hud&&DS_hud();const clk=gameClock();let ch=$("gameClock");if(ch)ch.textContent=(clk.day?"☀":"🌙")+" "+clk.phase+" · "+clk.time;
 }
 function claim(i){
  const prev=S.planets[i-1],u=PLANETS[i].u,k=tm("sensors"),ci=Math.ceil(u[0]*k),cd=Math.ceil(u[1]*k);
@@ -311,6 +319,6 @@ function boot(){
  setInterval(save,15000);addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});addEventListener("beforeunload",save);
  requestAnimationFrame(render);
 }
-window.DS={get S(){return S},get modal(){return modal},PLANETS,SUTRAS,DEEDS,BUILDINGS,rulerTitle,show,closeModal,toast,renderAll,save,fmt,chron,reset(){const f=freshState();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,f);save()}};
+window.DS_clock=gameClock;window.DS={get S(){return S},get modal(){return modal},PLANETS,SUTRAS,DEEDS,BUILDINGS,rulerTitle,show,closeModal,toast,renderAll,save,fmt,chron,clock:gameClock,openCouncil,reset(){const f=freshState();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,f);save()}};
 try{boot()}catch(e){console.error(e);window.__fatal&&__fatal("The game hit an error while starting: "+e.message)}
 })();

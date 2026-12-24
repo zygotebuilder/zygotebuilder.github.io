@@ -31,14 +31,14 @@ function line(role){const s=S(),dh=s.dharmaIndex||0,up=s.planets.filter(p=>p.unl
  const src=own.length&&Math.random()<.45?own:pool;return src[Math.floor(Math.random()*src.length)]}
 const replies=["Hush, do not trouble the ruler with that.","He is right, you know.","She is always like this. Forgive her.","I was going to say the same, quietly.","Ask the Education Minister, not the street."];
 function setup(sc){const roads=(sc.userData.roads||[]).filter(r=>r.w>=8&&r.w<24&&(Math.abs(r.z0-r.z1)<.5||Math.abs(r.x0-r.x1)<.5)&&Math.hypot(r.x1-r.x0,r.z1-r.z0)>30);if(!roads.length)return;
- const peds=[],n=Math.min(22,roads.length*2);
- for(let i=0;i<n;i++){const r=roads[(i*7)%roads.length],horiz=Math.abs(r.z0-r.z1)<.5,role=ROLES[i%ROLES.length],p=X.person(COL[i%COL.length],i%3===1,false,{lite:1});p.scale.setScalar(.92);sc.add(p);
-  peds.push({p,r,horiz,side:i%2?1:-1,u:Math.random(),dir:Math.random()<.5?1:-1,sp:1.3+Math.random()*.5,role,observer:Math.random()<.6,hold:0,wait:false,len:Math.hypot(r.x1-r.x0,r.z1-r.z0)})}
+ const peds=[],day=window.DS_clock?DS_clock().day:1,n=Math.min(32,roads.length*2);
+ for(let i=0;i<n;i++){const isChild=i>=n-3,r=roads[(i*7)%roads.length],horiz=Math.abs(r.z0-r.z1)<.5,role=isChild?"Child":ROLES[i%ROLES.length],p=X.person(COL[i%COL.length],i%3===1,false,{lite:1,child:isChild,asset:isChild?"child_citizen_"+(i%3+1):undefined});p.scale.setScalar(isChild?.66:.92);sc.add(p);
+  peds.push({p,r,horiz,side:i%2?1:-1,u:Math.random(),dir:Math.random()<.5?1:-1,sp:(1.3+Math.random()*.5)*(.35+.65*day),role,child:isChild,observer:Math.random()<.6,hold:0,wait:false,len:Math.hypot(r.x1-r.x0,r.z1-r.z0)})}
  sc.userData.peds=peds;sc.userData.life=1}
 function pos(q){const r=q.r,u=q.u,off=q.side*(r.w/2+.85);return q.horiz?[r.x0+(r.x1-r.x0)*u,r.z0+off]:[r.x0+off,r.z0+(r.z1-r.z0)*u]}
 let convAt=0,last=performance.now()/1000;
 (function loop(){requestAnimationFrame(loop);const sc=X.curScene();if(!sc||!sc.userData.peds)return;const t=performance.now()/1000,dt=Math.min(.06,t-last);last=t;const st=X.curSt(),busy=X.busy(),J=window.DS_junctions?DS_junctions():[];
- sc.userData.peds.forEach((q,i)=>{const[x,z]=pos(q);let moving=true;
+ sc.userData.peds.forEach((q,i)=>{const[x,z]=pos(q),day=window.DS_clock?DS_clock().day:1;let moving=true;
   /* wait at the kerb for the signal */
   if(!q.wait){for(let k=0;k<J.length;k++){const j=J[k],on=q.horiz?Math.abs(j.z-q.r.z0)<1.5:Math.abs(j.x-q.r.x0)<1.5;if(!on)continue;const ahead=q.horiz?(j.x-x)*q.dir*Math.sign(q.r.x1-q.r.x0):(j.z-z)*q.dir*Math.sign(q.r.z1-q.r.z0);
     if(ahead>.8&&ahead<4.5&&DS_signalState(j)[q.horiz?0:1]!=="g"){moving=false;break}}}
@@ -46,10 +46,10 @@ let convAt=0,last=performance.now()/1000;
   let d=1e9;if(st&&!busy)d=Math.hypot(st.x-x,st.z-z);
   if(q.observer&&d<9){const ang=Math.atan2(st.x-x,st.z-z);q.p.rotation.y+=((((ang-q.p.rotation.y)%6.283)+9.425)%6.283-3.1416)*Math.min(1,dt*4);moving=false}
   if(t<q.hold)moving=false;
-  if(moving){q.u+=q.dir*q.sp*dt/q.len;if(q.u>1||q.u<0){q.dir=-q.dir;q.u=Math.max(0,Math.min(1,q.u))}const dx=q.horiz?Math.sign(q.r.x1-q.r.x0):0,dz=q.horiz?0:Math.sign(q.r.z1-q.r.z0);q.p.rotation.y=Math.atan2(dx*q.dir,dz*q.dir)}
-  const[px,pz]=pos(q);q.p.position.set(px,X.Hh(px,pz)+.2,pz);X.anim(q.p,t+i,moving?.7:0,t<q.hold&&d<9)});
+  if(moving){q.u+=q.dir*q.sp*(.18+.82*day)*dt/q.len;if(q.u>1||q.u<0){q.dir=-q.dir;q.u=Math.max(0,Math.min(1,q.u))}const dx=q.horiz?Math.sign(q.r.x1-q.r.x0):0,dz=q.horiz?0:Math.sign(q.r.z1-q.r.z0);q.p.rotation.y=Math.atan2(dx*q.dir,dz*q.dir)}
+  const[px,pz]=pos(q);q.p.visible=day>.18||i<Math.max(2,Math.ceil(sc.userData.peds.length*.22));q.p.position.set(px,X.Hh(px,pz)+.2,pz);X.anim(q.p,t+i,moving?.7:0,t<q.hold&&d<9)});
  /* a citizen speaks to the ruler: not often, and not everyone */
- if(st&&!busy&&!D.modal&&t>convAt&&S().view==="world"){let best=null,bd=6.5;sc.userData.peds.forEach(q=>{if(!q.observer)return;const[x,z]=pos(q),d=Math.hypot(st.x-x,st.z-z);if(d<bd){bd=d;best=q}});
+ if(st&&!busy&&!D.modal&&t>convAt&&S().view==="world"&&(!window.DS_clock||DS_clock().day>.25)){let best=null,bd=6.5;sc.userData.peds.forEach(q=>{if(!q.observer)return;const[x,z]=pos(q),d=Math.hypot(st.x-x,st.z-z);if(d<bd){bd=d;best=q}});
   if(best){convAt=t+22+Math.random()*14;best.hold=t+8;const tx=line(best.role),who=best.role;X.say(who,tx);speak(who,tx);setTimeout(()=>{if(X.hideSay)X.hideSay()},6500);
    if(Math.random()<.4){const[bx,bz]=pos(best),b2=sc.userData.peds.find(q=>q!==best&&q.observer&&Math.hypot(pos(q)[0]-bx,pos(q)[1]-bz)<9);if(b2){b2.hold=t+11;setTimeout(()=>{const r=replies[Math.floor(Math.random()*replies.length)];X.say(b2.role,r);speak(b2.role,r);setTimeout(()=>X.hideSay&&X.hideSay(),4500)},6800)}}}}})();
 setInterval(()=>{const s=S(),sc=X.curScene();if(!s||!s.onboarded||!sc||!sc.userData.roads||!sc.userData.marks||!sc.userData.hw||sc.userData.life||s.view!=="world"||s.visit)return;if(!hab(s.selectedPlanet))return;try{setup(sc)}catch(e){console.error("street-life",e)}},1200);

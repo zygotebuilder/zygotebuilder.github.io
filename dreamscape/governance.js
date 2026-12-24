@@ -31,5 +31,46 @@ function open(filter){const s=S(),L=units().filter(u=>!filter||u.kind===filter);
  q("[data-gt]").forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.gt.split(":"),x=us(L[+i]);x.tax=clamp(x.tax+(d==="+"?2:-2),0,30);D.save();open(filter)});
  q("[data-gp]").forEach(b=>b.onclick=()=>{const[i,k]=b.dataset.gp.split(":"),x=us(L[+i]);x.pol[k]=!x.pol[k];D.save();open(filter)});
  q("[data-gi]").forEach(b=>b.onclick=()=>{const[i,k]=b.dataset.gi.split(":"),u=L[+i],x=us(u);resolve(u,x,k==="d"?(x.tp==="populist"?0:1):+k,k==="d");D.save();open(filter)})}
-const b=document.createElement("button");b.textContent="🏛 Local Governments";b.onclick=()=>open();document.querySelector(".navbtns").appendChild(b);
+
+/* Continental administration: every continent receives a distinct city, a resident mayor,
+   a published local budget and a decentralised planning mandate. */
+const CITY_NAMES=["Aaranyapura","Suryanagar","Vidyapuri","Ratnagarh","Anantakot","Dhruvapura","Padmavati","Nabhaksetra","Vasantika","Tejaspur","Neelakshi","Kanchanpur","Prithvinagar","Chandrapuri","Vayunagar","Agnipeeth","Akashavati","Somapuri","Vanamala","Vajranagar","Hemakuta","Sharadgram","Amritakot","Udayagiri","Nandipura","Kusumavati","Tarangapur","Meghadri","Aranyaka","Jyotishpur","Sudarshan","Kamalapura","Indraprastha Nova","Maitrinagar","Saptakot","Ritupura","Siddhivan","Navodaya","Kiranpur","Dharanika","Pranavalli","Sagarika","Arohan","Madhupur","Shantivana","Vihangam","Agnivesh","Rohinipur","Ujjvalgarh","Nirmalya","Somanatha Nova","Vajraketu","Lokadhara","Suryaketu","Chitrakoot Nova","Mokshapuri"];
+const MAYORS=["Mayor Ahalya Sen","Mayor Dev Malhotra","Mayor Ira Venkataraman","Mayor Kiran Rao","Mayor Meera Kulkarni","Mayor Nalin Deshmukh","Mayor Tara Iyer","Mayor Arjun Bhat","Mayor Kavya Menon","Mayor Rohan Prasad","Mayor Leela Nair","Mayor Samar Khanna"];
+const PLANS=["Balanced development","Healthcare-first","Ecology-first","Transit-first","Research and education"];
+function continentRecords(pi){
+ const s=S(),p=s.planets[pi],wm=window.DS_worldmap;if(!wm||!wm.mapOf)return[];
+ const cs=wm.mapOf(pi).cs;p.continentalAdmin=p.continentalAdmin||{};
+ return cs.map(c=>{const key=String(c.i);let r=p.continentalAdmin[key];if(!r){const n=pi*7+c.i;r=p.continentalAdmin[key]={continent:c.name,city:CITY_NAMES[n%CITY_NAMES.length],mayor:MAYORS[n%MAYORS.length],autonomy:1,plan:PLANS[0],budget:{health:20,education:20,ecology:20,transport:20,infrastructure:20}}}return r})
+}
+function setPlan(r,k){r.plan=PLANS[k%PLANS.length];const sets=[
+ {health:20,education:20,ecology:20,transport:20,infrastructure:20},
+ {health:35,education:20,ecology:15,transport:15,infrastructure:15},
+ {health:20,education:15,ecology:35,transport:15,infrastructure:15},
+ {health:18,education:17,ecology:15,transport:35,infrastructure:15},
+ {health:18,education:35,ecology:17,transport:15,infrastructure:15}
+ ];r.budget=Object.assign({},sets[k%sets.length])}
+function mayorMeeting(pi,i){
+ const p=S().planets[pi],r=continentRecords(pi)[i];if(!r)return;
+ const q=[["Herald","The Maharaj/Maharani receives "+r.mayor+" of "+r.city+", representing "+r.continent+"."],[r.mayor,"Our city is accountable to the throne, but local decisions should reflect the needs of our own continent."],["Mahamatya","The imperial charter guarantees common rights and standards while allowing local administrations to plan services."]];
+ q.push({t:"What shall the city prioritise?",c:[
+  ["Expand universal healthcare","Prioritise clinics, maternal care and emergency response.",()=>{setPlan(r,1);return[[r.mayor,"We will strengthen local clinics. Every resident will retain free access."]]}],
+  ["Protect forests and water","Prioritise ecological corridors, watersheds and clean energy.",()=>{setPlan(r,2);return[[r.mayor,"The green belt and watershed will be protected in our master plan."]]}],
+  ["Improve public transport","Prioritise accessible transit and safe streets.",()=>{setPlan(r,3);return[[r.mayor,"We shall connect every ward without sacrificing pedestrian safety."]]}],
+  ["Invest in research and schools","Prioritise education, laboratories and civic innovation.",()=>{setPlan(r,4);return[[r.mayor,"Our universities and schools will become the city's long-term engine."]]}]
+ ]});
+ if(window.DS_story&&DS_story.scene)DS_story.scene(q,()=>{D.chron("🤝 The ruler met "+r.mayor+" of "+r.city+" ("+r.continent+").");D.save()});else D.toast("The royal audience chamber is unavailable.")
+}
+function continentalOpen(pi){
+ pi=pi==null?S().selectedPlanet:pi;const p=S().planets[pi];if(!p||!p.unlocked||!(p.hab||p.atmosphere>=40))return D.toast("A continental administration can be established once this planet is habitable.");
+ const R=continentRecords(pi),html=`<div class="codex">Decentralised imperial administration: every continent has a distinct city and mayor. Local governments control delivery and planning within the empire-wide charter. All city names are unique across the planetary network.</div>`+R.map((r,i)=>`<div class="card" style="margin:7px 0"><b>🌐 ${r.continent}</b><div style="font-size:13px;margin-top:4px"><b>${r.city}</b> · ${r.mayor}</div><div class="sat"><span>Local autonomy</span><b>${["Direct imperial","Advisory council","Autonomous mayor"][r.autonomy]}</b></div><div class="sat"><span>Development plan</span><b>${r.plan}</b></div><div style="font-size:11px;color:var(--muted);margin:4px 0">Health ${r.budget.health}% · Education ${r.budget.education}% · Ecology ${r.budget.ecology}% · Transit ${r.budget.transport}% · Infrastructure ${r.budget.infrastructure}%</div><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="go" data-mayor="${i}" style="width:auto;padding:6px 10px;margin:3px 0">🤝 Meet Mayor</button><button class="go" data-aut="${i}" style="width:auto;padding:6px 10px;margin:3px 0;background:#2a3a5a">Change autonomy</button><button class="go" data-plan="${i}" style="width:auto;padding:6px 10px;margin:3px 0;background:#2a5a3a">Change city budget plan</button></div></div>`).join("");
+ D.show("🌐 Continental Administration",D.PLANETS[pi].n+" · "+R.length+" continental governments",html+`<button class="go" id="allMayors">🏛 Convene the Continental Council</button><button class="go" id="localGov" style="background:#2a3a5a">Open detailed local-government controls</button>`);
+ const body=$("#mBody");if(!body)return;
+ body.querySelectorAll("[data-mayor]").forEach(b=>b.onclick=()=>mayorMeeting(pi,+b.dataset.mayor));
+ body.querySelectorAll("[data-aut]").forEach(b=>b.onclick=()=>{const r=R[+b.dataset.aut];r.autonomy=(r.autonomy+1)%3;D.save();continentalOpen(pi)});
+ body.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{const r=R[+b.dataset.plan],n=(PLANS.indexOf(r.plan)+1)%PLANS.length;setPlan(r,n);D.save();continentalOpen(pi)});
+ const all=$("#allMayors");if(all)all.onclick=()=>{const q=[["Herald","The Continental Council assembles from every settled continent of "+D.PLANETS[pi].n+"."]];R.forEach(r=>q.push([r.mayor,"I speak for "+r.city+" in "+r.continent+". Our local plan is "+r.plan+"."]));q.push(["Mahamatya","The empire will set common standards. Cities will decide how best to deliver services locally."]);q.push({t:"How shall the empire proceed?",c:[["Approve decentralised development plans","Each mayor receives authority to implement the published local plan.",()=>{R.forEach(r=>r.autonomy=2);return[["Mahamatya","The Continental Council's plans are approved. Local accountability begins now."]]}],["Keep advisory oversight","Mayors prepare plans; the throne reviews major spending.",()=>{R.forEach(r=>r.autonomy=1);return[["Mahamatya","The mayors will report quarterly to the throne."]]}]]});DS_story.scene(q,()=>{D.chron("🏛 Continental Council convened on "+D.PLANETS[pi].n+".");D.save()})};
+ const lg=$("#localGov");if(lg)lg.onclick=()=>{D.closeModal();open()};
+}
+
+const b=document.createElement("button");b.textContent="🏛 Local Governments";b.onclick=()=>open();document.querySelector(".navbtns").appendChild(b);const cb=document.createElement("button");cb.textContent="🌐 Continental Administration";cb.onclick=()=>continentalOpen();document.querySelector(".navbtns").appendChild(cb);
 })();

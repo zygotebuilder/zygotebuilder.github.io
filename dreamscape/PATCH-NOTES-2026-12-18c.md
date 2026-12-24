@@ -1,4 +1,4 @@
-# Dreamscape Panchabhuta — Build 2026-12-18c
+# Dreamscape Panchabhuta — Build 2026-12-18d
 
 ## Changes in this update
 - Restored full 3D Sabha proceedings when the ruler uses the Kartavya Path Mahal entrance prompt. The proceedings include a herald, Mahamatya, finance minister, science minister, Senapati, Rajguru and opposition voice before the ruler chooses a decree.
