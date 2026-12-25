@@ -29,7 +29,7 @@
   // If the file is not found, fall back to the original ambient music
   song.addEventListener('error', () => { missing = true; if (AU.on) synthStart(); });
 
-  // Browsers block sound until the visitor interacts, so start on the first tap or key press
+  // Play as soon as the site opens. If the browser blocks that, start on the first tap or key press
   const button = document.getElementById('au');
   let wantsMusic = true;
   try { wantsMusic = localStorage.getItem('zyg-music') !== 'off'; } catch (e) {}
@@ -42,8 +42,14 @@
   function firstTouch(e) {
     removeEventListener('click', firstTouch, true);
     removeEventListener('keydown', firstTouch, true);
-    if (wantsMusic && !AU.on && !button.contains(e.target)) AU.toggle(true);
+    if (wantsMusic && !button.contains(e.target)) AU.toggle(true);
   }
   addEventListener('click', firstTouch, true);
   addEventListener('keydown', firstTouch, true);
+
+  if (wantsMusic) song.play().then(() => {
+    button.classList.add('on');
+    button.setAttribute('aria-pressed', 'true');
+    AU.toggle(true);
+  }).catch(() => {}); // blocked: firstTouch will start it
 })();
