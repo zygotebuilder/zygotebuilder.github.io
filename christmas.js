@@ -10,7 +10,7 @@
   document.head.appendChild(css);
 
   const header = document.querySelector('header');
-  if (header) header.insertAdjacentHTML('afterbegin', '<p class="ny-greet">Happy New Year<br>2027</p>');
+  if (header) header.insertAdjacentHTML('afterbegin', '<p class="ny-greet">Happy 2027</p>');
 
   const cell = document.querySelector('.cell');
   if (cell) cell.insertAdjacentHTML('beforeend',
