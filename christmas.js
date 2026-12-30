@@ -1,106 +1,98 @@
-/* Zygote Builder: Merry Christmas.
-Simple wishings, an aesthatic, and a behind-the-scene below, as well as in the comments!*/
+/* Zygote Builder: Happy New Year 2027.*/
 (function () {
   const css = document.createElement('style');
   css.textContent = `
-  .xm-greet{margin-bottom:14px;font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(.95rem,3.6vw,1.45rem);line-height:1.6;color:#ffd27e;text-shadow:0 0 14px rgba(255,90,90,.55);position:relative;z-index:2}
-  body.light .xm-greet{color:#b3172c;text-shadow:0 0 12px rgba(255,255,255,.9)}
-  .xm-cap{position:absolute;width:112px;height:84px;left:2px;top:-46px;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-  .xm-lights{position:fixed;top:3px;left:0;right:0;z-index:90;display:flex;justify-content:space-around;pointer-events:none;border-top:1px solid rgba(132,237,198,.45)}
-  .xm-lights i{width:6px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 9px 2px currentColor;color:#ff4d5e;animation:xm-glow 1.8s ease-in-out infinite}
-  .xm-lights i:nth-child(3n+2){color:#4be38a;animation-delay:.6s}
-  .xm-lights i:nth-child(3n){color:#ffd27e;animation-delay:1.2s}
-  @keyframes xm-glow{50%{opacity:.35}}
-  .xm-snow{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none}
-  .xm-snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:xm-fall linear infinite}
-  body.light .xm-snow i{background:#7fb2e6}
-  @keyframes xm-fall{to{transform:translate(40px,105vh)}}
-  @media(prefers-reduced-motion:reduce){.xm-snow{display:none}.xm-lights i{animation:none}}`;
+  .ny-greet{margin-bottom:14px;font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(1rem,4vw,1.6rem);line-height:1.5;color:#ffd27e;text-shadow:0 0 16px rgba(255,170,60,.6);position:relative;z-index:2}
+  body.light .ny-greet{color:#8a2d8f;text-shadow:0 0 12px #fff}
+  body.light{--bg:#fff1dc;--bg2:#f3eaff;--panel:rgba(255,255,255,.76);--text:#2a1c3d;--muted:#645673;--cyan:#0b6f8f;--violet:#7446b8;background:linear-gradient(180deg,#fff1dc,#ffe6ee 45%,#f3eaff)}
+  .ny-hat{position:absolute;width:80px;height:96px;left:8px;top:-62px;rotate:-18deg;z-index:4;pointer-events:none}
+  .ny-sky{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}`;
   document.head.appendChild(css);
 
-  // Greeting above the hero
   const header = document.querySelector('header');
-  if (header) header.insertAdjacentHTML('afterbegin', '<p class="xm-greet">Merry Christmas</p>');
+  if (header) header.insertAdjacentHTML('afterbegin', '<p class="ny-greet">Happy New Year<br>2027</p>');
 
-  // Red Christmas cap on the logo cell
   const cell = document.querySelector('.cell');
   if (cell) cell.insertAdjacentHTML('beforeend',
-    '<svg class="xm-cap" viewBox="0 0 112 84" aria-hidden="true">' +
-    '<path d="M18 62C22 30 45 8 70 10C88 12 100 28 102 50C92 38 84 34 77 35C84 45 88 54 90 64Z" fill="#d7263d"/>' +
-    '<path d="M28 56C34 34 48 21 66 16" fill="none" stroke="#ff6b7a" stroke-width="4" stroke-linecap="round"/>' +
-    '<rect x="10" y="58" width="90" height="18" rx="9" fill="#fff"/>' +
-    '<circle cx="101" cy="52" r="10" fill="#fff"/></svg>');
+    '<svg class="ny-hat" viewBox="0 0 80 96" aria-hidden="true">' +
+    '<path d="M40 10L72 86Q40 98 8 86Z" fill="#7b4dff"/>' +
+    '<path d="M31 32L53 41M22 53L63 68M14 73L43 87" stroke="#ffd27e" stroke-width="7"/>' +
+    '<circle cx="40" cy="10" r="9" fill="#ff5d8f"/></svg>');
 
-  // Fairy lights and snowfall
-  const lights = document.createElement('div');
-  lights.className = 'xm-lights';
-  lights.innerHTML = '<i></i>'.repeat(innerWidth < 700 ? 15 : 32);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const snow = document.createElement('div');
-  snow.className = 'xm-snow';
-  for (let n = 0; n < (innerWidth < 700 ? 28 : 55); n++) {
-    const f = document.createElement('i');
-    const size = 2 + Math.random() * 4, time = 9 + Math.random() * 12;
-    f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${.35 + Math.random() * .5};animation-duration:${time}s;animation-delay:-${Math.random() * time}s`;
-    snow.appendChild(f);
+  const sky = document.createElement('canvas');
+  sky.className = 'ny-sky';
+  sky.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(sky);
+  const c = sky.getContext('2d');
+  const COLORS = ['#ff5d8f', '#ffc23d', '#38c9a7', '#5bb8ff', '#9f7bff'];
+  const R = Math.random, pick = () => COLORS[R() * COLORS.length | 0];
+  let W, H, sparks = [], nextBurst = 0;
+
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    sky.width = W * d; sky.height = H * d;
+    c.setTransform(d, 0, 0, d, 0, 0);
   }
-  document.body.append(lights, snow);
-})();
+  addEventListener('resize', size);
+  size();
 
-/* Biology mode: snowy day, with bacteria surfing on smooth snow */
-(function () {
-  const css = document.createElement('style');
-  css.textContent = `
-  body.light{--bg:#bcd4ea;--bg2:#e6f0f9;--panel:rgba(255,255,255,.78);--text:#14263f;--muted:#465973;--line:rgba(60,100,150,.2);--cyan:#0b6a9e;--cyan2:#1d86b8;--violet:#5a48b8;--mint:#147a62;--shadow:rgba(60,95,135,.22);background:linear-gradient(180deg,#bcd4ea,#e6f0f9 70%,#f7fbff)}
-  body.light .xm-snow i{background:#fff;box-shadow:0 0 3px #5f8fc0}
-  .xm-hill{display:none;position:fixed;left:0;bottom:0;width:100%;height:170px;z-index:2;pointer-events:none}
-  body.light .xm-hill{display:block}`;
-  document.head.appendChild(css);
+  const confetti = Array.from({ length: 45 }, () => ({ x: R() * W, y: R() * H, v: .5 + R(), color: pick(), a: R() * 6 }));
+  const balloons = Array.from({ length: 4 }, (_, i) => ({ x: (i + .5) / 4, y: R() * H, v: .35 + R() * .4, color: COLORS[i] }));
 
-  const NS = 'http://www.w3.org/2000/svg';
-  const hill = document.createElementNS(NS, 'svg');
-  hill.setAttribute('class', 'xm-hill');
-  hill.setAttribute('aria-hidden', 'true');
-
-  // one rod-shaped bacterium on a red board
-  const surfer = color =>
-    '<g><path d="M-24 -3Q0 3 26 -6" fill="none" stroke="#d7263d" stroke-width="4" stroke-linecap="round"/>' +
-    '<path d="M-15 -15q-8 -7 -13 0t-12 -1" fill="none" stroke="#2f6f62" stroke-width="1.5"/>' +
-    `<rect x="-16" y="-24" width="34" height="18" rx="9" fill="${color}" stroke="#24584e" stroke-width="1.5"/>` +
-    '<circle cx="5" cy="-17" r="2" fill="#14263f"/><circle cx="12" cy="-17" r="2" fill="#14263f"/>' +
-    '<path d="M5 -12q4 3 8 0" fill="none" stroke="#14263f" stroke-width="1.3"/></g>';
-
-  hill.innerHTML = '<path fill="#dceafa"/><path fill="#fff" stroke="#a9c8e6" stroke-width="2"/>' +
-    ['#84edc6', '#c3b5ff', '#ffb3c7'].map(surfer).join('');
-  document.body.appendChild(hill);
-
-  const [back, front] = hill.querySelectorAll('path:not(g path)');
-  const riders = hill.querySelectorAll(':scope > g');
-  const y = x => 100 + Math.sin(x / 150) * 26 + Math.sin(x / 67) * 7;
-
-  function draw() {
-    const w = innerWidth;
-    let a = 'M0 170', b = 'M0 170';
-    for (let x = 0; x <= w + 12; x += 12) {
-      a += `L${x} ${y(x + 260) - 30}`;
-      b += `L${x} ${y(x)}`;
+  // Astronomy: fireworks
+  function fireworks(t) {
+    if (t > nextBurst) {
+      const x = W * (.1 + R() * .8), y = H * (.08 + R() * .4), color = pick();
+      for (let i = 0; i < 46; i++) {
+        const a = i / 46 * 6.283, s = 1 + R() * 2.4;
+        sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
+      }
+      nextBurst = t + 900 + R() * 1300;
     }
-    back.setAttribute('d', a + `L${w + 12} 170Z`);
-    front.setAttribute('d', b + `L${w + 12} 170Z`);
+    sparks = sparks.filter(p => p.life > 0);
+    for (const p of sparks) {
+      p.x += p.vx; p.y += p.vy; p.vy += .025; p.vx *= .985; p.life -= .014;
+      c.globalAlpha = Math.max(0, p.life);
+      c.fillStyle = p.color;
+      c.beginPath(); c.arc(p.x, p.y, 2, 0, 6.283); c.fill();
+    }
   }
 
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function ride(t) {
-    const span = innerWidth + 120;
-    riders.forEach((r, i) => {
-      const x = ((still ? 0 : t * (.05 + i * .012)) + i * span / 3 + 60) % span - 60;
-      const tilt = Math.atan((y(x + 4) - y(x - 4)) / 8) * 57.3;
-      r.setAttribute('transform', `translate(${x} ${y(x)}) rotate(${tilt})`);
-    });
-    if (!still) requestAnimationFrame(ride);
+  // Biology: confetti, plus bacteria riding balloons
+  function party(t) {
+    for (const p of confetti) {
+      p.y = p.y > H ? -10 : p.y + p.v;
+      c.save();
+      c.translate(p.x + Math.sin(t * .002 + p.a) * 12, p.y);
+      c.rotate(t * .003 + p.a);
+      c.fillStyle = p.color;
+      c.fillRect(-4, -2, 8, 4);
+      c.restore();
+    }
+    for (const b of balloons) {
+      b.y = b.y < -90 ? H + 40 : b.y - b.v;
+      const x = b.x * W + Math.sin(t * .001 + b.v * 9) * 18, y = b.y;
+      c.globalAlpha = .85;
+      c.fillStyle = b.color;
+      c.beginPath(); c.ellipse(x, y, 17, 22, 0, 0, 6.283); c.fill();
+      c.strokeStyle = '#24584e'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(x, y + 22); c.lineTo(x, y + 52); c.stroke();
+      c.fillStyle = '#84edc6';
+      c.beginPath(); c.roundRect(x - 16, y + 50, 32, 17, 9); c.fill(); c.stroke();
+      c.fillStyle = '#14263f';
+      c.fillRect(x - 6, y + 55, 3, 3); c.fillRect(x + 4, y + 55, 3, 3);
+      c.globalAlpha = 1;
+    }
   }
 
-  addEventListener('resize', draw);
-  draw();
-  requestAnimationFrame(ride);
+  function frame(t) {
+    c.clearRect(0, 0, W, H);
+    c.globalAlpha = 1;
+    if (document.body.classList.contains('light')) party(t); else fireworks(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
