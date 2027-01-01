@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#080d18">
   <title>Epistemic Loom — Family Archive</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -16,6 +17,7 @@
         <span><strong>EPISTEMIC LOOM</strong><small>FAMILY ARCHIVE</small></span>
       </a>
       <div class="top-actions">
+        <select id="style-select" aria-label="Family tradition style"><option value="banyan">Banyan · South Asian</option><option value="ink">Ink scroll · East Asian</option><option value="baobab">Baobab · African</option><option value="shajara">Shajara · Arab &amp; Persian</option><option value="heirloom">Heirloom · European</option><option value="marigold">Marigold · Latin American</option></select>
         <span class="save-state" id="save-state"><i></i> Saved locally</span>
         <button class="button subtle" id="guide-button">Guide</button>
         <button class="button subtle" id="import-button">Import JSON</button>
@@ -30,7 +32,7 @@
     <main class="workspace">
       <aside class="sidebar left-sidebar">
         <div class="eyebrow">YOUR ARCHIVE</div>
-        <h1>Preserve the<br><em>people before us.</em></h1>
+        <h1 id="motto">Every branch remembers its root.</h1>
         <p class="intro">Build a record of your family across generations. Read from elders above to younger generations below; drag people and memories to arrange the constellation.</p>
         <div class="stat-grid">
           <div class="stat"><strong id="people-count">0</strong><span>PEOPLE</span></div>
@@ -122,6 +124,7 @@
         <label>Died<input id="death-input" name="death" placeholder="Leave blank if living / unknown"></label>
         <label class="wide">Birthplace / place associated with them<input id="place-input" name="place" maxlength="120" placeholder="Village, town, region or country"></label>
         <label class="wide">Known as / family name<input id="alias-input" name="alias" maxlength="100" placeholder="Optional"></label>
+        <label class="wide">What your family calls them<input id="kin-input" maxlength="40" placeholder="e.g. Ammamma, Nai Nai, Bibi, Abuelo"></label>
         <label class="wide">Portrait photograph<input id="photo-input" type="file" accept="image/*"><small class="field-help">One portrait per person. The Loom resizes it before saving it into the archive.</small><span id="photo-status" class="field-help"></span></label>
         <label class="wide">Life story, memories or sources<textarea id="notes-input" name="notes" rows="4" maxlength="3000" placeholder="What should future generations know about this person?"></textarea></label>
       </div>
