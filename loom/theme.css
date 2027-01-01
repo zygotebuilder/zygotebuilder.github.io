@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap');
+:root{--bg:#10231b;--panel:#152d22;--card:#1d3a2c;--ink:#f6efdc;--mut:#b9c4ac;--acc:#e7b85c;--acc2:#d9825b;--mo:#e3a6bd;--fa:#8fcfc4;--motif:radial-gradient(circle at 50% 100%,transparent 18px,#e7b85c18 19px,transparent 20px);--size:44px 34px;--serif:'Cormorant Garamond',serif;--sans:'Nunito Sans',sans-serif;--mono:'Nunito Sans',sans-serif}
+[data-style=ink]{--bg:#eeeae0;--panel:#e4ded0;--card:#fbf9f2;--ink:#201d1a;--mut:#5c564d;--acc:#a3271f;--acc2:#2f5d50;--mo:#a3355f;--fa:#1f6670;--motif:radial-gradient(circle,transparent 20px,#20181012 21px,transparent 22px);--size:56px 56px}
+[data-style=baobab]{--bg:#2a1710;--panel:#382016;--card:#4a2c1c;--ink:#fbeedb;--mut:#d3b89c;--acc:#f0a23c;--acc2:#4fb286;--motif:repeating-linear-gradient(60deg,#f0a23c12 0 3px,transparent 3px 18px),repeating-linear-gradient(-60deg,#4fb28610 0 3px,transparent 3px 18px);--size:auto}
+[data-style=shajara]{--bg:#0b2533;--panel:#103143;--card:#163f54;--ink:#f3f0e4;--mut:#a9c4cc;--acc:#d9bd6a;--acc2:#3fb8af;--motif:linear-gradient(45deg,transparent 46%,#d9bd6a16 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,#d9bd6a16 47% 53%,transparent 54%);--size:48px 48px}
+[data-style=heirloom]{--bg:#dfe3e8;--panel:#ced5dd;--card:#f7f8fa;--ink:#1f2a44;--mut:#4d5870;--acc:#7a2e3a;--acc2:#8a6d2f;--mo:#8c3b73;--fa:#245f87;--motif:repeating-linear-gradient(0deg,#1f2a4409 0 1px,transparent 1px 9px);--size:auto}
+[data-style=marigold]{--bg:#2b1035;--panel:#3a1747;--card:#4d2159;--ink:#fff3e2;--mut:#dcc0dc;--acc:#ffa62b;--acc2:#ff5d8f;--motif:radial-gradient(circle,#ffa62b30 3px,transparent 4px),radial-gradient(circle,#ff5d8f22 2px,transparent 3px);--size:52px 52px,34px 34px}
+body,.topbar,.app-footer{background:var(--bg);color:var(--ink)}
+.sidebar,.modal,.guide-content section{background:var(--panel);color:var(--ink)}
+.tree-area{background:var(--motif),var(--bg);background-size:var(--size)}.tree-viewport:before{display:none}
+.stat,.connection,.memory-item,.icon-button,.mini-add,.modal input,.modal textarea,.modal select,#style-select{background:var(--card);color:var(--ink);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+#style-select{padding:9px;border-radius:20px;border-width:1px}
+.intro,.principle,.principle.muted,.person-notes,.person-years,.detail-item span,.detail-item label,.key-row,.eyebrow,.section-heading,.brand small,.save-state,.map-footer,.app-footer,.button.subtle,.text-button,.tag,.connection small,.memory-text,.memory-text:hover,.memory-empty,.field-help,.form-footnote,.modal label,.modal-context,.no-selection p,.empty-state p,.guide-content p,.guide-content h3,.sidebar-bottom strong,.sidebar-bottom small,.tree-title,.close-button,.principle.muted,.app-footer b{color:var(--mut)}
+.eyebrow,.section-heading{letter-spacing:.2px;font-size:12px}.intro,.person-notes,.empty-state p{font-size:14px}
+h1,h2,.tree-title,.principle,.stat strong,.person-name{color:var(--ink)}.tree-title{color:var(--ink);font-size:24px}
+.left-sidebar h1{font-size:34px;line-height:1.1}.brand-mark,.empty-orbit,.record-glyph,.privacy-icon,.sidebar-bottom{color:var(--acc);border-color:var(--acc)}
+.button{border-radius:30px;color:var(--ink)}.button.primary,.button.primary:hover{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.person-avatar{width:88px;height:88px;background-color:var(--card);border:3px double var(--acc);color:var(--acc)}
+.node-card,.node-group.selected .node-card{fill:var(--card);stroke:var(--acc);rx:30}.node-group.selected .node-card{stroke-width:3}
+[data-style=ink] .node-card,[data-style=heirloom] .node-card{rx:4;filter:none}
+.node-name,.node-group.selected .node-name{fill:var(--ink);font:600 16px var(--serif)}.node-years,.node-role{fill:var(--mut);font:10px var(--sans);letter-spacing:0}.node-role{fill:var(--acc)}
+.node-halo{stroke:var(--acc)}.tree-link{stroke:var(--mut);filter:none;stroke-width:2.2;opacity:.8}.tree-link.mother{stroke:var(--mo)}.tree-link.father{stroke:var(--fa)}.tree-link.partner{stroke:var(--acc)}
+.maternal{background:var(--mo)}.paternal{background:var(--fa)}.memory-orb,.memory-count{fill:var(--acc2)}.memory-tether{stroke:var(--acc2)}
+.toast{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
